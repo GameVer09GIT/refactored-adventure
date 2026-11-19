@@ -63,3 +63,19 @@ Chế độ chơi mới **"Năm Ngày"** (`GameMode.FiveDays`) song song với c
   - Đạo cụ: bể nước có nắp ở Nhà Bếp (thuyền gỗ dưới đáy, vết cào), va li ở tủ áo khoác Tiền Sảnh (túi đất), bức vẽ dưới gầm bàn Phòng Ăn, sổ nhận nuôi trong két.
   - Câu thoại 5 giai đoạn, nguyện vọng (mang bức vẽ tới hốc cây sồi ở mép sương).
 - **3d. Kiểm chứng**: test logic; chơi thử tự động một vòng Ollie đủ 4 giai đoạn; playtest chiến dịch cũ vẫn đạt.
+
+### Tiến độ đợt 3 (cập nhật 20/11/2026)
+- [x] 3a logic thuần + 11 test (commit feff88b).
+- [x] 3b chế độ Năm Ngày (commit 92ccabf).
+  - Đã thử trong Play: ngủ ngày → 21:00; chết → tỉnh trên giường +2 giờ; ngủ đêm → Ngày 2, lịch hiện + gạch ô 1, có lưu.
+  - Ánh sáng ngày dùng màu tuyệt đối; scene không có đèn hướng.
+- [x] Model Ollie: `Tools/Blender/out/characters/BW_Child_Ollie.fbx` + `T_CH_Ollie_A.png`.
+  - Nguồn: ảnh ElevenLabs `Tools/Tripo/ollie_ref.png` → TRELLIS.2 `ollie_trellis2.glb` → `child_body.py`.
+  - Khung xương xuất ra ở tư thế tay đã khớp (bind), nên Unity lấy bindpose theo FBX như `BlackwoodAlexBody`.
+- [ ] 3c còn lại:
+  - `BlackwoodChildGhostBuilder`: dựng civilian_girl + animator `BW_Housekeeper.controller`, thay lưới bằng Ollie, thu nhỏ 0,67, NavMeshAgent + HousekeeperAI với config riêng.
+  - Ollie chỉ ở tầng trệt: chặn area Floor2, xích khu khi người chơi rời tầng trệt; chỉ hiện ban đêm.
+  - 4 manh mối đọc chữ từ StoryData; bể nước có thuyền gỗ (lấy ban ngày); va li + túi đất.
+  - Rắc đất lên Ollie (choáng 15 s) → trao thuyền → giai đoạn 3 (ngừng săn).
+  - Bức vẽ dưới bàn ăn → hốc cây sồi mép sương → giai đoạn 4. Bản thử M0 coi Annie đã ở giai đoạn 3.
+  - Chơi thử tự động cả vòng.
