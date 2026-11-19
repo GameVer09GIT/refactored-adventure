@@ -56,7 +56,13 @@ namespace Blackwood.Cycle
         {
             var gm = GameManager.Instance;
             Active = gm != null && gm.Mode == GameMode.FiveDays && gm.Story != null;
-            if (!Active) { if (calendar != null) calendar.gameObject.SetActive(false); enabled = false; return; }
+            if (!Active)
+            {
+                // Chiến dịch cũ: giấu mọi thứ riêng của chế độ Năm Ngày (lịch, các em + đạo cụ)
+                if (calendar != null) calendar.gameObject.SetActive(false);
+                var kids = GameObject.Find("BW_Children"); if (kids != null) kids.SetActive(false);
+                enabled = false; return;
+            }
             Story = gm.Story;
             var mins = Story.dayTimeline.Select(p => p.realMinutes).ToList();
             var normal = Story.difficulty.Find(d => d.name == "Thường");
@@ -147,7 +153,9 @@ namespace Blackwood.Cycle
             busy = false;
         }
 
-        void OnDied() { if (Active && !Clock.IsLost) StartCoroutine(WakeRoutine()); }
+        bool waking;
+        // Một lần bị bắt có thể phát sự kiện chết nhiều lần (nhiều hệ thống cùng gọi màn hù) → chỉ tỉnh dậy một lần
+        void OnDied() { if (Active && !Clock.IsLost && !waking) { waking = true; StartCoroutine(WakeRoutine()); } }
 
         IEnumerator WakeRoutine()
         {
@@ -176,6 +184,7 @@ namespace Blackwood.Cycle
                 ShowClock();
             }
             busy = false;
+            waking = false;
         }
 
         IEnumerator LoseRoutine()

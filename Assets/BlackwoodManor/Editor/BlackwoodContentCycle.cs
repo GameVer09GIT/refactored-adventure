@@ -9,7 +9,7 @@ namespace Blackwood.EditorTools
             ("mode.classic", "Chiến dịch", "Campaign"),
             ("mode.fivedays", "Năm Ngày (bản thử)", "Five Days (preview)"),
             ("mode.fivedays_hint", "Kịch bản mới: năm hồn ma trẻ con, năm ngày, ngủ để lưu. Bản thử có Ollie.", "New story: five child ghosts, five days, sleep to save. Preview features Ollie."),
-            ("prompt.sleep", "Ngủ (lưu)", "Sleep (save)"),
+            ("prompt.sleep", "[E] Ngủ (lưu game)", "[E] Sleep (save)"),
             ("cycle.phase.0", "Sáng", "Morning"),
             ("cycle.phase.1", "Hoàng hôn", "Dusk"),
             ("cycle.phase.2", "Chập tối", "Evening"),
@@ -25,7 +25,15 @@ namespace Blackwood.EditorTools
             ("cycle.bed_note", "Trời tối thì đừng ra ngoài. Ngủ ở đây. Cái giường này an toàn. — J.", "Don't go outside after dark. Sleep here. This bed is safe. — J."),
             ("cycle.bed_carving", "Ngủ yên, chúng tôi gác.", "Sleep in peace, we keep watch."),
             ("cycle.stage_up", "{0}: {1}", "{0}: {1}"),
-            ("cycle.counter_left", "{0} — còn {1} lần đêm nay", "{0} — {1} uses left tonight"),
+            ("cycle.counter_left", "[E] Dùng {0} — còn {1} lần đêm nay", "[E] Use {0} — {1} uses left tonight"),
+            ("cycle.counter_weak", "Em chưa dịu lại — món đồ chưa có tác dụng.", "The child hasn't calmed yet — it has no effect."),
+            ("cycle.give_relic", "[E] Gọi “{0}” và trao {1}", "[E] Call “{0}” and give back the {1}"),
+            ("cycle.take", "[E] Nhặt: {0}", "[E] Take: {0}"),
+            ("cycle.relic_night", "Nước dâng đầy bể — ban ngày nước rút mới với tới đáy.", "The tank is full — only by day does the water drop low enough."),
+            ("cycle.hollow", "Hốc cây sồi già", "Old oak hollow"),
+            ("cycle.deliver", "[E] Đặt vào hốc cây: {0}", "[E] Place in the hollow: {0}"),
+            ("cycle.wish_not_ready", "{0} chưa sẵn sàng nhận.", "{0} isn't ready to receive it."),
+            ("cycle.tank", "Bể nước có nắp", "Covered water tank"),
         };
     }
 }

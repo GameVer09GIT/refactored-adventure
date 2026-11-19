@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e735f9e37200f449902a369022d1455, type: 3}
+  m_Name: BW_ChildGhost_Ollie
+  m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Cycle.ChildGhostConfig
+  patrolSpeed: 1
+  suspiciousSpeed: 2
+  huntSpeed: 3.3
+  fieldOfView: 120
+  sightDark: 8
+  sightLit: 13
+  hearRunRange: 11
+  hearWalkRange: 3.5
+  detectInterval: 0.15
+  loseSightTime: 4
+  searchTime: {x: 5, y: 9}
+  killRange: 1.2
+  counterStun: 15
+  hidingInspectTime: 5
+  bodyScale: 0.67
+  walkClipSpeed: 1.6795448
+  runClipSpeed: 5.5788836

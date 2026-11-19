@@ -21,6 +21,8 @@ namespace Blackwood.Cycle
         public bool HasRelic { get; private set; }
         public bool CounterUsedTonight { get; private set; }
         public bool HasWishItem { get; private set; }
+        /// <summary>Đã nhặt món khắc chế của em này (túi đất, chuông bạc…).</summary>
+        public bool HasCounterItem { get; private set; }
         public int TimesCaughtPlayer { get; private set; }
         /// <summary>Ghi chú ván trước tính là một manh mối ★ (chế độ Thường, tối đa 1).</summary>
         public bool LoopNoteCountsAsStar { get; set; }
@@ -43,6 +45,7 @@ namespace Blackwood.Cycle
 
         public void TakeRelic() => HasRelic = true;
         public void TakeWishItem() => HasWishItem = true;
+        public void TakeCounterItem() => HasCounterItem = true;
         public void NoteCaught() => TimesCaughtPlayer++;
 
         /// <summary>Đánh dấu đã dùng món khắc chế lên em trong đêm (chỉ có tác dụng từ giai đoạn 2).</summary>
@@ -78,7 +81,7 @@ namespace Blackwood.Cycle
 
         // ---------------------------------------------------------------- lưu / nạp
         public string Serialize() =>
-            $"{(int)Stage}|{(HasRelic ? 1 : 0)}|{(HasWishItem ? 1 : 0)}|{TimesCaughtPlayer}|{string.Join(",", cluesRead)}|{string.Join(",", starRead)}";
+            $"{(int)Stage}|{(HasRelic ? 1 : 0)}|{(HasWishItem ? 1 : 0)}|{TimesCaughtPlayer}|{string.Join(",", cluesRead)}|{string.Join(",", starRead)}|{(HasCounterItem ? 1 : 0)}";
 
         public void Deserialize(string s)
         {
@@ -90,6 +93,7 @@ namespace Blackwood.Cycle
             cluesRead.Clear(); starRead.Clear();
             foreach (var x in p[4].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) cluesRead.Add(int.Parse(x));
             foreach (var x in p[5].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) starRead.Add(int.Parse(x));
+            HasCounterItem = p.Length > 6 && p[6] == "1";
         }
     }
 

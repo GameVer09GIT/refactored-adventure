@@ -291,3 +291,53 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - 20 kiểm thử ngược (cài lỗi như kb10_mutation, bộ kiểm tra phải bắt được).
   - Asset khớp mã băm file JSON; bộ đọc JSON xử lý ký tự thoát và báo lỗi cú pháp.
 - Kiểm chứng: biên dịch 0 lỗi; nhập 5 em / 20 manh mối / 12 vật phẩm, 106/106 kiểm tra đạt; EditMode 80/80 (thêm 24); chữ tiếng Việt trong asset giữ nguyên dấu.
+
+## Blackwood W — Kịch bản v10, đợt 3 (M0): chế độ Năm Ngày + bản thử Ollie (2026-11-20)
+- **3a. Logic thuần** (`Scripts/Cycle`, 11 test `CycleTests`):
+  - `GameClock`: 5 ngày, 5 buổi.
+  - `ChildProgress`: giai đoạn 1→4.
+  - `CounterCharges`: 3 lượt mỗi đêm.
+  - `ZoneRage`: trần +45%.
+- **3b. Chế độ "Năm Ngày"** (`GameMode.FiveDays`, chọn ở màn chọn nhân vật; chiến dịch cũ vẫn là `Classic`):
+  - `FiveDaysDirector`:
+    - Đồng hồ và ánh sáng ngày/đêm.
+    - Tắt bà Peake và objective cũ.
+    - Lưu `mode/day/minute/childStates/...` vào SaveData.
+  - Giường thợ cả ở tầng trên Nhà Hale (`SleepBed`): ngủ để lưu và chuyển buổi.
+  - Bị giết thì tỉnh trên giường: +2 giờ, lần đầu có giấc mơ.
+  - Cuốn lịch vẽ sáp màu (`CycleCalendar`, texture sinh bằng code) hiện từ Ngày 2.
+  - Thua lúc bình minh sau đêm 5.
+  - `DeathScreenManager.RespawnNow()` tắt màn "Bạn đã chết" khi tỉnh dậy.
+- **3c. Ollie** (hồn ma Thủy, săn tầng trệt dinh thự):
+  - Model:
+    - Ảnh tham chiếu (ElevenLabs) → TRELLIS.2 → `Tools/Blender/child_body.py`, gắn lên xương civilian_girl và lấy chính tư thế tay làm bind.
+    - Ghép trong Unity bằng bindpose của FBX, thu nhỏ 0,67 (trẻ 9 tuổi).
+    - Dùng animator `BW_Housekeeper`.
+  - `ChildGhostAI` dùng lại FSM thuần `HousekeeperBrain`:
+    - Chỉ đi trong khung tầng trệt; area Floor2 bị loại khỏi mặt nạ NavMesh.
+    - Chỉ hiện ban đêm và khi em còn dưới giai đoạn 3.
+    - Bắt được người chơi → jumpscare → tỉnh trên giường; Ollie vắng 8 giây sau mỗi lần bắt.
+  - Thông số ở `Data/Configs/BW_ChildGhost_Ollie.asset` (`ChildGhostConfig`).
+  - `StoryClueSpot` (manh mối / kỷ vật / món khắc chế / vật nguyện vọng / nơi giao), chữ lấy từ `BW_StoryData`:
+    - 4 manh mối: vết cào trong bể, trang nhật ký bà Peake (nguyên văn trang 1924), va li, sổ nhận nuôi.
+    - Bể nước có nắp ở Nhà Bếp, thuyền gỗ dưới đáy, chỉ lấy ban ngày.
+    - Túi đất trong va li.
+    - Bức vẽ dưới gầm bàn ăn.
+    - Hốc cây sồi ở mép sương.
+  - Vòng chơi: đọc 2 manh mối ★ → nguôi → đêm rắc đất (choáng 15 s) → trao thuyền → giai đoạn 3 (Ollie cúi chào rồi biến mất) → bức vẽ → hốc cây → giai đoạn 4.
+  - Bản thử M0 coi Annie đã ở giai đoạn 3 để giao nguyện vọng.
+  - `BlackwoodChildGhostBuilder` dựng toàn bộ, gọi từ converter ngay sau `BlackwoodCycleBuilder`.
+  - Chữ song ngữ `cycle.*` trong `BlackwoodContentCycle`; nhãn tương tác theo mẫu "[E] …".
+- Sửa trong lúc thử:
+  - Điểm tương tác tự tắt trước khi director bật → chuyển sang kiểm tra ở Update.
+  - Đạo cụ bị nhân đôi vị trí (`GB.Box` đặt theo cha) → dùng helper `BoxW`.
+  - Một lần bị bắt tính thành 5 lần chết (nhiều `WakeRoutine` chồng nhau) → thêm cờ `waking` và cho Ollie vắng 8 giây.
+  - Director tắt cả GameObject của ObjectiveTracker (dùng chung với menu) → chỉ tắt component.
+- Kiểm chứng:
+  - EditMode 91/91.
+  - Chơi thử trong Play cả vòng Ollie, đủ 4 giai đoạn; bị bắt = 1 lần chết, +2 giờ, tỉnh trên giường.
+  - Chiến dịch cũ: Alex 48/48, Evelyn 47/47, 0 lỗi Console, 0 lần chết.
+  - Ảnh: `Temp/Blackwood/ol2_tank.png`, `ol2_hunt.png`, `ol2_dream.png`, `ol2_woke.png`.
+- Còn tạm:
+  - Âm thanh của Ollie là âm có sẵn.
+  - Bể / va li / hốc cây là khối đơn giản; thay bằng asset ngoài ở đợt 4.

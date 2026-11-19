@@ -1480,8 +1480,8 @@ MonoBehaviour:
     en: 'New story: five child ghosts, five days, sleep to save. Preview features
       Ollie.'
   - key: prompt.sleep
-    text: "Ng\u1EE7 (l\u01B0u)"
-    en: Sleep (save)
+    text: "[E] Ng\u1EE7 (l\u01B0u game)"
+    en: '[E] Sleep (save)'
   - key: cycle.phase.0
     text: "S\xE1ng"
     en: Morning
@@ -1532,5 +1532,31 @@ MonoBehaviour:
     text: '{0}: {1}'
     en: '{0}: {1}'
   - key: cycle.counter_left
-    text: "{0} \u2014 c\xF2n {1} l\u1EA7n \u0111\xEAm nay"
-    en: "{0} \u2014 {1} uses left tonight"
+    text: "[E] D\xF9ng {0} \u2014 c\xF2n {1} l\u1EA7n \u0111\xEAm nay"
+    en: "[E] Use {0} \u2014 {1} uses left tonight"
+  - key: cycle.counter_weak
+    text: "Em ch\u01B0a d\u1ECBu l\u1EA1i \u2014 m\xF3n \u0111\u1ED3 ch\u01B0a c\xF3
+      t\xE1c d\u1EE5ng."
+    en: "The child hasn't calmed yet \u2014 it has no effect."
+  - key: cycle.give_relic
+    text: "[E] G\u1ECDi \u201C{0}\u201D v\xE0 trao {1}"
+    en: "[E] Call \u201C{0}\u201D and give back the {1}"
+  - key: cycle.take
+    text: "[E] Nh\u1EB7t: {0}"
+    en: '[E] Take: {0}'
+  - key: cycle.relic_night
+    text: "N\u01B0\u1EDBc d\xE2ng \u0111\u1EA7y b\u1EC3 \u2014 ban ng\xE0y n\u01B0\u1EDBc
+      r\xFAt m\u1EDBi v\u1EDBi t\u1EDBi \u0111\xE1y."
+    en: "The tank is full \u2014 only by day does the water drop low enough."
+  - key: cycle.hollow
+    text: "H\u1ED1c c\xE2y s\u1ED3i gi\xE0"
+    en: Old oak hollow
+  - key: cycle.deliver
+    text: "[E] \u0110\u1EB7t v\xE0o h\u1ED1c c\xE2y: {0}"
+    en: '[E] Place in the hollow: {0}'
+  - key: cycle.wish_not_ready
+    text: "{0} ch\u01B0a s\u1EB5n s\xE0ng nh\u1EADn."
+    en: '{0} isn''t ready to receive it.'
+  - key: cycle.tank
+    text: "B\u1EC3 n\u01B0\u1EDBc c\xF3 n\u1EAFp"
+    en: Covered water tank

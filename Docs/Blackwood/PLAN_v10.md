@@ -35,7 +35,7 @@ Quy trình: mỗi đợt làm xong → kiểm tra (Console, ảnh Play, playtest
 ## Trạng thái
 - [x] Đợt 1 — map (2026-11-19, CHANGELOG U). Còn lại của ghi chú: mục 4–6 (nhân vật/skin, 5 hồn ma, chữ/giọng quái vật) làm ở đợt 3–4 cùng asset ngoài.
 - [x] Đợt 2 — M0b dữ liệu kịch bản (2026-11-20, CHANGELOG V).
-- [ ] Đợt 3 — bản thử Ollie (M0): chờ duyệt
+- [x] Đợt 3 — chế độ Năm Ngày + bản thử Ollie (M0) (2026-11-20, CHANGELOG W). Chờ duyệt đợt 4.
 
 ## Thiết kế đợt 3 (M0 — bản thử Ollie)
 Chế độ chơi mới **"Năm Ngày"** (`GameMode.FiveDays`) song song với chiến dịch cũ (`Classic`) cho tới đợt 4. Dữ liệu từ `BW_StoryData`.
@@ -72,10 +72,7 @@ Chế độ chơi mới **"Năm Ngày"** (`GameMode.FiveDays`) song song với c
 - [x] Model Ollie: `Tools/Blender/out/characters/BW_Child_Ollie.fbx` + `T_CH_Ollie_A.png`.
   - Nguồn: ảnh ElevenLabs `Tools/Tripo/ollie_ref.png` → TRELLIS.2 `ollie_trellis2.glb` → `child_body.py`.
   - Khung xương xuất ra ở tư thế tay đã khớp (bind), nên Unity lấy bindpose theo FBX như `BlackwoodAlexBody`.
-- [ ] 3c còn lại:
-  - `BlackwoodChildGhostBuilder`: dựng civilian_girl + animator `BW_Housekeeper.controller`, thay lưới bằng Ollie, thu nhỏ 0,67, NavMeshAgent + HousekeeperAI với config riêng.
-  - Ollie chỉ ở tầng trệt: chặn area Floor2, xích khu khi người chơi rời tầng trệt; chỉ hiện ban đêm.
-  - 4 manh mối đọc chữ từ StoryData; bể nước có thuyền gỗ (lấy ban ngày); va li + túi đất.
-  - Rắc đất lên Ollie (choáng 15 s) → trao thuyền → giai đoạn 3 (ngừng săn).
-  - Bức vẽ dưới bàn ăn → hốc cây sồi mép sương → giai đoạn 4. Bản thử M0 coi Annie đã ở giai đoạn 3.
-  - Chơi thử tự động cả vòng.
+- [x] 3c Ollie: `BlackwoodChildGhostBuilder` + `ChildGhostAI` + `StoryClueSpot` + `ChildGhostConfig`. Đã chơi thử trong Play đủ 4 giai đoạn.
+- [x] 3d Kiểm chứng: EditMode 91/91; chiến dịch cũ Alex 48/48, Evelyn 47/47.
+  - Chưa có công cụ chơi thử tự động riêng cho vòng Ollie; vòng đã thử bằng script trong Play. Sẽ thêm vào `BlackwoodPlaytest` ở đợt 4, khi đủ 5 em.
+

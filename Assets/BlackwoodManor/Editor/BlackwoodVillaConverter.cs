@@ -113,6 +113,7 @@ namespace Blackwood.EditorTools
             BuildSequences(systems);
             FixPlacement();
             log.Add(BlackwoodCycleBuilder.Build(root)); // chế độ Năm Ngày (kịch bản v10): giường Nhà Hale, cuốn lịch, bộ điều phối
+            log.Add(BlackwoodChildGhostBuilder.Build(root)); // hồn ma trẻ con của chế độ Năm Ngày (bản thử: Ollie) + đạo cụ
             // Vật gắn trên cánh cửa (giấy, đinh, máu…) phải theo cửa xoay: bỏ cờ Static (static batching đóng băng vị trí lúc chạy)
             int unstatic = 0;
             foreach (var d in Object.FindObjectsByType<DoorInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
