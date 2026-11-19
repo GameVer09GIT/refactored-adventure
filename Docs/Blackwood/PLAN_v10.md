@@ -34,4 +34,5 @@ Quy trình: mỗi đợt làm xong → kiểm tra (Console, ảnh Play, playtest
 
 ## Trạng thái
 - [x] Đợt 1 — map (2026-11-19, CHANGELOG U). Còn lại của ghi chú: mục 4–6 (nhân vật/skin, 5 hồn ma, chữ/giọng quái vật) làm ở đợt 3–4 cùng asset ngoài.
-- [ ] Đợt 2 — chờ duyệt
+- [x] Đợt 2 — M0b dữ liệu kịch bản (2026-11-20, CHANGELOG V).
+- [ ] Đợt 3 — bản thử Ollie (M0): chờ duyệt

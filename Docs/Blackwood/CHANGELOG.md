@@ -274,3 +274,20 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Converter dựng lại `BW_Main`, 17 cửa dinh thự/Nhà Hale.
   - Chơi thử tự động Alex 48/48, Evelyn 44/44, 0 lỗi Console.
   - Ảnh: `Temp/Blackwood/d1c_bush.png`, `d1c_fog26.png`, `d1e_hall.png`, `d1_screen.png`.
+
+## Blackwood V — Kịch bản v10, đợt 2 (M0b): dữ liệu kịch bản vào Unity (2026-11-20)
+- Đưa nguồn dữ liệu kịch bản vào repo:
+  - `Tools/Story/` (bộ dữ liệu + kiểm tra Python của nhóm).
+  - `Docs/Blackwood/story_data_v10.json`, `Kich_Ban_Game_v10.docx/.pdf`.
+  - Chạy lại trong repo: 135/135 kiểm tra, kiểm thử ngược 61/61, JSON xuất ra trùng khớp file được gửi.
+- `Scripts/Story/`:
+  - `StoryJson`: bộ đọc JSON nhỏ, vì JsonUtility không đọc được mảng lẫn kiểu.
+  - `StoryData`: ScriptableObject chứa 5 em (manh mối, kỷ vật, món khắc chế, nguyện vọng, 5 câu thoại), khu vực, vật phẩm, luật, lộ trình, nhịp ngày/đêm, độ khó, vòng khép kín, co-op, nhật ký, băng, lời con quỷ, cuốn lịch, chữ hệ thống, câu nhặt đồ, thành tựu, chủ đề.
+  - `StoryDataLoader`: đổ JSON vào StoryData.
+  - `StoryChecks`: 106 kiểm tra, gồm toàn bộ lớp 7 và các phần có dữ liệu trong game của lớp 8–10.
+- `BlackwoodStoryImporter` (menu `Blackwood/Build/Story Data (kịch bản v10)`, gọi cả trong `1. Data Assets`) → `Data/Story/BW_StoryData.asset`, lưu mã băm SHA-1 của JSON.
+- `StoryDataTests`:
+  - Đọc đúng hình dạng dữ liệu, mọi kiểm tra đạt.
+  - 20 kiểm thử ngược (cài lỗi như kb10_mutation, bộ kiểm tra phải bắt được).
+  - Asset khớp mã băm file JSON; bộ đọc JSON xử lý ký tự thoát và báo lỗi cú pháp.
+- Kiểm chứng: biên dịch 0 lỗi; nhập 5 em / 20 manh mối / 12 vật phẩm, 106/106 kiểm tra đạt; EditMode 80/80 (thêm 24); chữ tiếng Việt trong asset giữ nguyên dấu.

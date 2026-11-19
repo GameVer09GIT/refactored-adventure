@@ -44,6 +44,7 @@ namespace Blackwood.EditorTools
             r.text = LoadOrCreate<TextTable>(DataDir + "/Configs/BW_TextTable.asset");
             FillText(r.text);
             EditorUtility.SetDirty(r.text);
+            Debug.Log(BlackwoodStoryImporter.Import()); // dữ liệu kịch bản v10 (Data/Story/BW_StoryData.asset)
 
             r.style = LoadOrCreate<UIStyle>(DataDir + "/Configs/BW_UIStyle.asset");
             r.style.sansFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Root + "/Fonts/BeVietnamPro-Regular SDF.asset");

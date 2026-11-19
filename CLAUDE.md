@@ -2,7 +2,7 @@
 
 # Quy ước bổ sung cho Claude Code — dự án "Lời Nguyền Khóa Hồn"
 
-Tài liệu gốc: `Docs/Blackwood/GDD_Blackwood_v2.md` (cốt truyện), `Docs/Blackwood/PROMPT_ClaudeCode_Blackwood.md` (đặc tả kỹ thuật), `Docs/Blackwood/PLAN.md` (kế hoạch đã duyệt). Quy trình MCP chi tiết: `.agents/skills/unity-mcp-workflow/SKILL.md`.
+Tài liệu gốc: **kịch bản v10** `Docs/Blackwood/Kich_Ban_Game_v10.docx` (nguồn dữ liệu `Tools/Story`, JSON `Docs/Blackwood/story_data_v10.json`, kế hoạch `Docs/Blackwood/PLAN_v10.md`) — thay cốt truyện cũ; `Docs/Blackwood/GDD_Blackwood_v2.md` (cốt truyện cũ), `Docs/Blackwood/PROMPT_ClaudeCode_Blackwood.md` (đặc tả kỹ thuật), `Docs/Blackwood/PLAN.md` (kế hoạch đã duyệt). Quy trình MCP chi tiết: `.agents/skills/unity-mcp-workflow/SKILL.md`.
 
 ## Thứ tự ưu tiên
 Yêu cầu trực tiếp trong chat → `GEMINI.md` + skill unity-mcp-workflow → PROMPT → GDD. Mâu thuẫn về cốt truyện thì theo GDD; về kỹ thuật/số liệu thì theo PROMPT.
@@ -40,6 +40,7 @@ Yêu cầu trực tiếp trong chat → `GEMINI.md` + skill unity-mcp-workflow �
 - Ảnh PNG nhập làm Sprite: đặt `spriteImportMode = Single` (Unity 6 mặc định Multiple, khi đó không có sub-asset Sprite).
 - Khi test Play qua MCP: đặt `PlayerController.mouseSensitivity = 0` ở runtime (chuột thật của người dùng làm lệch camera). Tự đi bộ kiểm tra đường: `Blackwood.DebugTools.BlackwoodAutoWalker.Begin(points, straight)`.
 - Text hiển thị cho người chơi đặt trong ScriptableObject ở `Assets/BlackwoodManor/Data/`, không hardcode.
+- Dữ liệu kịch bản v10: `Data/Story/BW_StoryData.asset` (`Blackwood.Story.StoryData`), nhập từ JSON bằng `BlackwoodStoryImporter` — không sửa tay asset; sửa `Tools/Story/kb10_data.py` rồi xuất JSON + nhập lại (xem `Tools/Story/README.md`). Bộ kiểm tra `StoryChecks` + `StoryDataTests` (test fail nếu asset lệch mã băm JSON). Chạy Python của Tools/Story không dùng cờ `-I` (các lớp kb* nhập lẫn nhau).
 - Tham số cân chỉnh gameplay đặt trong ScriptableObject config ở `Data/Configs/` (tránh bẫy SerializedField).
 - Thêm `ItemType` mới **chỉ ở cuối enum**: `Recorder, FilmCamera, Crowbar`.
 - Luồng game: `GameFlow.State` (Boot → Menu → Intro → Playing ⇄ Paused). Hệ thống gameplay phải tự dừng khi `!GameFlow.IsPlaying`. Bảng Cài đặt / hộp xác nhận / menu tạm dừng nằm trên `UIKit.TopLayer` (canvas sort 95), không đặt dưới HUD (HUD bị tắt khi ở menu).
