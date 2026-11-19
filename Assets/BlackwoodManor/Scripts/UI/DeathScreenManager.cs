@@ -489,6 +489,14 @@ public class DeathScreenManager : MonoBehaviour
 #endif
     }
 
+    /// <summary>Bỏ phần còn lại của màn chết (ảnh hù/“Bạn đã chết”) và hồi sinh ngay — chế độ Năm Ngày tỉnh dậy trên giường.</summary>
+    public void RespawnNow()
+    {
+        if (activeSequence != null) { StopCoroutine(activeSequence); activeSequence = null; }
+        if (audioSource != null) audioSource.Stop();
+        OnRespawnButtonClicked();
+    }
+
     public void HideAllImmediate()
     {
         if (jumpscareRoot != null)

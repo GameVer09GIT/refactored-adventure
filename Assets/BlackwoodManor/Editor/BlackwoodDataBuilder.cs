@@ -29,6 +29,7 @@ namespace Blackwood.EditorTools
             public ItemData recorder, filmCamera, crowbar, flashlight, phone, nightVision;
             public CharacterProfile evelyn, alex;
             public Material[] mats;
+            public Blackwood.Story.StoryData story;
         }
 
         [MenuItem("Blackwood/Build/1. Data Assets")]
@@ -45,6 +46,7 @@ namespace Blackwood.EditorTools
             FillText(r.text);
             EditorUtility.SetDirty(r.text);
             Debug.Log(BlackwoodStoryImporter.Import()); // dữ liệu kịch bản v10 (Data/Story/BW_StoryData.asset)
+            r.story = AssetDatabase.LoadAssetAtPath<Blackwood.Story.StoryData>(BlackwoodStoryImporter.AssetPath);
 
             r.style = LoadOrCreate<UIStyle>(DataDir + "/Configs/BW_UIStyle.asset");
             r.style.sansFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Root + "/Fonts/BeVietnamPro-Regular SDF.asset");
@@ -90,6 +92,7 @@ namespace Blackwood.EditorTools
             foreach (var (k, vi, en) in BlackwoodContent.TextCharacters) { t.Set(k, vi, en); keep.Add(k); }
             foreach (var (k, vi, en) in BlackwoodContent.TextSequences) { t.Set(k, vi, en); keep.Add(k); }
             foreach (var (k, vi, en) in BlackwoodContent.TextUI) { t.Set(k, vi, en); keep.Add(k); }
+            foreach (var (k, vi, en) in BlackwoodContent.TextCycle) { t.Set(k, vi, en); keep.Add(k); }
             t.RemoveAllExcept(keep);
         }
 

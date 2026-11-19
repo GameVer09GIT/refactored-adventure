@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Blackwood.AI;
 using Blackwood.Core;
 using TMPro;
@@ -410,6 +411,14 @@ namespace Blackwood.UI
             root.transform.SetSiblingIndex(1);
             var title = UIKit.Label(root.transform, T.Get("char.choose"), 52, UIKit.Ink, TextAlignmentOptions.Top, true, true);
             title.rectTransform.offsetMax = new Vector2(0, -70); title.characterSpacing = 10f;
+            // Chế độ: chiến dịch cũ hoặc Năm Ngày (kịch bản v10, bản thử) — chỉ hiện khi đã có dữ liệu kịch bản
+            if (gm.Story != null)
+            {
+                var modeCol = UIKit.Column(root.transform, "Mode", new Vector2(0.3f, 0.855f), new Vector2(0.7f, 0.915f), Vector2.zero, Vector2.zero, 0);
+                UIKit.SelectorRow(modeCol, T.Get("mode.choose"), new[] { T.Get("mode.classic"), T.Get("mode.fivedays") },
+                    (int)GameFlow.PendingMode, i => GameFlow.PendingMode = (GameMode)i);
+            }
+            else GameFlow.PendingMode = GameMode.Classic;
             int count = Mathf.Min(2, gm.Characters.Length);
             for (int i = 0; i < count; i++)
             {
@@ -538,9 +547,17 @@ namespace Blackwood.UI
             var prof = GameManager.Instance != null ? GameManager.Instance.Profile : null;
             var keys = prof != null && prof.introKeys != null && prof.introKeys.Count > 0
                 ? prof.introKeys.ToArray() : new[] { "intro.1", "intro.2", "intro.3" };
-            foreach (var key in keys)
+            // Chế độ Năm Ngày: lời dẫn mở đầu của kịch bản v10 theo nhân vật (StoryData.intro)
+            bool fiveDays = GameManager.Instance != null && GameManager.Instance.Mode == GameMode.FiveDays && GameManager.Instance.Story != null;
+            string[] lines = keys.Select(T.Get).ToArray();
+            if (fiveDays)
             {
-                string s = T.Get(key);
+                var intro = GameManager.Instance.Story.intro.Find(x => x.who == GameManager.Instance.Character.ToString());
+                if (intro != null && intro.lines.Count > 0) lines = intro.lines.ToArray();
+            }
+            foreach (var line in lines)
+            {
+                string s = line;
                 for (int i = 0; i <= s.Length; i++) { text.text = s.Substring(0, i); if (AnyKey()) { text.text = s; break; } yield return new WaitForSecondsRealtime(0.035f); }
                 float w = 0; while (w < 2.4f) { w += Time.unscaledDeltaTime; if (w > 0.3f && AnyKey()) break; yield return null; }
                 float a = 1; while (a > 0) { a -= Time.unscaledDeltaTime * 2f; text.alpha = a; yield return null; }
@@ -549,7 +566,7 @@ namespace Blackwood.UI
             Destroy(text.gameObject);
             // Giai đoạn 0: vòng lặp lái xe trong sương (chỉ chạy một lần mỗi lượt chơi)
             var gate = Sequences.GateLoopSequence.Instance;
-            if (gate != null && gate.ShouldRun)
+            if (gate != null && gate.ShouldRun && !fiveDays) // vòng lái xe trong sương thuộc chiến dịch cũ
             {
                 bool done = false;
                 Sequences.CutsceneKit.SetFade(1f);

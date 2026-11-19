@@ -1465,3 +1465,72 @@ MonoBehaviour:
   - key: toast.battery_full
     text: "Pin v\u1EABn c\xF2n g\u1EA7n \u0111\u1EA7y"
     en: The battery is still nearly full
+  - key: mode.choose
+    text: "Ch\u1ECDn ch\u1EBF \u0111\u1ED9"
+    en: Choose mode
+  - key: mode.classic
+    text: "Chi\u1EBFn d\u1ECBch"
+    en: Campaign
+  - key: mode.fivedays
+    text: "N\u0103m Ng\xE0y (b\u1EA3n th\u1EED)"
+    en: Five Days (preview)
+  - key: mode.fivedays_hint
+    text: "K\u1ECBch b\u1EA3n m\u1EDBi: n\u0103m h\u1ED3n ma tr\u1EBB con, n\u0103m
+      ng\xE0y, ng\u1EE7 \u0111\u1EC3 l\u01B0u. B\u1EA3n th\u1EED c\xF3 Ollie."
+    en: 'New story: five child ghosts, five days, sleep to save. Preview features
+      Ollie.'
+  - key: prompt.sleep
+    text: "Ng\u1EE7 (l\u01B0u)"
+    en: Sleep (save)
+  - key: cycle.phase.0
+    text: "S\xE1ng"
+    en: Morning
+  - key: cycle.phase.1
+    text: "Ho\xE0ng h\xF4n"
+    en: Dusk
+  - key: cycle.phase.2
+    text: "Ch\u1EADp t\u1ED1i"
+    en: Evening
+  - key: cycle.phase.3
+    text: "N\u1EEDa \u0111\xEAm"
+    en: Midnight
+  - key: cycle.phase.4
+    text: "G\u1EA7n s\xE1ng"
+    en: Before dawn
+  - key: cycle.clock
+    text: "Ng\xE0y {0} \xB7 {1} \xB7 {2}"
+    en: "Day {0} \xB7 {1} \xB7 {2}"
+  - key: cycle.dusk_hint
+    text: "Tr\u1EDDi s\u1EAFp t\u1ED1i. Quay v\u1EC1 Nh\xE0 Hale."
+    en: Night is falling. Get back to Hale House.
+  - key: cycle.slept
+    text: "\u0110\xE3 ng\u1EE7 \u2014 \u0111\xE3 l\u01B0u"
+    en: "Slept \u2014 game saved"
+  - key: cycle.woke
+    text: "B\xE0n tay nh\u1ECF, l\u1EA1nh ng\u1EAFt k\xE9o b\u1EA1n v\u1EC1 chi\u1EBFc
+      gi\u01B0\u1EDDng c\u1EE7a th\u1EE3 c\u1EA3."
+    en: Small, ice-cold hands drag you back to the foreman's bed.
+  - key: cycle.lost
+    text: "N\u0103m ng\xE0y. Gi\u1ED1ng h\u1EC7t c\u1EADu ta."
+    en: Five days. Just like him.
+  - key: cycle.lost_sub
+    text: "Gi\u1EA5c m\u01A1 kh\xE9p l\u1EA1i. Kh\xF4ng c\xF2n ai k\xE9o b\u1EA1n
+      v\u1EC1 gi\u01B0\u1EDDng n\u1EEFa."
+    en: The dream closes. No one is left to drag you back to bed.
+  - key: cycle.calendar
+    text: "N\u0103m ng\xE0y n\u1EEFa n\xF3 s\u1EBD \u0103n anh/ch\u1ECB. Gi\u1ED1ng
+      anh Julian. C\u1EE9u b\u1ECDn em \u0111i."
+    en: In five days it will eat you. Like Julian. Please save us.
+  - key: cycle.bed_note
+    text: "Tr\u1EDDi t\u1ED1i th\xEC \u0111\u1EEBng ra ngo\xE0i. Ng\u1EE7 \u1EDF
+      \u0111\xE2y. C\xE1i gi\u01B0\u1EDDng n\xE0y an to\xE0n. \u2014 J."
+    en: "Don't go outside after dark. Sleep here. This bed is safe. \u2014 J."
+  - key: cycle.bed_carving
+    text: "Ng\u1EE7 y\xEAn, ch\xFAng t\xF4i g\xE1c."
+    en: Sleep in peace, we keep watch.
+  - key: cycle.stage_up
+    text: '{0}: {1}'
+    en: '{0}: {1}'
+  - key: cycle.counter_left
+    text: "{0} \u2014 c\xF2n {1} l\u1EA7n \u0111\xEAm nay"
+    en: "{0} \u2014 {1} uses left tonight"
