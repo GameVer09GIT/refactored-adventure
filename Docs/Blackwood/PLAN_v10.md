@@ -36,3 +36,30 @@ Quy trình: mỗi đợt làm xong → kiểm tra (Console, ảnh Play, playtest
 - [x] Đợt 1 — map (2026-11-19, CHANGELOG U). Còn lại của ghi chú: mục 4–6 (nhân vật/skin, 5 hồn ma, chữ/giọng quái vật) làm ở đợt 3–4 cùng asset ngoài.
 - [x] Đợt 2 — M0b dữ liệu kịch bản (2026-11-20, CHANGELOG V).
 - [ ] Đợt 3 — bản thử Ollie (M0): chờ duyệt
+
+## Thiết kế đợt 3 (M0 — bản thử Ollie)
+Chế độ chơi mới **"Năm Ngày"** (`GameMode.FiveDays`) song song với chiến dịch cũ (`Classic`) cho tới đợt 4. Dữ liệu từ `BW_StoryData`.
+- **3a. Logic thuần + test** (`Scripts/Cycle`, namespace `Blackwood.Cycle`):
+  - `GameClock`: ngày 1..5, phút trong ngày; 5 buổi (Sáng 07–17, Hoàng hôn 17–21, Chập tối 21–00, Nửa đêm 00–03, Gần sáng 03–06).
+    - Phút thật mỗi buổi lấy từ StoryData.dayTimeline × hệ số độ khó.
+    - Ngủ ban ngày thì sang 21:00; ngủ ban đêm thì sang 07:00 hôm sau. Chết +2 giờ.
+    - Thua lúc bình minh sau đêm 5.
+  - `ChildProgress` (giai đoạn 1→4 của từng em):
+    - Lên 2 khi đọc 2 manh mối ★.
+    - Lên 3 khi có kỷ vật + đang đêm + đã dùng món khắc chế + làm hành động hóa giải.
+    - Lên 4 khi giao vật nguyện vọng cho em kế tiếp, và em đó đã ở giai đoạn ≥3.
+  - `CounterCharges`: 3 lượt mỗi đêm, hồi lúc bình minh.
+  - `ZoneRage`: hệ số tốc độ theo bảng §9, trần +45%.
+- **3b. Vòng ngày/đêm** (`FiveDaysDirector`):
+  - Tắt bà Peake và chuỗi chiến dịch cũ; ánh sáng ngày xám / đêm tối.
+  - Giường thợ cả ở tầng trên Nhà Hale: ngủ để lưu và chuyển buổi.
+  - Bị giết thì tỉnh dậy trên giường (+2 giờ, giấc mơ lần đầu).
+  - Cuốn lịch 5 ô cạnh giường, hiện từ sáng Ngày 2, gạch một ô mỗi sáng.
+  - Lưu `mode/day/minute/childStages/...` vào SaveData.
+  - Menu: thêm lựa chọn chế độ khi bắt đầu trò chơi mới.
+- **3c. Ollie** (Thủy, săn tầng trệt dinh thự):
+  - Model: ảnh tham chiếu → TRELLIS.2 → gắn xương civilian_girl (tư thế A), cỡ trẻ 9 tuổi.
+  - AI: dùng lại `HousekeeperBrain` (FSM thuần), chỉ trong tầng trệt (không lên cầu thang, không ra cửa chính).
+  - Đạo cụ: bể nước có nắp ở Nhà Bếp (thuyền gỗ dưới đáy, vết cào), va li ở tủ áo khoác Tiền Sảnh (túi đất), bức vẽ dưới gầm bàn Phòng Ăn, sổ nhận nuôi trong két.
+  - Câu thoại 5 giai đoạn, nguyện vọng (mang bức vẽ tới hốc cây sồi ở mép sương).
+- **3d. Kiểm chứng**: test logic; chơi thử tự động một vòng Ollie đủ 4 giai đoạn; playtest chiến dịch cũ vẫn đạt.
