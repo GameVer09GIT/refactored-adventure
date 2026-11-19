@@ -677,13 +677,8 @@ namespace Blackwood.EditorTools
         {
             int removed = 0, lights = 0; long tris = 0;
             void Kill(GameObject g) { tris += Tris(g); lights += g.GetComponentsInChildren<Light>(true).Length; removed++; Object.DestroyImmediate(g); }
-            // Tầng hầm cũ (dưới sân phía nam) của MapKinhDi: hầm của game nay nằm dưới Nhà Bếp, phần này không ai tới được
-            // (gốc "Door" KHÔNG thuộc tầng hầm: nó chứa 13 cánh cửa của dinh thự mà ConvertDoors dùng)
-            foreach (var n in new[] { "Map/MapDuoiLongDat", "FlickerLight_Hall1F", "FlickerLight_DayRoom", "FlickerLight_Hall2F", "FlickerLight_Basement" })
-            {
-                var g = GameObject.Find(n);
-                if (g != null) Kill(g);
-            }
+            // Tầng hầm map cũ (Map/MapDuoiLongDat, ngay dưới Nhà Hale = Villa2) được GIỮ (ghi chú sửa map 19/11/2026):
+            // theo kịch bản v10 đây là hầm Nhà Hale + Đường Hầm Thợ Xây. Xem RestoreUnderground.
             var keep = Rect.MinMaxRect(VisibleArea.xMin - VisibleMargin, VisibleArea.yMin - VisibleMargin, VisibleArea.xMax + VisibleMargin, VisibleArea.yMax + VisibleMargin);
             void Visit(Transform t)
             {
@@ -699,7 +694,255 @@ namespace Blackwood.EditorTools
             }
             var map = GameObject.Find("Map");
             if (map != null) Visit(map.transform);
+            RestoreUnderground();
+            ReplaceHedgeLumps();
             log.Add($"Play area trimmed: removed {removed} objects ({tris / 1000}k tris, {lights} lights) outside x[{VisibleArea.xMin},{VisibleArea.xMax}] z[{VisibleArea.yMin},{VisibleArea.yMax}]");
+        }
+
+        /// <summary>
+        /// Khu ngầm hai tầng dưới Nhà Hale (tầng hầm map cũ): giữ hình, chỉ còn tối đa 12 đèn và 4 probe (kịch bản v10 §21),
+        /// gom đèn chập chờn FlickerLight_* vào cùng gốc, rồi gắn UndergroundCulling để chỉ vẽ khi người chơi ở trong/dưới Nhà Hale.
+        /// Lối xuống có sẵn: cầu thang Villa2_IntStairs_B_1/_B_2 qua khe mặt đất x[71,83] z[-88,-75].
+        /// </summary>
+        static void RestoreUnderground()
+        {
+            var ug = GameObject.Find("Map/MapDuoiLongDat");
+            if (ug == null) { log.Add("WARN Underground (MapDuoiLongDat) not found"); return; }
+            foreach (var n in new[] { "FlickerLight_Hall1F", "FlickerLight_DayRoom", "FlickerLight_Hall2F", "FlickerLight_Basement" })
+            {
+                var g = GameObject.Find(n);
+                if (g != null && g.transform.parent == null) g.transform.SetParent(ug.transform, true);
+            }
+            // Chọn 12 đèn trải đều (lấy mẫu xa nhất, bắt đầu từ chân cầu thang Nhà Hale)
+            var all = ug.GetComponentsInChildren<Light>(true).ToList();
+            int before = all.Count;
+            var keep = new List<Light>();
+            var seed = new Vector3(76f, 3f, -78f);
+            while (keep.Count < 12 && all.Count > 0)
+            {
+                Light best = null; float bestD = float.NegativeInfinity;
+                foreach (var l in all)
+                {
+                    float d = keep.Count == 0 ? -Vector3.Distance(l.transform.position, seed) : keep.Min(k => Vector3.Distance(k.transform.position, l.transform.position));
+                    if (d > bestD) { bestD = d; best = l; }
+                }
+                keep.Add(best); all.Remove(best);
+            }
+            foreach (var l in all)
+            {
+                if (l == null) continue;
+                // đèn chập chờn đi kèm script riêng: gỡ cả script (không để script chạy với đèn đã mất)
+                foreach (var f in l.GetComponents<Blackwood.Lighting.PeriodicFlickerLight>()) Object.DestroyImmediate(f);
+                foreach (var f in l.GetComponents<Blackwood.Lighting.CandleFlicker>()) Object.DestroyImmediate(f);
+                Object.DestroyImmediate(l);
+            }
+            foreach (var l in keep)
+            {
+                l.enabled = true;
+                l.shadows = LightShadows.None; // ngân sách bóng (ShadowBudget) dành cho dinh thự và đèn người chơi
+                l.range = Mathf.Max(l.range, 9f);
+            }
+            var probes = ug.GetComponentsInChildren<ReflectionProbe>(true).OrderBy(p => p.transform.position.x + p.transform.position.z * 3f).ToList();
+            int step = Mathf.Max(1, probes.Count / 4);
+            var keepP = probes.Where((p, i) => i % step == 0).Take(4).ToList();
+            foreach (var p in probes) if (!keepP.Contains(p)) Object.DestroyImmediate(p.gameObject);
+            if (ug.GetComponent<Blackwood.Rendering.UndergroundCulling>() == null) ug.AddComponent<Blackwood.Rendering.UndergroundCulling>();
+            OpenHaleStairwell();
+            ConvertUndergroundDoors(ug.transform);
+            // Đồ trang trí của trại tâm thần (gói asset gốc) lạc chủ đề hầm nhà thợ cả 1924: tượng khỏa thân + biển tên ở sảnh
+            var statue = ug.transform.Find("1stFloor/HallDownstair/Statue");
+            if (statue != null) { var pr = PrefabUtility.GetOutermostPrefabInstanceRoot(statue.gameObject); if (pr != null) PrefabUtility.UnpackPrefabInstance(pr, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); Object.DestroyImmediate(statue.gameObject); log.Add("Underground statue removed"); }
+            log.Add($"Underground kept: {ug.GetComponentsInChildren<Renderer>(true).Length} renderers, lights {before} -> {keep.Count}, probes {probes.Count} -> {keepP.Count}");
+        }
+
+        /// <summary>
+        /// Cửa trong khu ngầm là lưới tĩnh đóng cứng (không có script) → chuyển thành DoorInteractable mở được, bản lề ở mép cánh.
+        /// Cánh đôi (DoorD_V2_Left/Right) mỗi cánh bản lề ở mép ngoài; cửa vòm chính MainDoor coi là một cánh.
+        /// </summary>
+        static void ConvertUndergroundDoors(Transform ug)
+        {
+            var clipOpen = GB.FindClip("wood_creak_01"); var clipClose = GB.FindClip("wood_creak_02"); var clipLocked = GB.FindClip("wood_creak_03");
+            var leaves = ug.GetComponentsInChildren<Transform>(true)
+                .Where(t => (t.name == "Door" && t.parent != null && t.parent.name.StartsWith("Door_V1")) || t.name == "DoorD_V2_Left" || t.name == "DoorD_V2_Right" || t.name == "MainDoor")
+                .Where(t => t.GetComponent<Renderer>() != null)
+                .ToList();
+            var group = new GameObject("BW_UndergroundDoors").transform;
+            group.SetParent(root);
+            int n = 0;
+            foreach (var leaf in leaves)
+            {
+                // cánh cửa nằm trong prefab instance thì không đổi cha được → gỡ prefab (chỉ trong scene) trước
+                var pr = PrefabUtility.GetOutermostPrefabInstanceRoot(leaf.gameObject);
+                if (pr != null) PrefabUtility.UnpackPrefabInstance(pr, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                var b = leaf.GetComponent<Renderer>().bounds;
+                bool alongZ = b.size.z > b.size.x; // cánh nằm dọc trục Z (tường hướng X) hay ngược lại
+                Vector3 hingeMin = alongZ ? new Vector3(b.center.x, b.min.y, b.min.z) : new Vector3(b.min.x, b.min.y, b.center.z);
+                Vector3 hingeMax = alongZ ? new Vector3(b.center.x, b.min.y, b.max.z) : new Vector3(b.max.x, b.min.y, b.center.z);
+                Vector3 hinge = hingeMin;
+                if (leaf.name == "DoorD_V2_Right" || leaf.name == "DoorD_V2_Left")
+                {
+                    var other = leaf.parent.Find(leaf.name == "DoorD_V2_Left" ? "DoorD_V2_Right" : "DoorD_V2_Left");
+                    if (other != null && other.GetComponent<Renderer>() != null)
+                    {
+                        var oc = other.GetComponent<Renderer>().bounds.center;
+                        hinge = Vector3.Distance(hingeMin, oc) > Vector3.Distance(hingeMax, oc) ? hingeMin : hingeMax; // mép xa cánh kia
+                    }
+                }
+                var pivot = new GameObject("UDoor_" + n++).transform;
+                pivot.SetParent(group);
+                pivot.SetPositionAndRotation(hinge, Quaternion.Euler(0f, alongZ ? 90f : 0f, 0f));
+                leaf.SetParent(pivot, true);
+                if (leaf.parent != pivot) { log.Add("WARN underground door not reparented: " + leaf.name); Object.DestroyImmediate(pivot.gameObject); n--; continue; }
+                foreach (var mc in leaf.GetComponentsInChildren<MeshCollider>(true)) mc.convex = false;
+                foreach (var t in leaf.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                var door = pivot.gameObject.AddComponent<DoorInteractable>();
+                door.SetClips(clipOpen, clipClose, clipLocked);
+                string id = $"UDoor_{Mathf.RoundToInt(b.center.x)}_{Mathf.RoundToInt(b.center.y)}_{Mathf.RoundToInt(b.center.z)}";
+                pivot.name = id;
+                door.Configure(id, false, "", "prompt.locked", "");
+                pivot.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            }
+            log.Add($"Underground doors made openable: {n}");
+        }
+
+        /// <summary>
+        /// Tấm sàn 4×4 của Nhà Hale đè lên ô cầu thang xuống hầm (Villa2_IntStairs_B_1, đỉnh ở z≈-87, đi xuống về phía bắc):
+        /// khoảng trống trên đầu chỉ ~1,2 m nên không đi xuống được. Thay tấm sàn bằng hai mảnh chừa lỗ cầu thang.
+        /// </summary>
+        static void OpenHaleStairwell()
+        {
+            var hole = Rect.MinMaxRect(70.35f, -83.6f, 74.05f, -78.5f);
+            var tile = Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)
+                .Where(r => r.name.StartsWith("Villa2_Floor") && r.bounds.max.y > 10.3f && r.bounds.max.y < 10.7f)
+                .FirstOrDefault(r => r.bounds.Contains(new Vector3(72.2f, r.bounds.center.y, -81f)));
+            if (tile == null) { log.Add("WARN Hale stairwell floor tile not found"); return; }
+            var b = tile.bounds; var mat = tile.sharedMaterial;
+            var top = PrefabUtility.GetOutermostPrefabInstanceRoot(tile.gameObject);
+            var go = top != null && top.name.StartsWith("Villa2_Floor") ? top : tile.gameObject;
+            var parent = new GameObject("BW_HaleStairwellFloor").transform;
+            parent.SetParent(root);
+            float y = b.center.y, h = b.size.y;
+            // mảnh đông: phần tấm sàn phía đông lỗ; mảnh bắc: phía bắc lỗ (trên đầu cầu thang đã đủ cao từ z > -78.5)
+            if (b.max.x > hole.xMax) GB.Box(parent, "Floor_E", new Vector3((hole.xMax + b.max.x) / 2f, y, b.center.z), new Vector3(b.max.x - hole.xMax, h, b.size.z), mat);
+            if (b.max.z > hole.yMax) GB.Box(parent, "Floor_N", new Vector3((b.min.x + hole.xMax) / 2f, y, (hole.yMax + b.max.z) / 2f), new Vector3(hole.xMax - b.min.x, h, b.max.z - hole.yMax), mat);
+            if (hole.xMin > b.min.x) GB.Box(parent, "Floor_W", new Vector3((b.min.x + hole.xMin) / 2f, y, (b.min.z + hole.yMax) / 2f), new Vector3(hole.xMin - b.min.x, h, hole.yMax - b.min.z), mat);
+            Object.DestroyImmediate(go);
+
+            // Đoạn tường trong nhà chắn ngang ô cầu thang (chân tường y≈10,5, mặt bậc chỉ ≈9,1): thay bằng xà ngang từ y 12,
+            // thành một ô cửa rộng nhìn xuống cầu thang (trên đầu còn ~2,9 m)
+            Physics.SyncTransforms(); // collider vừa nạp chưa có bounds nếu chưa đồng bộ
+            var wall = Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)
+                .FirstOrDefault(c => c.name.StartsWith("Villa2_Wall") && c.bounds.Contains(new Vector3(72.2f, 11.5f, c.bounds.center.z)) && c.bounds.min.z < -83f && c.bounds.max.z > -84.2f && c.bounds.size.x < 6f);
+            bool wallFound = wall != null;
+            if (wallFound)
+            {
+                var wb = wall.bounds; var wr = wall.GetComponentInChildren<Renderer>();
+                var wmat = wr != null ? wr.sharedMaterial : mat;
+                var wtop = PrefabUtility.GetOutermostPrefabInstanceRoot(wall.gameObject);
+                Object.DestroyImmediate(wtop != null && wtop.name.StartsWith("Villa2_Wall") ? wtop : wall.gameObject);
+                const float headerY = 12f;
+                GB.Box(parent, "StairHeader", new Vector3(wb.center.x, (headerY + wb.max.y) / 2f, wb.center.z), new Vector3(wb.size.x, wb.max.y - headerY, wb.size.z), wmat);
+            }
+            // Lan can gỗ quanh miệng cầu thang phía bắc + đông (bên dưới là khoảng rơi 4 m); va chạm bằng tấm vô hình cao 1,1 m
+            float fy = b.max.y;
+            void Rail(string n, Vector3 a0, Vector3 a1)
+            {
+                var c = (a0 + a1) / 2f; var d = a1 - a0; bool alongX = Mathf.Abs(d.x) > Mathf.Abs(d.z); float len = d.magnitude;
+                Vector3 S(float w, float h) => alongX ? new Vector3(len, h, w) : new Vector3(w, h, len);
+                GB.Box(parent, n + "_Top", new Vector3(c.x, fy + 0.95f, c.z), S(0.09f, 0.08f), mat, false);
+                GB.Box(parent, n + "_Mid", new Vector3(c.x, fy + 0.5f, c.z), S(0.05f, 0.05f), mat, false);
+                for (int i = 0; i <= Mathf.CeilToInt(len / 1.2f); i++)
+                {
+                    var pp = Vector3.Lerp(a0, a1, i / (float)Mathf.CeilToInt(len / 1.2f));
+                    GB.Box(parent, n + "_Post" + i, new Vector3(pp.x, fy + 0.5f, pp.z), new Vector3(0.09f, 1.0f, 0.09f), mat, false);
+                }
+                var blk = new GameObject(n + "_Block"); blk.transform.SetParent(parent); blk.transform.position = new Vector3(c.x, fy + 0.55f, c.z);
+                blk.AddComponent<BoxCollider>().size = S(0.12f, 1.1f); blk.isStatic = true;
+            }
+            Rail("RailN", new Vector3(hole.xMin, 0f, hole.yMax), new Vector3(hole.xMax, 0f, hole.yMax));
+            Rail("RailE", new Vector3(hole.xMax, 0f, -83.0f), new Vector3(hole.xMax, 0f, hole.yMax));
+            // Cầu thang thứ hai (Villa2_IntStairs_B_2, x 73,7→82,7, y 5,9→0,9) kết thúc ngay ô cửa vòm của khu ngầm có lanh tô
+            // ở y 3,1: bậc cuối còn cao ~1,25 nên trên đầu chỉ ~1,85 m < người chơi 2 m. Thay va chạm bậc thang bằng hai dốc:
+            // theo đúng độ dốc tới x 79,5 rồi dốc hơn (≈35°) chạm sàn ở x 81,95 trước lanh tô.
+            var st2 = Object.FindObjectsByType<MeshCollider>(FindObjectsSortMode.None).FirstOrDefault(c => c.name.StartsWith("Villa2_IntStairs_B_2"));
+            if (st2 != null)
+            {
+                var sb2 = st2.bounds; st2.enabled = false;
+                // hạ lưới bậc 0,3 m: bậc dưới chìm vào sàn, đầu trên thành bậc bước xuống ~0,1 m → dốc va chạm lệch bậc nhìn thấy ít hơn
+                const float drop = 0.3f;
+                var stairRoot = st2.transform; while (stairRoot.parent != null && stairRoot.parent.name.StartsWith("Villa2_IntStairs_B_2")) stairRoot = stairRoot.parent;
+                stairRoot.position += Vector3.down * drop;
+                float zc = sb2.center.z, width = sb2.size.z - 0.1f;
+                void Ramp(string n, Vector2 a0, Vector2 a1)
+                {
+                    var d = a1 - a0; float len = d.magnitude, ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                    var go = new GameObject(n); go.transform.SetParent(parent);
+                    var rot = Quaternion.Euler(0f, 0f, ang);
+                    go.transform.SetPositionAndRotation(new Vector3((a0.x + a1.x) / 2f, (a0.y + a1.y) / 2f, zc) + rot * new Vector3(0f, -0.1f, 0f), rot);
+                    go.AddComponent<BoxCollider>().size = new Vector3(len + 0.05f, 0.2f, width); go.isStatic = true;
+                }
+                // mặt bậc sau khi hạ: 5,4 ở đầu trên (x 73,7) → 0,6 ở chân (x 82,7); chiếu nghỉ B_1 ở 5,7
+                float floorY = sb2.min.y + 0.03f;        // sàn hành lang khu ngầm ≈ 0,93
+                Ramp("StairRamp_Upper", new Vector2(sb2.min.x - 0.3f, 5.62f), new Vector2(79.0f, 2.55f));
+                Ramp("StairRamp_Lower", new Vector2(79.0f, 2.55f), new Vector2(81.3f, floorY));
+                var flat = new GameObject("StairRamp_Foot"); flat.transform.SetParent(parent);
+                flat.transform.position = new Vector3((81.3f + sb2.max.x) / 2f, floorY - 0.1f, zc);
+                flat.AddComponent<BoxCollider>().size = new Vector3(sb2.max.x - 81.3f + 0.4f, 0.2f, width); flat.isStatic = true;
+            }
+            log.Add($"Hale stairwell opened: stair2 ramp {(st2 != null ? "ok" : "MISSING")}; wall {(wallFound ? "replaced by header" : "NOT FOUND")}; floor tile {b.min:F1}-{b.max:F1} split around x[{hole.xMin},{hole.xMax}] z[{hole.yMin},{hole.yMax}]");
+        }
+
+        /// <summary>
+        /// Bụi DecoBush_* của Flooded Grounds là khối hàng rào đặc (texture không có alpha) nên nhìn như cục rêu (ghi chú sửa map):
+        /// thay mỗi khối bằng cụm bụi cây thật (TreeCreator_Bush_A) + đá cuội, hoặc cụm đá — xác định theo vị trí (dựng lại vẫn y hệt).
+        /// </summary>
+        static void ReplaceHedgeLumps()
+        {
+            const string nat = "Assets/ThirdParty/Flooded_Grounds/Prefabs/Nature/";
+            var bush = AssetDatabase.LoadAssetAtPath<GameObject>(nat + "Trees/TreeCreator_Bush_A.prefab");
+            var rocks = new[] { "CobbleRock_A", "CobbleRock_C", "CobbleRock_D" }.Select(n => AssetDatabase.LoadAssetAtPath<GameObject>(nat + "Rocks/" + n + ".prefab")).Where(g => g != null).ToArray();
+            var boulder = AssetDatabase.LoadAssetAtPath<GameObject>(nat + "Rocks/Rock_A.prefab");
+            if (bush == null || rocks.Length == 0) { log.Add("WARN hedge replacement prefabs missing"); return; }
+            var group = new GameObject("BW_HedgeReplacements").transform;
+            group.SetParent(root);
+            var lumps = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject))
+                .Where(t => { var src = PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject); return src != null && src.name.StartsWith("DecoBush"); })
+                .ToList();
+            int nb = 0, nr = 0;
+            GameObject Put(GameObject pf, Vector3 pos, float scale, float yaw)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(pf, group);
+                go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+                go.transform.localScale = Vector3.one * scale;
+                return go;
+            }
+            foreach (var t in lumps)
+            {
+                if (!WorldBounds(t, out var b)) { Object.DestroyImmediate(t.gameObject); continue; }
+                var rnd = new System.Random(Mathf.RoundToInt(b.center.x * 73f + b.center.z * 131f));
+                float R(float lo, float hi) => lo + (float)rnd.NextDouble() * (hi - lo);
+                float ground = b.min.y;
+                float half = Mathf.Min(b.extents.x, b.extents.z);
+                bool rocky = rnd.NextDouble() < 0.33;
+                int count = Mathf.Clamp(Mathf.RoundToInt(half / 2.5f), 2, 4);
+                for (int i = 0; i < count; i++)
+                {
+                    float ang = (i + R(0f, 0.6f)) / count * Mathf.PI * 2f;
+                    var off = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * R(0.2f, 0.55f) * half;
+                    var pos = new Vector3(b.center.x + off.x, ground, b.center.z + off.z);
+                    if (rocky && boulder != null && i == 0) { Put(boulder, pos + Vector3.down * 0.5f, R(0.26f, 0.36f), R(0f, 360f)); nr++; }
+                    else if (rocky) { Put(rocks[rnd.Next(rocks.Length)], pos + Vector3.down * 0.2f, R(1.1f, 1.8f), R(0f, 360f)); nr++; }
+                    else { Put(bush, pos, R(1.0f, 1.6f), R(0f, 360f)); nb++; }
+                }
+                if (!rocky)
+                {
+                    var pos = new Vector3(b.center.x + R(-0.5f, 0.5f) * half, ground - 0.25f, b.center.z + R(-0.5f, 0.5f) * half);
+                    Put(rocks[rnd.Next(rocks.Length)], pos, R(0.9f, 1.4f), R(0f, 360f)); nr++;
+                }
+                Object.DestroyImmediate(t.gameObject);
+            }
+            log.Add($"Hedge lumps replaced: {lumps.Count} DecoBush -> {nb} bushes + {nr} rocks");
         }
 
         static void RemoveDemo()
@@ -753,7 +996,8 @@ namespace Blackwood.EditorTools
             var group = new GameObject("BW_Doors").transform;
             group.SetParent(root);
             var leaves = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
-                .Where(t => t.name.StartsWith("Villa1_Door") && t.position.x > 60 && t.position.x < 116 && t.position.z > 4 && t.position.z < 31)
+                .Where(t => t.name.StartsWith("Villa1_Door") && t.position.x > 60 && t.position.x < 116 && t.position.z > 4 && t.position.z < 31
+                         || t.name.StartsWith("Villa1_Door") && InHale(t.position)) // cửa Nhà Hale (Villa2), kể cả cửa đầu cầu thang xuống hầm
                 .ToList();
             var kept = new List<Transform>();
             foreach (var l in leaves)
@@ -766,7 +1010,7 @@ namespace Blackwood.EditorTools
             {
                 bool onXLine = xLines.Any(x => Mathf.Abs(l.position.x - x) < 0.4f);
                 float yaw = l.eulerAngles.y;
-                float closed = onXLine ? Nearest(yaw, 90f, 270f) : Nearest(yaw, 0f, 180f);
+                float closed = InHale(l.position) ? Mathf.Round(yaw / 90f) * 90f : onXLine ? Nearest(yaw, 90f, 270f) : Nearest(yaw, 0f, 180f);
                 var pivot = new GameObject("Door_" + kept.IndexOf(l)).transform;
                 pivot.SetParent(group);
                 pivot.SetPositionAndRotation(l.position, Quaternion.Euler(0, closed, 0));
@@ -804,6 +1048,9 @@ namespace Blackwood.EditorTools
             log.Add($"Doors converted: {set.all.Count} (front={(set.frontA != null)}/{(set.frontB != null)} stair={(set.stair != null)})");
             return set;
         }
+
+        /// <summary>Khu Nhà Hale (Villa2) trên mặt phẳng XZ.</summary>
+        static bool InHale(Vector3 p) => p.x > 58f && p.x < 118f && p.z > -105f && p.z < -40f && p.y > 8f;
 
         static float Nearest(float yaw, float a, float b)
         {
@@ -880,10 +1127,35 @@ namespace Blackwood.EditorTools
                 go.AddComponent<BoxCollider>().size = s; go.isStatic = true;
             }
             B("Block_EastGap", new Vector3(110.9f, 13.5f, 21.5f), new Vector3(0.6f, 5f, 4.2f));
-            B("Bound_W", new Vector3(42f, 14f, 12f), new Vector3(1f, 10f, 80f));
-            B("Bound_E", new Vector3(124f, 14f, 12f), new Vector3(1f, 10f, 80f));
-            B("Bound_N", new Vector3(83f, 14f, 50f), new Vector3(84f, 10f, 1f));
-            B("Bound_S", new Vector3(83f, 14f, -26f), new Vector3(84f, 10f, 1f));
+            // Ranh giới (ghi chú sửa map): vòng đỏ = vùng chơi, ra ngoài sương dày dần, tới vòng xanh thì bị bắt (FogBoundary).
+            // Tường chỉ là lưới an toàn đặt ngoài vòng xanh 4 m (bình thường người chơi đã bị bắt trước khi chạm tới).
+            var cfg = FogConfig();
+            var a = cfg.playArea; float o = cfg.caughtAt + 4f;
+            float cx = a.center.x, cz = a.center.y, w = a.width + 2f * o, d = a.height + 2f * o;
+            B("Bound_W", new Vector3(a.xMin - o, 14f, cz), new Vector3(1f, 12f, d));
+            B("Bound_E", new Vector3(a.xMax + o, 14f, cz), new Vector3(1f, 12f, d));
+            B("Bound_N", new Vector3(cx, 14f, a.yMax + o), new Vector3(w, 12f, 1f));
+            B("Bound_S", new Vector3(cx, 14f, a.yMin - o), new Vector3(w, 12f, 1f));
+            var fb = new GameObject("BW_FogBoundary").AddComponent<Blackwood.Horror.FogBoundary>();
+            fb.transform.SetParent(g);
+            fb.Configure(cfg, BlackwoodAudioSynth.Load("amb_wind_howl_loop"), BlackwoodAudioSynth.Load("sfx_heartbeat_fast"));
+            log.Add($"Fog boundary: play area x[{a.xMin},{a.xMax}] z[{a.yMin},{a.yMax}], caught at +{cfg.caughtAt} m, safety walls at +{o} m");
+        }
+
+        const string FogConfigPath = "Assets/BlackwoodManor/Data/Configs/FogBoundaryConfig.asset";
+
+        /// <summary>Cấu hình dải sương (tạo mặc định nếu chưa có; người trong nhóm chỉnh trực tiếp trong asset).</summary>
+        static Blackwood.Horror.FogBoundaryConfig FogConfig()
+        {
+            var c = AssetDatabase.LoadAssetAtPath<Blackwood.Horror.FogBoundaryConfig>(FogConfigPath);
+            if (c == null)
+            {
+                BlackwoodDataBuilder.EnsureFolder("Assets/BlackwoodManor/Data/Configs");
+                c = ScriptableObject.CreateInstance<Blackwood.Horror.FogBoundaryConfig>();
+                AssetDatabase.CreateAsset(c, FogConfigPath);
+                AssetDatabase.SaveAssets();
+            }
+            return c;
         }
 
         // =====================================================================

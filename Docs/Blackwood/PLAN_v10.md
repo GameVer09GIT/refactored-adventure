@@ -1,0 +1,37 @@
+# Kế hoạch thực hiện kịch bản v10 + ghi chú sửa map (2026-11-19)
+
+Nguồn yêu cầu (người dùng tải lên 19/11/2026, bản gốc ở `C:\Users\ngomi\Downloads\`):
+- `Kich_Ban_Game_v10.docx` / `Blackwood_KichBan_HoanChinh/` (kịch bản v10 "Năm Ngày ở Blackwood", `story_data_v10.json`, `Tools_Story/` = nguồn dữ liệu + bộ kiểm tra Python).
+- `Note_Fix_Map.docx` (ghi chú của nhóm: Huy, Khiêm).
+- Yêu cầu chat: dùng thêm asset miễn phí (Unity Asset Store lọc giá 0, Sketchfab free / tag mixamo) — chỉ dùng khi đẹp và hợp game kinh dị; làm hết, chỉn chu, không lỗi vặt.
+
+Quy trình: mỗi đợt làm xong → kiểm tra (Console, ảnh Play, playtest) → commit + CHANGELOG → báo cáo → **dừng chờ duyệt** (CLAUDE.md).
+
+## Ghi chú sửa map (Note_Fix_Map)
+1. Các "cục" rêu cong (ảnh 1) → thay bằng bụi cây gọn hoặc tảng đá (dùng DecoBush_* / CobbleRock_* có sẵn trong map gốc, hoặc asset mới).
+2. Giới hạn map (ảnh 2): vòng ĐỎ (quanh dinh thự + Nhà Hale) = không vượt qua được; từ đỏ ra XANH sương dày dần, gần xanh thì không thấy gì; vượt quá → bị hù và thua. Khớp "Màn sương" của kịch bản (§6.1: mép sương → nấc 1 0–8 m → nấc 2 8–16 m Annie đếm → nấc 3 chết).
+   → Người chơi vẫn đi được vào dải sương (tường chặn chuyển ra vòng xanh), vượt ngưỡng thì hù + chết.
+3. **Giữ tầng hầm map cũ** (`Map/MapDuoiLongDat` — đợt O đã xóa, phải khôi phục), đồng bộ với căn nhà cho hợp lý. Theo v10: tầng hầm = hầm Nhà Hale + Đường Hầm Thợ Xây (hành lang thi công, Phòng Tám Người, đoạn hầm sập) → lối tắt của Toby tới xà lim hầm tế. Tối đa 12 đèn (§21, §31.2).
+4. Nhân vật: chỉnh lại hoặc lấy từ store; nhiều nhân vật làm skin (vai: cầm camera/điện thoại, cầm EMF + EVP, cầm sách cổ, mang balo hậu cần).
+5. Tìm 5 con ma đại diện ngũ hành trên store (= 5 em: Ollie Thủy, Annie Mộc, Rosie Hỏa, Toby Thổ, Henry Kim; §29: không vết thương hở, không máu me lên trẻ em).
+6. Giọng nói / chữ viết quái vật nguệch ngoạc, giống ký tự cổ (cuốn lịch bút sáp của các em, chữ con quỷ).
+
+## Các đợt
+| Đợt | Nội dung | Mốc v10 |
+|---|---|---|
+| 1 | Map: khôi phục tầng hầm cũ (≤12 đèn, nối Nhà Hale = Villa2), ranh giới đỏ/xanh + sương 3 nấc + chết khi vượt (FogBoundary), thay cục rêu bằng bụi/đá | — |
+| 2 | Dữ liệu: đưa `Tools/Story` + `story_data_v10.json` vào repo; công cụ Editor đọc JSON → ScriptableObject; port bộ kiểm tra thành EditMode test | M0b |
+| 3 | Bản thử Ollie: DayNightClock (5 buổi), giường Nhà Hale lưu/tỉnh dậy, cuốn lịch 5 ô, ChildStage/WishChain/ZoneRage (thuần, có test), Ollie săn tầng trệt đủ 4 giai đoạn | M0 |
+| 4 | Trọn mạch chơi đơn: 4 em còn lại + đạo cụ (bể nước, đồng hồ lớn, giếng, xích đu, cây sồi, bãi tro, trạm gác…), Nhà Hale nội thất, con quỷ + Sảnh Tế mới, Kết Siêu Thoát / Hết Năm Ngày / Tân Chủ Nhân, chữ VN/EN, lồng tiếng | M1 |
+| 5 | Vòng khép kín: Thường/Ác Mộng, ghi chú ván trước, 7 cuộn băng + giải thoát Julian, mã ván | M2 |
+| 6 | Hoàn thiện: âm thanh/nhạc theo buổi, trợ năng, cảnh báo nội dung, mức đồ họa, build Windows | M3 |
+| 7 | Co-op 2 người (cần duyệt package mạng), micro, nhại giọng | M4–M5 |
+
+## Asset ngoài
+- Unity Asset Store: người dùng phải tự "Add to My Assets" (chấp nhận giấy phép là việc của chủ tài khoản), rồi tải trong Package Manager → My Assets. Nhập vào `Assets/ThirdParty/<tên>` (không sửa nội dung pack).
+- Sketchfab: chỉ model giấy phép CC-BY / CC0 cho phép dùng thương mại; ghi công trong `Docs/Blackwood/CREDITS.md`. Tải cần đăng nhập → hỏi người dùng trước.
+- Danh sách đề xuất: `Docs/Blackwood/ASSETS_V10.md` (soạn ở đợt 1).
+
+## Trạng thái
+- [x] Đợt 1 — map (2026-11-19, CHANGELOG U). Còn lại của ghi chú: mục 4–6 (nhân vật/skin, 5 hồn ma, chữ/giọng quái vật) làm ở đợt 3–4 cùng asset ngoài.
+- [ ] Đợt 2 — chờ duyệt

@@ -246,3 +246,31 @@
   - Converter dựng lại `BW_Main`.
   - Trong Play với Alex: góc nhìn thứ nhất sạch, nhìn từ ngoài rõ chi tiết, không còn đường nứt.
   - Chơi thử tự động Alex 48/48. Evelyn lần đầu hỏng 3 bước kiểm tra pin đèn pin (Unity không focus, đèn chưa kịp sáng), chạy lại 44/44. 0 lỗi Console.
+
+## Blackwood U — Kịch bản v10, đợt 1: sửa map theo ghi chú nhóm (2026-11-19)
+Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
+- **Giữ tầng hầm map cũ** (đợt O đã xóa): khu ngầm hai tầng `MapDuoiLongDat` nằm ngay dưới Nhà Hale (Villa2), đúng chỗ "hầm Nhà Hale + Đường Hầm Thợ Xây" của v10.
+  - 100 → 12 đèn (theo v10 §21), 40 → 4 probe.
+  - Chỉ vẽ khi người chơi ở trong hoặc dưới Nhà Hale (`UndergroundCulling`). FPS ở cổng 88–94, dưới hầm 100–133.
+  - 16 cửa tĩnh đóng cứng → cửa mở được.
+  - Gỡ tượng khỏa thân của trại tâm thần ở sảnh.
+- **Lối xuống từ Nhà Hale**: cầu thang có sẵn nhưng không đi được vì ba chỗ hở đầu: tấm sàn đè lên ô cầu thang, đoạn tường trong nhà chắn ngang, lanh tô cửa vòm thấp.
+  - Đã khoét sàn, thay tường bằng xà ngang và thêm lan can.
+  - Hạ cầu thang thứ hai 0,3 m và đổi va chạm thành dốc chạm sàn trước cửa.
+  - 4 cửa Nhà Hale mở được.
+  - Kiểm chứng: tự đi bộ từ Nhà Hale tới hành lang khu ngầm trong 9 giây.
+- **Ranh giới vòng đỏ / vòng xanh**: bỏ tường chặn chỉ bao dinh thự (trước đây không tới được Nhà Hale).
+  - Vùng chơi (x 0..150, z −110..55) gồm dinh thự, Nhà Hale, nhà kính.
+  - Ra ngoài thì sương dày dần, tiếng gió và nhịp tim to dần. Trời và cây xa cũng chìm trong sương, tầm nhìn rút còn 14 m.
+  - Ra quá 28 m thì bị hù và chết (màn "Bạn đã chết"; hồi sinh ở cổng thì sương trở lại bình thường).
+  - Thông số chỉnh trong `Data/Configs/FogBoundaryConfig.asset`.
+  - Annie đếm trong sương (v10) sẽ gắn vào ở đợt các em.
+- **"Cục rêu"**: 153 bụi `DecoBush` (khối hàng rào đặc của Flooded Grounds) → 305 bụi cây thật + 271 đá.
+- Sửa thêm:
+  - `PeriodicFlickerLight` tự tắt khi mất đèn, thay vì báo lỗi mỗi khung hình.
+  - `WriteStereo` không còn kẹt khi Windows khóa file (đợt T).
+- Kiểm chứng:
+  - Test 56/56 (thêm 3 test `FogBandTests`).
+  - Converter dựng lại `BW_Main`, 17 cửa dinh thự/Nhà Hale.
+  - Chơi thử tự động Alex 48/48, Evelyn 44/44, 0 lỗi Console.
+  - Ảnh: `Temp/Blackwood/d1c_bush.png`, `d1c_fog26.png`, `d1e_hall.png`, `d1_screen.png`.

@@ -48,10 +48,12 @@ namespace Blackwood.Lighting
         private void Awake()
         {
             _light = GetComponent<Light>();
+            _mpb = new MaterialPropertyBlock();
+            // Đèn có thể đã bị công cụ dựng scene gỡ (ngân sách đèn khu ngầm) — khi đó tắt hẳn script, không báo lỗi mỗi khung hình
+            if (_light == null) { enabled = false; return; }
             _baseIntensity = _light.intensity;
             // First flicker burst happens quickly (after 1.2s - 2.0s) so the player immediately sees it
             _timer = flickerInterval - Random.Range(1.2f, 2.0f);
-            _mpb = new MaterialPropertyBlock();
 
             if (emissiveRenderer == null)
             {
