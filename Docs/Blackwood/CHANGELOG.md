@@ -341,3 +341,61 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
 - Còn tạm:
   - Âm thanh của Ollie là âm có sẵn.
   - Bể / va li / hốc cây là khối đơn giản; thay bằng asset ngoài ở đợt 4.
+
+## Blackwood X — Kịch bản v10, đợt 4 (M1): trọn mạch chơi đơn 5 em + đêm cuối (2026-11-20)
+- **Năm em đủ vòng chơi** (chế độ Năm Ngày):
+  - Ollie (tầng trệt, có từ đợt 3).
+  - Annie (`AnnieFogGame`):
+    - Chỉ ở trong sương. Ban đêm vào nấc 2 (8–16 m ngoài vòng đỏ) là em đếm từ một tới mười; quá 16 m là bị bắt.
+    - Rung chuông bạc thì em chạy về; đặt búp bê lại vào hốc cây sồi để hóa giải.
+    - Ban ngày sương đẩy người chơi về cổng (không chết). Sau khi hóa giải, em thì thầm cảnh báo.
+  - Rosie (ngoài trời):
+    - Thấy ánh đèn pin từ 30 m, không vào nhà.
+    - Múc nước giếng vào chai rồi tạt cho em biến mất 25 s. Lúc mưa to nửa đêm buộc ruy băng lên đèn lồng để hóa giải; khi mưa em chậm lại.
+    - Hóa giải xong thì đèn dọc đường giữa các nhà sáng lên.
+  - Toby (khu ngầm dưới Nhà Hale):
+    - Phải có xà beng để nạy ván ở chân cầu thang, đèn bão + dầu (90 s mỗi can) để đi trong hầm.
+    - Hộp nhạc làm em ngồi nghe; phải ngồi cạnh tới hết bài mới trao viên bi được.
+    - Hóa giải xong thì mở lối tắt (`TunnelPassage`) tới chiếu nghỉ hầm tế, đúng chỗ đoạn hầm sập năm 2009.
+  - Henry (tầng 2, NavMesh Floor2):
+    - Đồng hồ lớn điểm chuông 15 phút game một lần (`GrandClockChime`), mỗi lần chuông em lao tới.
+    - Cây nến làm em dừng lại; trao đồng hồ bỏ túi để hóa giải, em đưa lại vỏ ốc.
+  - `ChildGhostAI` tổng quát: khu săn nhiều hộp (`ChildZone`), luật tầng (`NavRule`), khắc chế đứng yên hoặc biến mất, hóa giải tại em hoặc tại một chỗ.
+  - Lượt khắc chế tính riêng từng em (3 lần mỗi đêm).
+  - Em sẵn sàng siêu thoát thì ra đứng chờ ở bậc thềm Nhà Hale.
+- **Vòng nguyện vọng 5 em**:
+  - Bức vẽ của Ollie → hốc cây sồi; vòng hoa của Annie → đèn lồng của Rosie.
+  - Chăn len của Rosie → Toby; bản đồ phấn của Toby → đồng hồ lớn; vỏ ốc của Henry → Ollie (bể nước).
+  - `StoryClueSpot` có nhiều hành động trên cùng một chỗ, thêm các loại: đồ trong túi, giếng, ván chắn, ghi chú, trang nhật ký.
+  - Túi đồ `CycleInventory` + `LanternFuel` (thuần, có test), lưu vào SaveData.
+- **Đêm cuối**:
+  - Mỗi em sẵn sàng thì tắt một dấu ấn trên cửa đá Sảnh Tế và đứt một sợi xích nắp hầm bếp (`SealsAndChains`). Đủ 5 thì dinh thự rung, nắp hầm mở.
+  - Sảnh Tế (`RitualV10`): con quỷ Blackwood dựng mới dựa trên bóng ma Lord (lễ phục, đầu là khoảng tối có sừng) nói 3 câu cám dỗ, có giọng Việt/Anh.
+    - Nhận lời → Kết Tân Chủ Nhân.
+    - Từ chối → trận cuối: 5 em lần lượt giữ chân con quỷ, đặt kỷ vật lên bệ đá 5 góc; người chơi đập vỡ Cổ Vật (`ArtifactTarget`) → Kết Siêu Thoát (Ollie trao vỏ ốc, 4 câu kết).
+    - Bị bắt thì tỉnh dậy trên giường, quay lại là vào thẳng lựa chọn.
+  - Hết đêm 5 → Kết Hết Năm Ngày.
+  - `EndingId` thêm Liberation / FiveDaysLost / MasterV10; thêm thành tích "Không ai bị bỏ lại" và "Tân Chủ Nhân".
+- **Thế giới**:
+  - 36 đạo cụ Blender mới (`Tools/Blender/v10_props.py`, tiền tố `BW10_*`, 11 vật liệu PBR `M_V10_*`).
+  - Trại Julian ở Nhà Hale: túi ngủ, ghi chú, đèn bão, trang nhật ký đầu, bức vẽ "Nhà mới 1924".
+  - Kho dụng cụ, giếng, trạm gác ngoài cổng, cây sồi già + xích đu ở mép sương phía tây, bãi tro sau Nhà Hale, Phòng Tám Người, đồng hồ lớn, tủ đầu giường Phòng Trẻ Em.
+  - Mưa to lúc nửa đêm (hạt mưa + tiếng mưa to hơn).
+  - Âm tổng hợp mới: chuông và tích tắc đồng hồ.
+  - NavMesh mở rộng ra toàn khu chơi (Nhà Hale, sân sau, khu ngầm).
+  - Ở chế độ Năm Ngày ẩn nội dung của chiến dịch cũ (kỷ vật, bàn thờ nến, ba lô, băng, điểm lưu, chữ ẩn), mở khóa cửa, két dùng mã 1924.
+- **Chữ**:
+  - Bản tiếng Anh toàn bộ chữ kịch bản v10 (`BlackwoodContentStoryEn`, đọc qua `StoryText`).
+  - Lời kể song ngữ cho tác dụng món khắc chế và việc giao nguyện vọng (dữ liệu gốc là ghi chú thiết kế có số giây).
+  - Câu thoại các em xếp hàng hiện lần lượt (`FiveDaysDirector.Say`), không còn đè chữ.
+- **Model 4 em**:
+  - Ảnh tham chiếu đã có (`Tools/Tripo/<em>_ref.png`); Henry dùng FLUX qua `Tools/Tripo/flux_ref.py` vì hết lượt ảnh ElevenLabs trong ngày.
+  - TRELLIS.2 hết hạn mức GPU miễn phí trong ngày, nên tạm dùng thân civilian_girl phủ vật liệu ma riêng từng em.
+- **Sửa thêm**:
+  - Khối vàng giữ chỗ `Bones_Wall` trong hành lang hầm tế được ẩn (lỗi cũ của chiến dịch).
+  - `HotbarUI` không báo lỗi coroutine khi HUD đang ẩn (màn chết).
+  - `RitualSequence` cũ không chạy ở chế độ Năm Ngày.
+- **Kiểm chứng**:
+  - EditMode 96/96 (thêm 5 test `CycleWorldTests`).
+  - Chơi thử tự động mới `Blackwood/Test/Auto Playthrough - Five Days`: Kết Siêu Thoát 72/72 bước, Kết Tân Chủ Nhân 71/71 bước, 0 lần chết, 0 lỗi game.
+  - Chiến dịch cũ: Alex 48/48, Evelyn 47/47.

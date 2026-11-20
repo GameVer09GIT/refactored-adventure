@@ -35,7 +35,8 @@ Quy trình: mỗi đợt làm xong → kiểm tra (Console, ảnh Play, playtest
 ## Trạng thái
 - [x] Đợt 1 — map (2026-11-19, CHANGELOG U). Còn lại của ghi chú: mục 4–6 (nhân vật/skin, 5 hồn ma, chữ/giọng quái vật) làm ở đợt 3–4 cùng asset ngoài.
 - [x] Đợt 2 — M0b dữ liệu kịch bản (2026-11-20, CHANGELOG V).
-- [x] Đợt 3 — chế độ Năm Ngày + bản thử Ollie (M0) (2026-11-20, CHANGELOG W). Chờ duyệt đợt 4.
+- [x] Đợt 3 — chế độ Năm Ngày + bản thử Ollie (M0) (2026-11-20, CHANGELOG W).
+- [x] Đợt 4 — trọn mạch chơi đơn (M1) (2026-11-20, CHANGELOG X). Còn: model 3D 4 em (TRELLIS.2 khi hạn mức hồi), giọng 5 em (người dùng chọn giọng).
 
 ## Thiết kế đợt 3 (M0 — bản thử Ollie)
 Chế độ chơi mới **"Năm Ngày"** (`GameMode.FiveDays`) song song với chiến dịch cũ (`Classic`) cho tới đợt 4. Dữ liệu từ `BW_StoryData`.
@@ -76,3 +77,14 @@ Chế độ chơi mới **"Năm Ngày"** (`GameMode.FiveDays`) song song với c
 - [x] 3d Kiểm chứng: EditMode 91/91; chiến dịch cũ Alex 48/48, Evelyn 47/47.
   - Chưa có công cụ chơi thử tự động riêng cho vòng Ollie; vòng đã thử bằng script trong Play. Sẽ thêm vào `BlackwoodPlaytest` ở đợt 4, khi đủ 5 em.
 
+
+### Tiến độ đợt 4 (20/11/2026) — đã biên dịch, dựng BW_Main, chơi thử tự động đạt
+- [x] Ảnh tham chiếu 4 em: `Tools/Tripo/{annie,rosie,toby}_ref.png` (ElevenLabs), `henry_ref.png` (FLUX.1-schnell qua HF, `Tools/Tripo/flux_ref.py`, vì hết lượt ảnh ElevenLabs trong ngày).
+- [ ] Model 3D 4 em: TRELLIS.2 hết hạn mức ZeroGPU trong ngày → chạy lại khi hạn mức hồi (`python -I Tools/Tripo/trellis2_gen.py Tools/Tripo/<em>_input.png Tools/Tripo/<em>_trellis2.glb 1 1536 4096`, rồi `child_body.py`). Trong lúc chờ, builder dùng thân civilian_girl phủ vật liệu ma.
+- [x] 36 đạo cụ Blender `Tools/Blender/v10_props.py` → `BW10_*` (đồng hồ lớn, bể nước + nắp, giếng, xích đu, đèn lồng vỡ, bãi tro, hộp nhạc, chuông bạc, kho dụng cụ, cửa 5 dấu ấn, bệ đá 5 góc, con quỷ…); texture PBR thêm 11 vật liệu `M_V10_*`.
+- [x] Code: `CycleInventory`/`LanternFuel`/`ClockChime` (thuần, test `CycleWorldTests`), `ChildZone`, `ChildGhostAI` tổng quát (Henry lao tới khi chuông điểm, Rosie biến mất khi bị tạt nước + chậm khi mưa, Toby ngồi nghe nhạc tới hết bài), `AnnieFogGame` (đếm 1–10 trong sương, chuông bạc, ban ngày sương đẩy về cổng), `StoryClueSpot` nhiều hành động (+ đồ trong túi, giếng, ván chắn, ghi chú, trang nhật ký), `GrandClockChime`, `StormLanternLight`, `TunnelPassage` (lối tắt của Toby → chiếu nghỉ hầm tế), `SealsAndChains`, `RitualV10` + `ArtifactTarget` (đêm cuối), `CycleWorldFX` (mưa nửa đêm, đèn đường Rosie), `ChildVoice`, `StoryText` (VI từ StoryData / EN từ TextTable).
+- [x] Kết thúc: `EndingId.Liberation/FiveDaysLost/MasterV10` + thành tích "Không ai bị bỏ lại", "Tân Chủ Nhân".
+- [x] Chữ: `BlackwoodContentStoryEn` (bản tiếng Anh toàn bộ chữ kịch bản), ~70 khóa giao diện mới trong `BlackwoodContentCycle`.
+- [x] Giọng con quỷ VI/EN (5 câu × 2, giọng Romulus II): `Audio/EL/Raw/demon_<2..6>_<vi|en>.mp3`.
+- [ ] Giọng 5 em: chờ người dùng thiết kế/chọn giọng trẻ con (công cụ thiết kế giọng cần người dùng chọn câu mẫu + bản xem trước).
+- [x] Builder `BlackwoodChildGhostBuilder` cho 5 em + toàn bộ thế giới; vị trí soát bằng ảnh chụp từ trên cao (`Temp/Blackwood/v10_top.png`, `v_under_top0.png`); chơi thử tự động Năm Ngày 72/72 + 71/71, chiến dịch cũ 48/48 + 47/47.

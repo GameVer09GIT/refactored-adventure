@@ -93,6 +93,7 @@ namespace Blackwood.EditorTools
             foreach (var (k, vi, en) in BlackwoodContent.TextSequences) { t.Set(k, vi, en); keep.Add(k); }
             foreach (var (k, vi, en) in BlackwoodContent.TextUI) { t.Set(k, vi, en); keep.Add(k); }
             foreach (var (k, vi, en) in BlackwoodContent.TextCycle) { t.Set(k, vi, en); keep.Add(k); }
+            foreach (var (k, en) in BlackwoodContent.TextStoryEn) { t.Set(k, en, en); keep.Add(k); }
             t.RemoveAllExcept(keep);
         }
 

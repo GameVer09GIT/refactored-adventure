@@ -48,6 +48,10 @@ namespace Blackwood.Core
         public int cycleDeaths;
         public List<string> dreamsSeen = new List<string>();
         public float[] zoneRage;
+        /// <summary>Lượt món khắc chế còn lại trong đêm của từng em (theo thứ tự StoryData.children).</summary>
+        public int[] counterLeftPer;
+        /// <summary>Túi đồ của chế độ Năm Ngày: "khóa=số lượng" (xà beng, đèn bão, can dầu, chai…).</summary>
+        public List<string> cycleItems = new List<string>();
         public GameMode ModeValue => System.Enum.TryParse(mode, out GameMode m) ? m : GameMode.Classic;
 
         public string ToJson(bool pretty = true) => JsonUtility.ToJson(this, pretty);
@@ -68,6 +72,7 @@ namespace Blackwood.Core
                 d.photoClues ??= new List<string>();
                 d.childStates ??= new List<string>();
                 d.dreamsSeen ??= new List<string>();
+                d.cycleItems ??= new List<string>();
                 if (string.IsNullOrEmpty(d.mode)) d.mode = GameMode.Classic.ToString();
                 // v1 → v2: chưa có nhân vật thì mặc định Evelyn
                 if (d.version < 2 || string.IsNullOrEmpty(d.character)) d.character = PlayerCharacter.Evelyn.ToString();

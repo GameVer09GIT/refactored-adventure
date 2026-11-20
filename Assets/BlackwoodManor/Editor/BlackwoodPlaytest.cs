@@ -22,7 +22,7 @@ namespace Blackwood.EditorTools
     /// An toàn dữ liệu: chạy trên slot lưu 2 (game tự lưu đè slot đang chơi và kết thúc sẽ xóa slot đó). Không đụng slot 0/1.
     /// Kết quả: Console (tiền tố PLAYTEST) + Temp/Blackwood/playtest_report.txt, ảnh Temp/Blackwood/pt_*.png.
     /// </summary>
-    public static class BlackwoodPlaytest
+    public static partial class BlackwoodPlaytest
     {
         public const int TestSlot = 2;
         const float GF = 11f, F2 = 18f;

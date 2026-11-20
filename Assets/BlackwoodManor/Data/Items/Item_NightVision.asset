@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HorrorGame.Inventory.ItemData
   displayName: Night Vision
   itemType: 8
-  icon: {fileID: 21300000, guid: 6b71f7edab3cdec4096748c9ec908044, type: 3}
+  icon: {fileID: 0}
   heldPrefab: {fileID: 600115658359982363, guid: d3553109e198232488cac78d02a3ddcb, type: 3}
   gripType: 1
   rightPose: {fileID: 11400000, guid: 2f4e094947781b6428086a8d6223dc3f, type: 2}

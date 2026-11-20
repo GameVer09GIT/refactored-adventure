@@ -71,6 +71,7 @@ namespace Blackwood.Sequences
             if (running || other.GetComponentInParent<PlayerController>() == null) return;
             var gm = GameManager.Instance;
             if (gm == null || !GameFlow.IsPlaying || gm.Has(StoryFlag.Ending1) || gm.Has(StoryFlag.Ending2)) return;
+            if (gm.Mode == GameMode.FiveDays) return; // chế độ Năm Ngày dùng Cycle.RitualV10
             StartCoroutine(Negotiate());
         }
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HorrorGame.Inventory.ItemData
   displayName: Crowbar
   itemType: 6
-  icon: {fileID: 21300000, guid: 050860715aef478489cb0596fd566795, type: 3}
+  icon: {fileID: 0}
   heldPrefab: {fileID: 8222148178195390099, guid: e2e43b44704cd25469a0dbed231057f7, type: 3}
   gripType: 1
   rightPose: {fileID: 11400000, guid: f12b191b19297ce48bf16aec04eef2cc, type: 2}

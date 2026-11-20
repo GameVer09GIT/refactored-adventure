@@ -27,6 +27,11 @@ namespace Blackwood.Horror
         private bool flashing;
         private Transform cam;
 
+        /// <summary>Hệ số độ to tiếng mưa (chế độ Năm Ngày: mưa to lúc nửa đêm). 1 = bình thường.</summary>
+        public static float RainBoost = 1f;
+        /// <summary>Người chơi đang ở ngoài trời (không có mái che phía trên đầu).</summary>
+        public static bool PlayerOutdoors { get; private set; }
+
         public void Configure(AudioClip rainClip, AudioClip windClip, AudioClip[] thunderClips)
         {
             rainLoop = rainClip; windLoop = windClip; thunder = thunderClips;
@@ -66,11 +71,12 @@ namespace Blackwood.Horror
                 if (cam == null) { var pc = FindFirstObjectByType<PlayerController>(); if (pc != null) cam = pc.playerCamera; }
                 bool roof = cam != null && Physics.Raycast(cam.position, Vector3.up, 40f, ~0, QueryTriggerInteraction.Ignore);
                 indoor = menu ? 0f : (roof ? 1f : 0f);
+                PlayerOutdoors = !menu && !roof;
             }
             inK = Mathf.MoveTowards(inK, indoor, dt * 0.8f);
             rainLpf.cutoffFrequency = Mathf.Lerp(22000f, 1500f, inK); windLpf.cutoffFrequency = Mathf.Lerp(22000f, 2600f, inK);
             float amb = AudioMix.Ambience;
-            float rainV = (menu ? 0.5f : Mathf.Lerp(0.85f, 0.42f, inK)) * amb;
+            float rainV = Mathf.Min(1f, (menu ? 0.5f : Mathf.Lerp(0.85f, 0.42f, inK)) * Mathf.Lerp(1f, RainBoost, 0.6f)) * amb;
             float gust = 0.6f + 0.4f * Mathf.PerlinNoise(Time.unscaledTime * 0.08f, 3.3f);
             float windV = (menu ? 0.35f : Mathf.Lerp(0.6f, 0.34f, inK)) * gust * amb;
             rain.volume = Mathf.MoveTowards(rain.volume, rainV, dt * 0.5f);

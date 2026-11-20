@@ -19,6 +19,7 @@ namespace Blackwood.Core
         {
             "end_release", "end_master", "end_coward", "both_characters", "no_death",
             "safe_cracked", "found_julian", "first_flash", "all_relics", "cellar_open", "archivist", "first_blind",
+            "v10_no_one_left", "v10_new_master",
         };
 
         public static IAchievementBackend Backend;
@@ -65,11 +66,13 @@ namespace Blackwood.Core
         /// <summary>Gọi khi một kết thúc hoàn tất.</summary>
         public static void OnEnding(int endingIndex, PlayerCharacter character, int deaths)
         {
-            Unlock(endingIndex == 0 ? "end_release" : endingIndex == 1 ? "end_master" : "end_coward");
+            if (endingIndex == 4) return; // Hết Năm Ngày: thua, không có thành tích
+            Unlock(endingIndex == 0 ? "end_release" : endingIndex == 1 ? "end_master" : endingIndex == 2 ? "end_coward"
+                 : endingIndex == 3 ? "v10_no_one_left" : "v10_new_master");
             PlayerPrefs.SetInt("kh_char_done_" + character, 1);
             if (PlayerPrefs.GetInt("kh_char_done_" + PlayerCharacter.Evelyn, 0) == 1 && PlayerPrefs.GetInt("kh_char_done_" + PlayerCharacter.Alex, 0) == 1)
                 Unlock("both_characters");
-            if (deaths == 0 && endingIndex != 2) Unlock("no_death");
+            if (deaths == 0 && endingIndex != 2 && endingIndex != 5) Unlock("no_death");
         }
 
         public static void ResetAll()

@@ -24,8 +24,17 @@ MonoBehaviour:
   loseSightTime: 4
   searchTime: {x: 5, y: 9}
   killRange: 1.2
-  counterStun: 15
   hidingInspectTime: 5
+  navRule: 0
+  rushOnChime: 0
+  rainSpeedFactor: 1
+  counterEffect: 0
+  counterStun: 15
+  counterConsumes: 
+  resolveWhere: 0
+  resolveDelay: 0
+  resolveNeedsRain: 0
+  wishGivenOnResolve: 0
   bodyScale: 0.67
   walkClipSpeed: 1.6795448
   runClipSpeed: 5.5788836

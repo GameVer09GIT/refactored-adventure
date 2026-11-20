@@ -27,10 +27,26 @@ namespace Blackwood.Cycle
         [SerializeField] private Color daySky = new Color(0.40f, 0.42f, 0.46f), dayEquator = new Color(0.30f, 0.31f, 0.33f), dayGround = new Color(0.16f, 0.16f, 0.16f);
         [SerializeField] private Color dayFogColor = new Color(0.42f, 0.44f, 0.47f);
         [SerializeField] private float dayFogDensity = 0.011f;
+        [Tooltip("Nội dung chỉ thuộc chiến dịch cũ (bàn thờ nến, kỷ vật cũ, bài chú…) — tắt khi chơi Năm Ngày")]
+        [SerializeField] private GameObject[] classicOnly = new GameObject[0];
+        [Tooltip("Nội dung chỉ thuộc chế độ Năm Ngày (ngoài BW_Children) — tắt khi chơi chiến dịch cũ")]
+        [SerializeField] private GameObject[] fiveDaysOnly = new GameObject[0];
 
         public bool Active { get; private set; }
         public GameClock Clock { get; private set; }
-        public CounterCharges Charges { get; private set; }
+        /// <summary>Túi đồ (xà beng, đèn bão, can dầu, chai…).</summary>
+        public CycleInventory Items { get; } = new CycleInventory();
+        public LanternFuel Fuel { get; } = new LanternFuel();
+        readonly Dictionary<string, CounterCharges> charges = new Dictionary<string, CounterCharges>();
+        /// <summary>Lượt món khắc chế của một em trong đêm (mỗi món 3 lần, hồi lúc bình minh — Luật 5).</summary>
+        public CounterCharges ChargesFor(string key) => charges.TryGetValue(key, out var c) ? c : null;
+        /// <summary>Mưa to lúc nửa đêm (00:00–03:00) — dịp hóa giải Rosie (§7).</summary>
+        public bool IsRaining => Active && Clock.Phase == DayPhase.Midnight;
+        /// <summary>Số em đã sẵn sàng siêu thoát (mỗi em tắt một dấu ấn, đứt một sợi xích).</summary>
+        public int ReadyCount => Children.Values.Count(c => c.Stage >= ChildStage.Ready);
+        /// <summary>Đồng hồ lớn tầng 2 vừa điểm chuông (15 phút game một lần, chỉ ban đêm, tới khi Henry được hóa giải).</summary>
+        public event Action Chimed;
+        public static void SetClassicOnly(FiveDaysDirector d, GameObject[] classic, GameObject[] fiveDays) { d.classicOnly = classic; d.fiveDaysOnly = fiveDays; }
         public int Deaths { get; private set; }
         public StoryData Story { get; private set; }
         public readonly Dictionary<string, ChildProgress> Children = new Dictionary<string, ChildProgress>();
@@ -61,6 +77,7 @@ namespace Blackwood.Cycle
                 // Chiến dịch cũ: giấu mọi thứ riêng của chế độ Năm Ngày (lịch, các em + đạo cụ)
                 if (calendar != null) calendar.gameObject.SetActive(false);
                 var kids = GameObject.Find("BW_Children"); if (kids != null) kids.SetActive(false);
+                foreach (var go in fiveDaysOnly) if (go != null) go.SetActive(false);
                 enabled = false; return;
             }
             Story = gm.Story;
@@ -70,8 +87,19 @@ namespace Blackwood.Cycle
             float dayScale = normal != null && pick != null ? (float)pick.dayMinutes / normal.dayMinutes : 1f;
             float nightScale = normal != null && pick != null ? (float)pick.nightMinutes / normal.nightMinutes : 1f;
             Clock = new GameClock(Story.days, mins, dayScale, nightScale);
-            Charges = new CounterCharges(Story.rules.counterUsesPerNight);
-            foreach (var c in Story.children) { Children[c.key] = new ChildProgress(c.key); Rage[c.key] = new ZoneRage(); }
+            foreach (var c in Story.children)
+            {
+                Children[c.key] = new ChildProgress(c.key); Rage[c.key] = new ZoneRage();
+                charges[c.key] = new CounterCharges(Story.rules.counterUsesPerNight);
+            }
+            foreach (var go in classicOnly) if (go != null) go.SetActive(false);
+            // Chỉ ngủ mới lưu (§7) → điểm lưu tự động của chiến dịch cũ không chạy
+            foreach (var cp in FindObjectsByType<Checkpoint>(FindObjectsInactive.Include, FindObjectsSortMode.None)) cp.enabled = false;
+            // Chuỗi sự kiện của chiến dịch cũ không chạy: cửa chính không sập khóa, cửa cầu thang/cửa sau mở được, két dùng mã 1924
+            foreach (var st in FindObjectsByType<Interaction.StoryTrigger>(FindObjectsInactive.Include, FindObjectsSortMode.None)) st.enabled = false;
+            foreach (var gl in FindObjectsByType<GateLoopSequence>(FindObjectsInactive.Include, FindObjectsSortMode.None)) gl.enabled = false;
+            foreach (var door in FindObjectsByType<Interaction.DoorInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None)) door.Unlock();
+            foreach (var safe in FindObjectsByType<Puzzles.SafeKeypad>(FindObjectsInactive.Include, FindObjectsSortMode.None)) safe.SetCode("1924");
 
             // Chiến dịch cũ không chạy trong chế độ này: bà Peake + mục tiêu cũ
             foreach (var hk in FindObjectsByType<AI.HousekeeperAI>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hk.gameObject.SetActive(false);
@@ -89,8 +117,11 @@ namespace Blackwood.Cycle
         {
             if (!Active || !GameFlow.IsPlaying || busy) return;
             events.Clear();
+            float before = Clock.Minute;
             Clock.Advance(Time.deltaTime, events);
             Handle(events);
+            if (Clock.IsNight && ClockChime.Crossed(before, Clock.Minute) && Child("henry") is ChildProgress h && h.Stage < ChildStage.Helping) Chimed?.Invoke();
+            Horror.StormDirector.RainBoost = Mathf.MoveTowards(Horror.StormDirector.RainBoost, IsRaining ? 1.8f : 1f, Time.deltaTime * 0.1f);
             dayTarget = Clock.IsNight ? 0f : (Clock.Phase == DayPhase.Dusk ? Mathf.InverseLerp(840f, 600f, Clock.Minute) : 1f);
             if (!Mathf.Approximately(dayK, dayTarget)) { dayK = Mathf.MoveTowards(dayK, dayTarget, Time.deltaTime / 6f); ApplyLighting(dayK); }
         }
@@ -108,7 +139,7 @@ namespace Blackwood.Cycle
                         break;
                     case ClockEventKind.Dawn:
                         foreach (var c in Children.Values) c.OnDawn();
-                        Charges.OnDawn();
+                        foreach (var c in charges.Values) c.OnDawn();
                         RefreshCalendar();
                         ShowClock();
                         break;
@@ -193,10 +224,13 @@ namespace Blackwood.Cycle
             var pc = FindFirstObjectByType<PlayerController>();
             if (pc != null) pc.SetControlEnabled(false);
             yield return CutsceneKit.Fade(1f, 1.5f);
+            // Không còn ai kéo người chơi về giường: con quỷ đứng cuối giường, năm em đứng quanh khóc (§11)
+            var line = Story.demonLines.Count > 0 ? Story.demonLines[Story.demonLines.Count - 1].text : "";
             yield return CutsceneKit.Line(T.Get("cycle.lost"), 4.5f, new Color(0.85f, 0.2f, 0.2f));
-            yield return CutsceneKit.Line(T.Get("cycle.lost_sub"), 4f);
+            if (!string.IsNullOrEmpty(line)) yield return CutsceneKit.Line(T.Get("cycle.demon") + ": " + StoryText.Demon(Story, Story.demonLines.Count - 1), 4.5f, new Color(0.75f, 0.1f, 0.1f));
             SaveSystem.Delete();
             SaveSystem.PendingLoad = null;
+            if (Narrative.EndingDirector.Instance != null) { Narrative.EndingDirector.Instance.Play(Narrative.EndingId.FiveDaysLost); yield break; }
             GameFlow.PendingStart = StartMode.None;
             UI.LoadingScreen.Load();
         }
@@ -220,8 +254,34 @@ namespace Blackwood.Cycle
         {
             var sc = Story.Child(c.Key);
             int i = Mathf.Clamp((int)c.Stage - 1, 0, sc.lines.Count - 1);
-            if (sc.lines.Count > 0) StartCoroutine(CutsceneKit.Line(sc.shortName + ": " + sc.lines[i], 4f, new Color(0.7f, 0.85f, 1f)));
+            if (sc.lines.Count > 0) Say(sc.shortName + ": " + StoryText.Line(sc, i), 4f);
+            ChildVoice.Play(c.Key, i);
             ChildStageChanged?.Invoke(c);
+            if (c.Stage == ChildStage.Ready) BlackwoodHUD.Toast(string.Format(T.Get("cycle.seal_off"), ReadyCount, Children.Count));
+        }
+
+        // ---------------------------------------------------------------- phụ đề xếp hàng (nhiều em đổi giai đoạn liền nhau không đè chữ)
+        readonly Queue<(string text, float dur)> sayQueue = new Queue<(string, float)>();
+        bool saying;
+
+        /// <summary>Hiện một câu thoại bằng phụ đề HUD, nối đuôi các câu trước.</summary>
+        public void Say(string text, float duration)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            sayQueue.Enqueue((text, duration));
+            if (!saying) StartCoroutine(SayLoop());
+        }
+
+        IEnumerator SayLoop()
+        {
+            saying = true;
+            while (sayQueue.Count > 0)
+            {
+                var (t, d) = sayQueue.Dequeue();
+                BlackwoodHUD.Subtitle(t, d);
+                yield return new WaitForSecondsRealtime(d + 0.3f);
+            }
+            saying = false;
         }
 
         /// <summary>Tốc độ hiện tại của một em (nhân với tốc độ gốc của AI).</summary>
@@ -274,7 +334,9 @@ namespace Blackwood.Cycle
             if (!Active) return;
             d.cycleDay = Clock.Day; d.cycleMinute = Clock.Minute; d.cycleLost = Clock.IsLost;
             d.childStates = Children.Select(kv => kv.Key + "=" + kv.Value.Serialize()).ToList();
-            d.counterLeft = Charges.Left; d.cycleDeaths = Deaths;
+            d.counterLeftPer = Story.children.Select(c => charges[c.key].Left).ToArray(); d.cycleDeaths = Deaths;
+            d.cycleItems = Items.Serialize();
+            d.cycleItems.Add("fuel=" + Mathf.CeilToInt(Fuel.Seconds));
             d.dreamsSeen = dreamsSeen.ToList();
             d.zoneRage = Story.children.Select(c => Rage[c.key].Accumulated).ToArray();
         }
@@ -288,7 +350,11 @@ namespace Blackwood.Cycle
                 int eq = s.IndexOf('=');
                 if (eq > 0 && Children.TryGetValue(s.Substring(0, eq), out var c)) c.Deserialize(s.Substring(eq + 1));
             }
-            Charges.Set(d.counterLeft); Deaths = d.cycleDeaths;
+            if (d.counterLeftPer != null) for (int i = 0; i < d.counterLeftPer.Length && i < Story.children.Count; i++) charges[Story.children[i].key].Set(d.counterLeftPer[i]);
+            Deaths = d.cycleDeaths;
+            Items.Deserialize(d.cycleItems?.Where(x => !x.StartsWith("fuel=")));
+            var fuel = d.cycleItems?.FirstOrDefault(x => x.StartsWith("fuel="));
+            Fuel.Set(fuel != null && int.TryParse(fuel.Substring(5), out var fs) ? fs : 0f);
             dreamsSeen.Clear(); foreach (var k in d.dreamsSeen) dreamsSeen.Add(k);
             if (d.zoneRage != null) for (int i = 0; i < d.zoneRage.Length && i < Story.children.Count; i++) Rage[Story.children[i].key].Set(d.zoneRage[i]);
             dayK = dayTarget = Clock.IsNight ? 0f : 1f;

@@ -160,6 +160,8 @@ namespace Blackwood.Inventory
             if (index < 0 || index >= slots.Length || slots[index] == null) return;
 
             if (scaleCoroutines[index] != null) StopCoroutine(scaleCoroutines[index]);
+            // HUD đang ẩn (màn chết, menu): không chạy được coroutine → đặt ngay trạng thái cuối
+            if (!isActiveAndEnabled) { scaleCoroutines[index] = null; SetSlotVisualInstant(index, isSelected); return; }
             scaleCoroutines[index] = StartCoroutine(SlotTransitionRoutine(index, isSelected));
         }
 
@@ -198,6 +200,7 @@ namespace Blackwood.Inventory
             itemNameText.text = name;
 
             if (nameTextCoroutine != null) StopCoroutine(nameTextCoroutine);
+            if (!isActiveAndEnabled) { nameTextCoroutine = null; HideItemNameInstant(); return; }
             nameTextCoroutine = StartCoroutine(NameTextFadeRoutine());
         }
 

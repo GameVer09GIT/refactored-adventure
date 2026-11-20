@@ -1233,6 +1233,9 @@ namespace Blackwood.EditorTools
             // Đồ sảnh tế: thay khối xám bằng model Blender
             ReplaceWithModel(cellar, "VacMauDen", "BW_VacMau", 0f, 0.0f);
             ReplaceWithModel(cellar, "AnDong_Placeholder", "BW_Relic", 0f, 0.25f); // Khối Cổ Vật obsidian lơ lửng trên vạc
+            // Khối giữ chỗ màu vàng của greybox trên vách hành lang (xương sọ thật do BlackwoodHorrorBuilder đặt) → ẩn
+            var bonesPh = cellar.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Bones_Wall");
+            if (bonesPh != null && bonesPh.GetComponent<Renderer>() != null) bonesPh.GetComponent<Renderer>().enabled = false;
             var chair = cellar.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "GheGoMun");
             if (chair != null)
             {
@@ -1885,11 +1888,12 @@ namespace Blackwood.EditorTools
         {
             var go = new GameObject("BW_NavMesh");
             go.transform.SetParent(root);
-            go.transform.position = new Vector3(85f, 7.5f, 15f);
+            // Toàn khu chơi (vòng đỏ + dải sương): dinh thự, sân, đường, Nhà Hale, kho, bãi tro, khu ngầm dưới Nhà Hale (sàn y −4,2)
+            go.transform.position = new Vector3(75f, 9f, -27f);
             var surf = go.AddComponent<NavMeshSurface>();
             surf.collectObjects = CollectObjects.Volume;
             surf.center = Vector3.zero;
-            surf.size = new Vector3(80f, 38f, 70f);
+            surf.size = new Vector3(170f, 44f, 180f);
             surf.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surf.layerMask = ~(1 << 5);
             foreach (var p in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
