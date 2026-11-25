@@ -45531,13 +45531,13 @@ MonoBehaviour:
     en: {fileID: 8300000, guid: b7c8ac1e43dea6448a62faf54f7cfec0, type: 3}
   - name: kid_rosie_3
     vi: {fileID: 8300000, guid: 83687c3313a1c1c43a68ec7522de9c92, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 41d81046da3dc1e47837e78eb93363e8, type: 3}
   - name: kid_rosie_4
     vi: {fileID: 8300000, guid: d11e5fa10922fe64d92ef93307ef4d4a, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 574a3c1439dc31b45bed71c5200469ec, type: 3}
   - name: kid_toby_0
     vi: {fileID: 8300000, guid: 8c02ad0fd14d9c047b9689ae740b3964, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 0a087237dc29688418ab10af4139426d, type: 3}
   - name: kid_toby_1
     vi: {fileID: 8300000, guid: 9e95408b3a1060e48ad4adb7e1ed02a5, type: 3}
     en: {fileID: 0}
