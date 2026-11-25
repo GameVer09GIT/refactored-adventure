@@ -2668,3 +2668,19 @@ MonoBehaviour:
     text: "Qua m\u1ED9t \u0111\xEAm trong dinh th\u1EF1 m\xE0 B\xE0 Peake kh\xF4ng
       ph\xE1t hi\u1EC7n l\u1EA7n n\xE0o."
     en: Spend a night in the manor without Mrs. Peake noticing you once.
+  - key: v11.end.gate
+    text: "Ra t\u1EDBi c\u1ED5ng, xe n\u1ED5 m\xE1y. S\u01B0\u01A1ng \u0111\xE3 tan."
+    en: At the gate the car starts. The fog has lifted.
+  - key: v11.end.prints
+    text: "Tr\xEAn k\xEDnh sau m\u1EDD h\u01A1i s\u01B0\u01A1ng, n\u0103m d\u1EA5u
+      tay tr\u1EBB con l\u1EA7n l\u01B0\u1EE3t hi\u1EC7n l\xEAn. D\u1EA5u tay nh\u1ECF
+      nh\u1EA5t v\u1EABy v\u1EABy."
+    en: On the misted rear window, five small handprints appear one by one. The smallest
+      one waves.
+  - key: v11.end.lights
+    text: "N\u0103m \u0111\u1ED1m s\xE1ng bay l\xEAn t\u1EEB b\u1EADc th\u1EC1m Nh\xE0
+      Hale."
+    en: Five little lights rise from the steps of Hale House.
+  - key: v11.end.thanks
+    text: "Henry: C\u1EA3m \u01A1n anh ch\u1ECB."
+    en: 'Henry: Thank you.'

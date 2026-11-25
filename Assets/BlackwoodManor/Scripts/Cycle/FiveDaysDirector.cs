@@ -333,6 +333,10 @@ namespace Blackwood.Cycle
             UI.LoadingScreen.Load();
         }
 
+        public Transform BedSpawn => bedSpawn;
+        /// <summary>Cắt cảnh kết: bật ánh sáng ban ngày ngay (Update không chạy khi game không ở trạng thái Playing).</summary>
+        public void ForceDaylight() { dayK = dayTarget = 1f; ApplyLighting(1f); }
+
         public void TeleportToBed()
         {
             var pc = FindFirstObjectByType<PlayerController>();

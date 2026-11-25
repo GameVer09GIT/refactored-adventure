@@ -966,6 +966,11 @@ namespace Blackwood.EditorTools
             var tmpl = MakeWisp(p, "FinalTemplate", Color.white);
             tmpl.root.SetActive(false);
             rv.SetWispTemplate(tmpl.root);
+            // cắt cảnh kết thúc Năm Ngày (xe ở cổng, dấu tay trên kính, đốm sáng bay lên, Bà Peake ở cửa)
+            var porchT = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "Porch_2");
+            var demonEnd = Object.Instantiate(demon, p); demonEnd.name = "Demon_EndTemplate"; demonEnd.SetActive(false);
+            p.gameObject.AddComponent<FiveDaysEnding>().Configure(AssetDatabase.LoadAssetAtPath<GameObject>(PropsDir + "/BW_Sedan.fbx"), tmpl.root, demonEnd, porchT,
+                BlackwoodAudioSynth.Load("sfx_engine_loop"), BlackwoodAudioSynth.Load("mus_menu_musicbox_loop"), BlackwoodAudioSynth.Load("hk_keys_drag_loop"), BlackwoodAudioSynth.Load("sfx_rumble"));
             // nến đồng quanh Sảnh Tế
             PH("brass_candleholders", p, pedPos + new Vector3(2.6f, 0f, 2.2f), 200f, 1f, 0, "Hall_Candles_A");
             PH("brass_candleholders", p, pedPos + new Vector3(-2.6f, 0f, 2.2f), 160f, 1f, 0, "Hall_Candles_B");

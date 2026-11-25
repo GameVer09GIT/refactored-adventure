@@ -495,3 +495,22 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - "Cùng nhau" (co-op) để lại tới khi có co-op.
 - Vạch khắc cạnh túi ngủ to và sáng hơn (vết khắc lộ thớ gỗ).
 - **Kiểm chứng**: chơi thử Năm Ngày 86/86 (có bước đọc trang đầu + trang cuối, mở "Người chép sử" và tha Bà Peake), 0 lỗi Console. "Không một tiếng động" chưa được chơi thử tự động vì bản chơi thử tắt AI phần lớn thời gian.
+
+## v11 — cảnh kết thúc dạng hình ảnh (2026-11-25)
+- **Sửa lỗi**: trước đây các kết Năm Ngày (Siêu Thoát, Hết Năm Ngày, Tân Chủ Nhân) rơi vào nhánh `default` của `EndingCutscenes`, nên chạy nhầm cảnh "Kẻ Hèn Nhát" (lái xe lúc 2 giờ sáng) của chiến dịch cũ.
+- **`Cycle/FiveDaysEnding`** (builder đặt trong nhóm FinalNight) dựng cắt cảnh theo kịch bản v11:
+  - **Siêu Thoát**, theo thứ tự:
+    - Tỉnh dậy ở giường Nhà Hale, có nắng sớm và nhạc hộp nhạc.
+    - Xe ở cổng nổ máy; quay từ phía sau xe vào kính sau mờ hơi sương (`MistGlass`, texture hơi nước sinh lúc chạy). Năm dấu tay trẻ con lần lượt "lau" hơi nước thành hình bàn tay, dấu nhỏ nhất vẫy để lại vệt quạt.
+    - Cảnh rộng ở bậc thềm Nhà Hale: năm đốm sáng màu theo hành bay lên, kèm câu "Henry: Cảm ơn anh chị."
+    - Đủ 7 cuộn băng: thêm dấu tay người lớn của Julian.
+    - Đủ 7 trang nhật ký: qua kính trước thấy Bà Peake thật ở cửa dinh thự cúi đầu (`BowPose`), nắng dâng lên trùm lấy bà rồi bà tan thành hạt sáng.
+    - Kết bằng câu về vỏ ốc.
+  - **Hết Năm Ngày** (Ác Mộng): con quỷ đứng cuối giường trong ánh đỏ, năm đốm sáng run rẩy quanh giường, tiếng chùm chìa khóa ngoài cửa.
+  - **Tân Chủ Nhân**: vài tháng sau, bóng người ở ô cửa sổ sáng đỏ. Camera tự dò đường nhìn thông tới cửa sổ.
+- `RitualV10` chỉ tính chuyện giải thoát Julian/Bà Peake (mở thành tựu) rồi giao cho cắt cảnh. Nếu không có cắt cảnh thì vẫn kể bằng chữ như cũ.
+- Thân người chơi bị ẩn trong cắt cảnh. Bà Peake tan biến bằng ánh sáng + chớp sáng chứ không đổi vật liệu sang trong suốt lúc chạy, vì biến thể shader đó có thể chưa biên dịch hoặc bị lược khi build.
+- **Kiểm chứng**:
+  - Chơi thử Năm Ngày 86/86, 0 lỗi Console; EditMode 105/105.
+  - Chụp chuỗi ảnh cả ba cắt cảnh và tự xem lại.
+  - Cảnh Hết Năm Ngày và Tân Chủ Nhân được gọi trực tiếp (ban ngày), chưa qua một ván thua/nhận lời thật.

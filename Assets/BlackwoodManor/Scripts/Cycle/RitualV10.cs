@@ -244,21 +244,21 @@ namespace Blackwood.Cycle
             yield return CutsceneKit.Fade(1f, 0.8f, Color.black);
             var ollie = d.Story.Child("ollie");
             yield return CutsceneKit.Line((ollie != null ? ollie.shortName : "Ollie") + ": " + T.Get("cycle.shell_line"), 5f, new Color(0.7f, 0.85f, 1f));
-            for (int i = 1; i <= 4; i++)
+            // Julian được giải thoát khi đủ 5 em + đủ 7 cuộn băng; Bà Peake được tha khi đọc đủ 7 trang nhật ký
+            bool julian = d.TapesHeard >= CycleInventory.TapeCount;
+            bool peake = d.DiaryPagesRead >= FiveDaysDirector.DiaryPageCount;
+            if (julian) AchievementService.Unlock("v11_julian_free");
+            if (peake) AchievementService.Unlock("v11_peake_free");
+            FiveDaysEnding.JulianFreed = julian; FiveDaysEnding.PeakeFreed = peake;
+            if (FiveDaysEnding.Instance == null)
             {
-                if (i == 4 && d.TapesHeard >= CycleInventory.TapeCount)
+                // không có cắt cảnh hình ảnh: kể bằng chữ trên nền đen
+                for (int i = 1; i <= 4; i++)
                 {
-                    // Julian được giải thoát: đủ 5 em và đủ 7 cuộn băng
-                    yield return CutsceneKit.Line(T.Get("v11.free.julian"), 4.5f, new Color(0.85f, 0.9f, 0.95f));
-                    AchievementService.Unlock("v11_julian_free");
+                    if (i == 4 && julian) yield return CutsceneKit.Line(T.Get("v11.free.julian"), 4.5f, new Color(0.85f, 0.9f, 0.95f));
+                    if (i == 4 && peake) yield return CutsceneKit.Line(T.Get("v11.free.peake"), 4.5f, new Color(0.85f, 0.88f, 0.95f));
+                    yield return CutsceneKit.Line(T.Get("cycle.free." + i), 4.2f, new Color(0.9f, 0.88f, 0.8f));
                 }
-                if (i == 4)
-                {
-                    // Bà Peake được tha nếu đã đọc đủ 7 trang nhật ký của bà
-                    bool allDiary = d.DiaryPagesRead >= FiveDaysDirector.DiaryPageCount;
-                    if (allDiary) { yield return CutsceneKit.Line(T.Get("v11.free.peake"), 4.5f, new Color(0.85f, 0.88f, 0.95f)); AchievementService.Unlock("v11_peake_free"); }
-                }
-                yield return CutsceneKit.Line(T.Get("cycle.free." + i), 4.2f, new Color(0.9f, 0.88f, 0.8f));
             }
             if (d.Clock.Day <= 4) AchievementService.Unlock("v11_four_nights");
             if (d.Deaths == 0) AchievementService.Unlock("v11_sane");
