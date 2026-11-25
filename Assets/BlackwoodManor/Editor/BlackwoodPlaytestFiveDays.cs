@@ -73,6 +73,9 @@ namespace Blackwood.EditorTools
                 SaveSystem.CurrentSlot = TestSlot;
                 GameFlow.PendingCharacter = who;
                 GameFlow.PendingMode = GameMode.FiveDays;
+                GameFlow.PendingNightmare = false;
+                // giả lập đã tua lại một lần (không nhớ tên em nào → không đổi tiến độ) để kiểm tra ghi chú của chính mình
+                LoopMemoryStore.Save(new LoopMemory { Loops = 1 });
                 SaveSystem.PendingLoad = null;
                 PlayerPrefs.SetInt("kh_deaths_run", 0);
                 GameFlow.PendingStart = StartMode.NewGame;
@@ -88,6 +91,14 @@ namespace Blackwood.EditorTools
                 if (hk == null || !hk.FiveDaysMode) return "bà Peake không ở chế độ Năm Ngày";
                 if (DemonAI.Instance == null) return "không có con quỷ ngoài trời";
                 return Find("BW_FiveDaysWorld") != null && Find("BW_FiveDaysWorld").gameObject.activeInHierarchy ? null : "thế giới Năm Ngày bị tắt";
+            });
+
+            Add("Trại Nhà Hale: ghi chú của chính mình", () => StandNear(Find("LoopNote")), After(1f), () =>
+            {
+                var n = Find("LoopNote_Paper");
+                if (n == null || !n.gameObject.activeInHierarchy) return "ghi chú vòng lặp không hiện";
+                var err = Use("LoopNote"); Shot(tag + "_00b_loopnote"); CloseReader();
+                return err ?? (FD.Items.Has(CycleInventory.LoopNoteRead) ? null : "chưa ghi nhận đã đọc ghi chú");
             });
 
             // ---------------- ban ngày: đồ mở đường + món khắc chế

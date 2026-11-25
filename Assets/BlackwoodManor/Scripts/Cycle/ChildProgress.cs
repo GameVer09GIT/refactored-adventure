@@ -43,6 +43,13 @@ namespace Blackwood.Cycle
             return false;
         }
 
+        /// <summary>Xét lại giai đoạn sau khi có thêm "manh mối ★" ngoài (ghi chú ván trước). True nếu vừa lên giai đoạn 2.</summary>
+        public bool Reevaluate()
+        {
+            if (Stage == ChildStage.Hunting && StarCluesRead >= StarCluesNeeded) { Stage = ChildStage.Calmed; return true; }
+            return false;
+        }
+
         public void TakeRelic() => HasRelic = true;
         public void TakeWishItem() => HasWishItem = true;
         public void TakeCounterItem() => HasCounterItem = true;

@@ -262,6 +262,11 @@ namespace Blackwood.Cycle
                 yield return CutsceneKit.Line(T.Get("cycle.free." + i), 4.2f, new Color(0.9f, 0.88f, 0.8f));
             }
             if (d.Clock.Day <= 4) AchievementService.Unlock("v11_four_nights");
+            if (d.Deaths == 0) AchievementService.Unlock("v11_sane");
+            if (d.Nightmare) AchievementService.Unlock("v11_nightmare");
+            // Thắng: vòng lặp khép lại (xóa ghi chú ván trước) và mở chế độ Ác Mộng
+            LoopMemoryStore.MarkWon();
+            LoopMemoryStore.Clear();
             EndingDirector.Instance?.Play(EndingId.Liberation);
         }
 

@@ -470,3 +470,17 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Gắn vào scene bằng menu mới `Blackwood/Build/Refresh Voices (Five Days)` (không cần dựng lại BW_Main).
   - Dùng khoảng 2.700 credit; tài khoản còn khoảng 1.000.
 - **Giọng Julian — đủ 7 cuộn băng, tiếng Việt + tiếng Anh (14 bản)**: giọng ElevenLabs "Arthur" (nam trẻ), mỗi cuộn một sắc thái (tò mò, thì thầm sợ hãi, mệt mỏi, yếu ớt ở cuộn cuối). `ImportElevenLabs` thêm màu băng cassette cho `julian_tape_*` (lọc dải tiếng, chao tốc độ, rè nền); gắn qua `ChildVoice.PlayTape`.
+
+## v11 — vòng khép kín + chế độ Ác Mộng (2026-11-25)
+- **Vòng khép kín (chế độ Thường)**: thua sau 5 ngày thì giấc mơ tua lại. Màn chơi mới bắt đầu lại từ cổng, không còn về menu.
+  - `LoopMemory` là logic thuần, có test. Nó nhớ tên các em đã gọi được (giai đoạn 2 trở lên) và khu đã thấy kỷ vật.
+  - Lưu ở PlayerPrefs `kh_v11_loop` qua `LoopMemoryStore`; xóa khi thắng.
+  - Ở trại Nhà Hale có "Ghi chú của chính mình" (`LoopNote`) kèm vạch khắc cạnh túi ngủ, chỉ hiện khi đã từng tua lại.
+  - Đọc ghi chú lần đầu: câu "Đây là… chữ của mình?" và thành tựu "Chữ của chính mình". Mỗi em đã biết tên được tính thêm 1 manh mối ★ (`ChildProgress.Reevaluate`).
+- **Chế độ Ác Mộng** (mở sau khi thắng Năm Ngày một lần, cờ `kh_v11_won`):
+  - Ô chọn chế độ có thêm "Năm Ngày — Ác Mộng" (`GameFlow.PendingNightmare`, lưu ở `SaveData.nightmare`).
+  - Thời gian lấy theo dòng cuối bảng độ khó (ngày 5 phút, đêm 25 phút), quái nhanh hơn 15%.
+  - Chết là mất phần còn lại của đêm; không có ghi chú ván trước; thua là thua hẳn.
+- **Thành tựu mới**: Chữ của chính mình, Tỉnh táo (thắng mà không chết lần nào), Ác Mộng.
+- **Màn chọn nhân vật**: ô chọn chế độ không còn đè lên tiêu đề.
+- **Kiểm chứng**: EditMode 105/105 (thêm 3 test `LoopMemoryTests`); chơi thử Năm Ngày 84/84 (có bước đọc ghi chú); 0 lỗi Console; đã chụp ảnh màn chọn chế độ.

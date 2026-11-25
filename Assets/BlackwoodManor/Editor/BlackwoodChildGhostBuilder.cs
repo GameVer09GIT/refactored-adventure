@@ -881,6 +881,20 @@ namespace Blackwood.EditorTools
             Spot(p, "Diary_FirstPage", camp + new Vector3(-0.7f, 0.1f, -0.3f), new Vector3(0.45f, 0.3f, 0.45f)).Add("", StoryClueSpot.Kind.DiaryPage, 0, null);
             BoxW(p, "NewHome_Drawing", camp + new Vector3(0.2f, 0.004f, -0.9f), new Vector3(0.3f, 0.004f, 0.22f), paper, false);
             Spot(p, "Note_NewHome", camp + new Vector3(0.2f, 0.12f, -0.9f), new Vector3(0.45f, 0.3f, 0.4f)).Add("", StoryClueSpot.Kind.Note, 0, null, "v10note.newhome");
+            // Vòng khép kín (v11 §13): ghi chú của chính người chơi + vạch khắc trên sàn cạnh túi ngủ (chỉ hiện khi đã tua lại)
+            var loopGo = new GameObject("LoopNote"); loopGo.transform.SetParent(p); loopGo.transform.position = camp + new Vector3(0.35f, 0.12f, 1.25f);
+            var lbc = loopGo.AddComponent<BoxCollider>(); lbc.isTrigger = true; lbc.size = new Vector3(0.4f, 0.3f, 0.4f);
+            var loopPaper = BoxW(p, "LoopNote_Paper", camp + new Vector3(0.35f, 0.005f, 1.25f), new Vector3(0.16f, 0.004f, 0.21f), paper, false);
+            loopPaper.rotation = Quaternion.Euler(0f, 27f, 0f);
+            var tally = new GameObject("LoopNote_Tally").transform; tally.SetParent(p); tally.position = camp + new Vector3(-0.45f, 0.004f, 1.2f);
+            var scratch = Flat("M_CH_Scratch", new Color(0.12f, 0.1f, 0.09f), 0.1f);
+            for (int g = 0; g < 3; g++)
+                for (int k = 0; k < 5; k++)
+                {
+                    var m = BoxW(tally, "Mark" + (g * 5 + k), tally.position + new Vector3(g * 0.16f + (k < 4 ? k * 0.025f : 0.037f), 0f, 0f), new Vector3(0.006f, 0.003f, 0.09f), scratch, false);
+                    if (k == 4) m.rotation = Quaternion.Euler(0f, 62f, 0f);
+                }
+            loopGo.AddComponent<LoopNote>().Configure(loopPaper.gameObject, tally.gameObject);
             var l = new GameObject("CampCandle").AddComponent<Light>(); l.transform.SetParent(p); l.transform.position = camp + new Vector3(0.7f, 0.5f, 0.9f);
             l.type = LightType.Point; l.range = 3.5f; l.intensity = 0.6f; l.color = new Color(1f, 0.7f, 0.4f); l.shadows = LightShadows.None;
             rep.Add($"Hale camp {camp:F1} (floor {floorY:F1})");

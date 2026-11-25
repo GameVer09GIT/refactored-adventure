@@ -410,22 +410,31 @@ namespace Blackwood.UI
             var root = UIFactory.Panel("CharacterSelect", canvas.transform, new Color(0, 0, 0, 0.88f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             root.transform.SetSiblingIndex(1);
             var title = UIKit.Label(root.transform, T.Get("char.choose"), 52, UIKit.Ink, TextAlignmentOptions.Top, true, true);
-            title.rectTransform.offsetMax = new Vector2(0, -70); title.characterSpacing = 10f;
+            title.rectTransform.offsetMax = new Vector2(0, -36); title.characterSpacing = 10f;
             // Chế độ: chiến dịch cũ hoặc Năm Ngày (kịch bản v10, bản thử) — chỉ hiện khi đã có dữ liệu kịch bản
             if (gm.Story != null)
             {
-                var modeCol = UIKit.Column(root.transform, "Mode", new Vector2(0.3f, 0.855f), new Vector2(0.7f, 0.915f), Vector2.zero, Vector2.zero, 0);
-                UIKit.SelectorRow(modeCol, T.Get("mode.choose"), new[] { T.Get("mode.classic"), T.Get("mode.fivedays") },
-                    (int)GameFlow.PendingMode, i => GameFlow.PendingMode = (GameMode)i);
+                var modeCol = UIKit.Column(root.transform, "Mode", new Vector2(0.28f, 0.80f), new Vector2(0.72f, 0.86f), Vector2.zero, Vector2.zero, 0);
+                // Ác Mộng (v11 §13) mở sau khi thắng Năm Ngày một lần: không có ghi chú ván trước, quái +15%
+                bool nm = Blackwood.Cycle.LoopMemoryStore.NightmareUnlocked;
+                var opts = nm ? new[] { T.Get("mode.classic"), T.Get("mode.fivedays"), T.Get("mode.nightmare") }
+                              : new[] { T.Get("mode.classic"), T.Get("mode.fivedays") };
+                if (!nm) GameFlow.PendingNightmare = false;
+                int start = GameFlow.PendingNightmare ? 2 : (int)GameFlow.PendingMode;
+                UIKit.SelectorRow(modeCol, T.Get("mode.choose"), opts, start, i =>
+                {
+                    GameFlow.PendingMode = i == 0 ? GameMode.Classic : GameMode.FiveDays;
+                    GameFlow.PendingNightmare = i == 2;
+                });
             }
-            else GameFlow.PendingMode = GameMode.Classic;
+            else { GameFlow.PendingMode = GameMode.Classic; GameFlow.PendingNightmare = false; }
             int count = Mathf.Min(2, gm.Characters.Length);
             for (int i = 0; i < count; i++)
             {
                 var prof = gm.Characters[i];
                 if (prof == null) continue;
                 float x0 = i == 0 ? 0.08f : 0.53f;
-                CharacterCard(root.transform, prof, new Vector2(x0, 0.16f), new Vector2(x0 + 0.39f, 0.84f), () =>
+                CharacterCard(root.transform, prof, new Vector2(x0, 0.14f), new Vector2(x0 + 0.39f, 0.78f), () =>
                 {
                     GameFlow.PendingCharacter = prof.character;
                     StartCoroutine(NewGame());

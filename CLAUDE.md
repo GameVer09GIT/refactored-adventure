@@ -62,6 +62,7 @@ Yêu cầu trực tiếp trong chat → `GEMINI.md` + skill unity-mcp-workflow �
     - Tên lớp và config `BW_ChildGhost_*` giữ nguyên; `counterStun` = thời gian hiện rõ, `resolveDelay` = thời gian phải ngồi cạnh.
     - Builder dựng bằng `MakeWisp`/`SpawnWisp`: lõi Lit phát sáng, hạt cộng sáng `M_WispGlow`, đèn điểm không bóng.
   - **Chữ v11**: `BlackwoodContentV11.TextV11` nạp sau `TextCycle` nên ghi đè khóa trùng; lời Bà Peake ở `StoryText.Peake`, khóa `v11.peake.*`. `demonLines[7]` là câu về Bà Peake, câu "Năm ngày…" là chỉ số 6.
+- **Vòng khép kín / Ác Mộng (v11 §13)**: `Cycle/LoopMemory` (thuần, test `LoopMemoryTests`) + `LoopMemoryStore` (PlayerPrefs `kh_v11_loop`, cờ thắng `kh_v11_won` mở Ác Mộng). Thua ở chế độ Thường → `LoseRoutine` ghi nhớ rồi tải lại ván mới (không về menu). `LoopNote` ở trại Nhà Hale (builder `BuildHale`). Ác Mộng: `GameFlow.PendingNightmare` → `FiveDaysDirector.Nightmare` (dòng cuối bảng DIFFICULTY, quái ×1,15, chết = ngủ tới sáng). Chơi thử Năm Ngày tự đặt `Loops = 1` để kiểm tra ghi chú — nhớ sao lưu PlayerPrefs.
 - **Model Poly Haven (CC0)**:
   - Tải: `python -I Tools/PolyHaven/ph_fetch.py <id>[:1k|2k]` → `Assets/ThirdParty/PolyHaven/<id>/`. Bản giảm lưới: `ph_optimize.py` (Blender) → `Assets/BlackwoodManor/Models/PolyHaven/<id>/`, được ưu tiên và dùng chung texture bản gốc.
   - `BlackwoodPolyHaven.ImportAll()` (menu `2c`) tạo vật liệu `Materials/PolyHaven/<id>/PH_*.mat` và mask `Textures/PolyHaven` (R kim loại, G AO, A độ nhẵn).

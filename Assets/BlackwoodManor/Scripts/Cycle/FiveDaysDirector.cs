@@ -42,6 +42,18 @@ namespace Blackwood.Cycle
         [SerializeField] private Bounds playArea = new Bounds(new Vector3(75f, 10f, -27.5f), new Vector3(150f, 60f, 165f));
 
         public bool Active { get; private set; }
+        /// <summary>Chế độ Ác Mộng (v11 §13): quái +15%, chết mất phần còn lại của đêm, thua là thua hoàn toàn.</summary>
+        public bool Nightmare { get; private set; }
+        /// <summary>Ký ức các ván trước (chế độ Thường).</summary>
+        public LoopMemory Loop { get; private set; } = new LoopMemory();
+        public const float NightmareMonsterBonus = 1.15f;
+        /// <summary>Đọc ghi chú ván trước: mỗi em đã biết tên được tính thêm 1 manh mối ★ (có thể lên giai đoạn 2 ngay).</summary>
+        public void ApplyLoopNote()
+        {
+            Items.Add(CycleInventory.LoopNoteRead);
+            Loop.ApplyTo(Children.Values);
+            foreach (var c in Children.Values) if (c.Reevaluate()) NotifyStage(c);
+        }
         public GameClock Clock { get; private set; }
         /// <summary>Túi đồ (xà beng, đèn bão, can dầu, chai…).</summary>
         public CycleInventory Items { get; } = new CycleInventory();
@@ -100,12 +112,9 @@ namespace Blackwood.Cycle
                 enabled = false; return;
             }
             Story = gm.Story;
-            var mins = Story.dayTimeline.Select(p => p.realMinutes).ToList();
-            var normal = Story.difficulty.Find(d => d.name == "Thường");
-            var pick = Story.difficulty.Count > 0 ? Story.difficulty[Mathf.Clamp(Difficulty.Level, 0, Story.difficulty.Count - 1)] : null;
-            float dayScale = normal != null && pick != null ? (float)pick.dayMinutes / normal.dayMinutes : 1f;
-            float nightScale = normal != null && pick != null ? (float)pick.nightMinutes / normal.nightMinutes : 1f;
-            Clock = new GameClock(Story.days, mins, dayScale, nightScale);
+            Nightmare = GameFlow.PendingNightmare;
+            Loop = LoopMemoryStore.Load();
+            Clock = BuildClock();
             foreach (var c in Story.children)
             {
                 Children[c.key] = new ChildProgress(c.key); Rage[c.key] = new ZoneRage();
@@ -137,6 +146,18 @@ namespace Blackwood.Cycle
             ApplyLighting(dayK);
             DeathScreenManager.OnPlayerDied += OnDied;
             RefreshCalendar();
+        }
+
+        GameClock BuildClock()
+        {
+            var mins = Story.dayTimeline.Select(p => p.realMinutes).ToList();
+            var normal = Story.difficulty.Find(d => d.name == "Thường");
+            // Ác Mộng dùng dòng cuối bảng độ khó (ngày 5 phút, đêm 25 phút); còn lại theo Dễ/Thường trong Cài đặt
+            int idx = Nightmare ? Story.difficulty.Count - 1 : Mathf.Clamp(Difficulty.Level, 0, Mathf.Max(0, Story.difficulty.Count - 2));
+            var pick = Story.difficulty.Count > 0 ? Story.difficulty[Mathf.Clamp(idx, 0, Story.difficulty.Count - 1)] : null;
+            float dayScale = normal != null && pick != null ? (float)pick.dayMinutes / normal.dayMinutes : 1f;
+            float nightScale = normal != null && pick != null ? (float)pick.nightMinutes / normal.nightMinutes : 1f;
+            return new GameClock(Story.days, mins, dayScale, nightScale);
         }
 
         private void Update()
@@ -227,7 +248,9 @@ namespace Blackwood.Cycle
             if (!string.IsNullOrEmpty(LastCatcher) && Rage.TryGetValue(LastCatcher, out var r)) { r.Add(ZoneRage.CaughtPlayer); Children[LastCatcher].NoteCaught(); }
             if (GameManager.Instance != null) GameManager.Instance.Sanity = 60f;
             events.Clear();
-            Clock.AddGameMinutes(Story.rules.deathCostsGameHours * 60f, events);
+            // Ác Mộng: chết là mất phần còn lại của đêm (tỉnh dậy sáng hôm sau); Thường: +2 giờ
+            if (Nightmare && Clock.IsNight) Clock.Sleep(events);
+            else Clock.AddGameMinutes(Story.rules.deathCostsGameHours * 60f, events);
             dayK = dayTarget = Clock.IsNight ? 0f : 1f;
             ApplyLighting(dayK);
             // Giấc mơ của em vừa bắt mình (chỉ lần đầu)
@@ -264,6 +287,18 @@ namespace Blackwood.Cycle
             if (!string.IsNullOrEmpty(line)) yield return CutsceneKit.Line(T.Get("cycle.demon") + ": " + StoryText.Demon(Story, li), 4.5f, new Color(0.75f, 0.1f, 0.1f));
             SaveSystem.Delete();
             SaveSystem.PendingLoad = null;
+            if (!Nightmare)
+            {
+                // Chế độ Thường: giấc mơ tua lại từ lúc tới cổng, những gì đã biết ở lại trong ngôi nhà
+                Loop.RecordLoss(Children.Values);
+                LoopMemoryStore.Save(Loop);
+                yield return CutsceneKit.Line(T.Get("v11.loop.rewind"), 4.5f, new Color(0.8f, 0.82f, 0.9f));
+                GameFlow.PendingCharacter = GameManager.Instance != null ? GameManager.Instance.Character : GameFlow.PendingCharacter;
+                GameFlow.PendingMode = GameMode.FiveDays; GameFlow.PendingNightmare = false;
+                GameFlow.PendingStart = StartMode.NewGame;
+                UI.LoadingScreen.Load();
+                yield break;
+            }
             if (Narrative.EndingDirector.Instance != null) { Narrative.EndingDirector.Instance.Play(Narrative.EndingId.FiveDaysLost); yield break; }
             GameFlow.PendingStart = StartMode.None;
             UI.LoadingScreen.Load();
@@ -355,8 +390,9 @@ namespace Blackwood.Cycle
         {
             if (!Active) return 1f;
             var k = ZoneKidAt(p);
-            if (k != null && Rage.TryGetValue(k, out var r) && Children.TryGetValue(k, out var c)) return r.MonsterMultiplier(Clock.Day, c.Stage);
-            return Clock.Day >= 4 ? 1f + ZoneRage.LateNights : 1f;
+            float nm = Nightmare ? NightmareMonsterBonus : 1f;
+            if (k != null && Rage.TryGetValue(k, out var r) && Children.TryGetValue(k, out var c)) return r.MonsterMultiplier(Clock.Day, c.Stage) * nm;
+            return (Clock.Day >= 4 ? 1f + ZoneRage.LateNights : 1f) * nm;
         }
 
         /// <summary>Tốc độ hiện tại của một em (nhân với tốc độ gốc của AI).</summary>
@@ -407,7 +443,7 @@ namespace Blackwood.Cycle
         public void Capture(SaveData d)
         {
             if (!Active) return;
-            d.cycleDay = Clock.Day; d.cycleMinute = Clock.Minute; d.cycleLost = Clock.IsLost;
+            d.cycleDay = Clock.Day; d.cycleMinute = Clock.Minute; d.cycleLost = Clock.IsLost; d.nightmare = Nightmare;
             d.childStates = Children.Select(kv => kv.Key + "=" + kv.Value.Serialize()).ToList();
             d.counterLeftPer = Story.children.Select(c => charges[c.key].Left).ToArray(); d.cycleDeaths = Deaths;
             d.cycleItems = Items.Serialize();
@@ -419,6 +455,7 @@ namespace Blackwood.Cycle
         public void Restore(SaveData d)
         {
             if (!Active || d == null || d.ModeValue != GameMode.FiveDays) return;
+            if (d.nightmare != Nightmare) { Nightmare = d.nightmare; Clock = BuildClock(); }
             Clock.Set(d.cycleDay, d.cycleMinute, d.cycleLost);
             foreach (var s in d.childStates)
             {
@@ -428,6 +465,7 @@ namespace Blackwood.Cycle
             if (d.counterLeftPer != null) for (int i = 0; i < d.counterLeftPer.Length && i < Story.children.Count; i++) charges[Story.children[i].key].Set(d.counterLeftPer[i]);
             Deaths = d.cycleDeaths;
             Items.Deserialize(d.cycleItems?.Where(x => !x.StartsWith("fuel=")));
+            if (Items.Has(CycleInventory.LoopNoteRead)) Loop.ApplyTo(Children.Values);
             var fuel = d.cycleItems?.FirstOrDefault(x => x.StartsWith("fuel="));
             Fuel.Set(fuel != null && int.TryParse(fuel.Substring(5), out var fs) ? fs : 0f);
             dreamsSeen.Clear(); foreach (var k in d.dreamsSeen) dreamsSeen.Add(k);

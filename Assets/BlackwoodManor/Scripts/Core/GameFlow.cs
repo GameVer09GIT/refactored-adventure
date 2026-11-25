@@ -19,6 +19,8 @@ namespace Blackwood.Core
         public static PlayerCharacter PendingCharacter = PlayerCharacter.Evelyn;
         /// <summary>Chế độ đã chọn khi bắt đầu trò chơi mới (áp dụng khi scene nạp lại).</summary>
         public static GameMode PendingMode = GameMode.Classic;
+        /// <summary>Năm Ngày ở chế độ Ác Mộng (mở sau khi thắng một lần): quái nhanh hơn 15%, chết mất cả đêm, thua là thua hoàn toàn.</summary>
+        public static bool PendingNightmare;
 
         public static event Action<FlowState> Changed;
 

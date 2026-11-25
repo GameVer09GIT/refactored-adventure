@@ -40,6 +40,7 @@ namespace Blackwood.Core
         // Chế độ Năm Ngày (kịch bản v10)
         public string mode = GameMode.Classic.ToString();
         public int cycleDay = 1;
+        public bool nightmare;
         public float cycleMinute;
         public bool cycleLost;
         /// <summary>Tiến độ từng em: "key=chuỗi ChildProgress.Serialize".</summary>

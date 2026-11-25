@@ -2593,3 +2593,65 @@ MonoBehaviour:
   - key: ach.v11_all_tapes.desc
     text: "Nghe h\u1EBFt 7 cu\u1ED9n b\u0103ng c\u1EE7a Julian."
     en: Listen to all seven of Julian's tapes.
+  - key: v10.demon.7
+    text: "B\xE0 ta mu\u1ED1n c\u1EE9u ch\xFAng. Gi\u1EDD b\xE0 ta canh ch\xFAng
+      cho ta."
+    en: She wanted to save them. Now she guards them for me.
+  - key: ach.v11_own_note.title
+    text: "Ch\u1EEF c\u1EE7a ch\xEDnh m\xECnh"
+    en: In Your Own Hand
+  - key: ach.v11_own_note.desc
+    text: "\u0110\u1ECDc ghi ch\xFA b\u1EA1n \u0111\u1EC3 l\u1EA1i t\u1EEB v\xE1n
+      tr\u01B0\u1EDBc."
+    en: Read the note you left yourself last time.
+  - key: ach.v11_sane.title
+    text: "T\u1EC9nh t\xE1o"
+    en: Lucid
+  - key: ach.v11_sane.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n N\u0103m Ng\xE0y m\xE0 kh\xF4ng ch\u1EBFt
+      l\u1EA7n n\xE0o."
+    en: Break the Five Days curse without dying once.
+  - key: ach.v11_nightmare.title
+    text: "\xC1c M\u1ED9ng"
+    en: Nightmare
+  - key: ach.v11_nightmare.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n \u1EDF ch\u1EBF \u0111\u1ED9 \xC1c M\u1ED9ng."
+    en: Break the curse on Nightmare.
+  - key: mode.nightmare
+    text: "N\u0103m Ng\xE0y \u2014 \xC1c M\u1ED9ng"
+    en: "Five Days \u2014 Nightmare"
+  - key: v11.loop.rewind
+    text: "Gi\u1EA5c m\u01A1 tua l\u1EA1i. B\u1EA1n l\u1EA1i \u0111\u1EE9ng tr\u01B0\u1EDBc
+      c\xE1nh c\u1ED5ng\u2026 nh\u01B0ng l\u1EA7n n\xE0y, b\u1EA1n nh\u1EDB."
+    en: "The dream rewinds. You stand at the gate again\u2026 but this time, you
+      remember."
+  - key: v11.loopnote.title
+    text: "Ghi ch\xFA c\u1EE7a ch\xEDnh m\xECnh"
+    en: A Note in Your Own Hand
+  - key: v11.loopnote.body
+    text: "V\u1EA1ch kh\u1EAFc c\u1EA1nh t\xFAi ng\u1EE7: {0}.\n\nT\xEAn c\xE1c em
+      m\xECnh \u0111\xE3 g\u1ECDi \u0111\u01B0\u1EE3c:\n{1}\n\nCh\u1ED7 m\xECnh \u0111\xE3
+      th\u1EA5y k\u1EF7 v\u1EADt:\n{2}\n\n\u0110\u1EEBng qu\xEAn. L\u1EA7n n\xE0y
+      \u0111\u1EEBng qu\xEAn."
+    en: 'Tally marks by the sleeping bag: {0}.
+
+
+      The children whose names I
+      called:
+
+      {1}
+
+
+      Where I found their keepsakes:
+
+      {2}
+
+
+      Don''t
+      forget. Not this time.'
+  - key: v11.loopnote.none
+    text: "(ch\u01B0a c\xF3)"
+    en: (none yet)
+  - key: v11.loopnote.first
+    text: "\u0110\xE2y l\xE0\u2026 ch\u1EEF c\u1EE7a m\xECnh?"
+    en: "This is\u2026 my handwriting?"

@@ -11,7 +11,7 @@ namespace Blackwood.Cycle
     public class CycleInventory
     {
         public const string Crowbar = "crowbar", Lantern = "lantern", Oil = "oil", BottleEmpty = "bottle_empty", BottleFull = "bottle_full",
-                            BoardsOpen = "boards_open", DiaryFirst = "diary_first";
+                            BoardsOpen = "boards_open", DiaryFirst = "diary_first", LoopNoteRead = "loop_note_read";
         /// <summary>Cờ "đã nghe cuộn băng thứ i của Julian" (7 cuộn).</summary>
         public static string Tape(int i) => "tape_" + i;
         public const int TapeCount = 7;
