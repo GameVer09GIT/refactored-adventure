@@ -1044,6 +1044,33 @@ namespace Blackwood.EditorTools
             rep.Add($"voices {entries.Count}/48, lamps {lamps.Count}");
         }
 
+        static List<ChildVoice.Entry> VoiceEntries()
+        {
+            var entries = new List<ChildVoice.Entry>();
+            foreach (var k in new[] { "ollie", "annie", "rosie", "toby", "henry" })
+                for (int i = 0; i < 5; i++) AddVoice(entries, $"kid_{k}_{i}");
+            for (int i = 0; i < 8; i++) AddVoice(entries, $"demon_{i}");
+            for (int i = 0; i < 7; i++) AddVoice(entries, $"julian_tape_{i}");
+            return entries;
+        }
+
+        /// <summary>Gắn lại giọng (ElevenLabs) cho ChildVoice trong scene đang mở rồi lưu — dùng sau khi nhập thêm file giọng, khỏi dựng lại cả BW_Main.</summary>
+        [MenuItem("Blackwood/Build/Refresh Voices (Five Days)")]
+        public static void RefreshVoicesMenu() => Debug.Log(RefreshVoices());
+
+        public static string RefreshVoices()
+        {
+            if (EditorApplication.isPlaying) return "Đang Play — dừng trước";
+            var cv = Object.FindFirstObjectByType<ChildVoice>(FindObjectsInactive.Include);
+            if (cv == null) return "Không thấy ChildVoice";
+            var e = VoiceEntries();
+            cv.Configure(e.ToArray());
+            EditorUtility.SetDirty(cv);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(cv.gameObject.scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(cv.gameObject.scene);
+            return $"Voices: {e.Count}/48 ({string.Join(", ", e.Select(x => x.name + (x.vi != null ? "·vi" : "") + (x.en != null ? "·en" : "")))})";
+        }
+
         static void AddVoice(List<ChildVoice.Entry> list, string name)
         {
             var vi = BlackwoodAudioSynth.Load(name + "_vi"); var en = BlackwoodAudioSynth.Load(name + "_en");

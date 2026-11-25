@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: 87dbb587395433f4dbe3546b3058c71d, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: 70b3960a7c42ce04ca12a19b1cc54aac, type: 2}
 --- !u!196 &5
 NavMeshSettings:
@@ -45490,6 +45490,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Cycle.ChildVoice
   entries:
+  - name: kid_ollie_0
+    vi: {fileID: 8300000, guid: 8477895cd68db4344a7283ef10709732, type: 3}
+    en: {fileID: 0}
+  - name: kid_ollie_1
+    vi: {fileID: 8300000, guid: c8acfa081e57cc24a840b1ab92a7b19e, type: 3}
+    en: {fileID: 0}
+  - name: kid_ollie_2
+    vi: {fileID: 8300000, guid: 23e74abffc6c1cc47a482dae9c7eaa89, type: 3}
+    en: {fileID: 0}
+  - name: kid_ollie_3
+    vi: {fileID: 8300000, guid: 6aea8392d0051da4a90542305ed4ac70, type: 3}
+    en: {fileID: 0}
+  - name: kid_ollie_4
+    vi: {fileID: 8300000, guid: b2ccf5fa23903f745a9ecb7d506cb659, type: 3}
+    en: {fileID: 0}
+  - name: kid_annie_2
+    vi: {fileID: 8300000, guid: 2c2fd8a323ca0a147bfd0c9bf9d118cd, type: 3}
+    en: {fileID: 0}
+  - name: kid_annie_4
+    vi: {fileID: 8300000, guid: 096869170c5a6644da09bc06e4c2b9a6, type: 3}
+    en: {fileID: 0}
   - name: demon_2
     vi: {fileID: 8300000, guid: 0beb25705382ba34f910d40ad0c0266b, type: 3}
     en: {fileID: 8300000, guid: 901714bb88daeff42b1d727583f82b6d, type: 3}
@@ -177270,7 +177291,6 @@ MonoBehaviour:
   m_Script: {fileID: 473883112}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HorrorGame.Inventory.ArmIKAnimatorBridge
-  playerArmIK: {fileID: 1846158243}
 --- !u!1 &1024433791
 GameObject:
   m_ObjectHideFlags: 0
