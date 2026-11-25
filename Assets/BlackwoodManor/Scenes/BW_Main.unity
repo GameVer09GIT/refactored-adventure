@@ -45580,6 +45580,9 @@ MonoBehaviour:
   - name: demon_6
     vi: {fileID: 8300000, guid: 1ee2fe90a35e14a41a9cac22bd76f157, type: 3}
     en: {fileID: 8300000, guid: 17c8b465ad4f4744197f532bd2acf753, type: 3}
+  - name: julian_tape_6
+    vi: {fileID: 8300000, guid: c85b7ff2f7641f44d999a1381bed5769, type: 3}
+    en: {fileID: 8300000, guid: a14b398c60a620745b0ab1cdeddad9c5, type: 3}
 --- !u!114 &318330121
 MonoBehaviour:
   m_ObjectHideFlags: 0
