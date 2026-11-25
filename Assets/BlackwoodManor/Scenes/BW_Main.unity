@@ -45582,12 +45582,21 @@ MonoBehaviour:
     en: {fileID: 8300000, guid: 17c8b465ad4f4744197f532bd2acf753, type: 3}
   - name: julian_tape_0
     vi: {fileID: 8300000, guid: ecc45d9df3071934ab24fc151009936b, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 7c66f2e417fcfe34fa82a24b3a700f65, type: 3}
   - name: julian_tape_1
     vi: {fileID: 8300000, guid: cc4a3cf9ce111e445890f98a3b2c45ab, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 8eaf276037a4d1442a97d8866968bef3, type: 3}
   - name: julian_tape_2
     vi: {fileID: 8300000, guid: 1db248bdbb0cf7040a6d08239d119385, type: 3}
+    en: {fileID: 0}
+  - name: julian_tape_3
+    vi: {fileID: 8300000, guid: 85229665d422ad64d855a03f66f7e625, type: 3}
+    en: {fileID: 0}
+  - name: julian_tape_4
+    vi: {fileID: 8300000, guid: f72df287f77e02b4a9b36fe0eb070b65, type: 3}
+    en: {fileID: 0}
+  - name: julian_tape_5
+    vi: {fileID: 8300000, guid: 143211bc5a113204b89f9482bd774a58, type: 3}
     en: {fileID: 0}
   - name: julian_tape_6
     vi: {fileID: 8300000, guid: c85b7ff2f7641f44d999a1381bed5769, type: 3}
