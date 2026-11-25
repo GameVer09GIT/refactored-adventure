@@ -45528,7 +45528,7 @@ MonoBehaviour:
     en: {fileID: 8300000, guid: ca78d007ffcc82b499f8f226cd6a66f0, type: 3}
   - name: kid_rosie_2
     vi: {fileID: 8300000, guid: 23e5521bc829f744aab3b0079e604034, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: b7c8ac1e43dea6448a62faf54f7cfec0, type: 3}
   - name: kid_rosie_3
     vi: {fileID: 8300000, guid: 83687c3313a1c1c43a68ec7522de9c92, type: 3}
     en: {fileID: 0}
