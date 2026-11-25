@@ -469,4 +469,4 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - File gốc ở `Audio/EL/Raw/kid_<em>_<i>_<vi|en>.mp3`, đã qua `ImportElevenLabs` (cắt lặng, độ to −16 dB).
   - Gắn vào scene bằng menu mới `Blackwood/Build/Refresh Voices (Five Days)` (không cần dựng lại BW_Main).
   - Dùng khoảng 2.700 credit; tài khoản còn khoảng 1.000.
-- **Giọng Julian**: cuộn băng cuối (xà lim, cạnh thi thể Julian) đã lồng tiếng tiếng Việt + tiếng Anh. Giọng ElevenLabs "Arthur", nam trẻ, đọc yếu ớt sát máy ghi âm. `ImportElevenLabs` thêm màu băng cassette cho `julian_tape_*` (lọc dải tiếng, chao tốc độ, rè nền). Cuộn 1 (trại Nhà Hale) có thêm bản tiếng Việt. Cuộn 1 bản tiếng Anh và các cuộn 2–6 vẫn chỉ phụ đề: credit miễn phí còn khoảng 100 (mỗi cuộn khoảng 300 credit mỗi ngôn ngữ).
+- **Giọng Julian — đủ 7 cuộn băng, tiếng Việt + tiếng Anh (14 bản)**: giọng ElevenLabs "Arthur" (nam trẻ), mỗi cuộn một sắc thái (tò mò, thì thầm sợ hãi, mệt mỏi, yếu ớt ở cuộn cuối). `ImportElevenLabs` thêm màu băng cassette cho `julian_tape_*` (lọc dải tiếng, chao tốc độ, rè nền); gắn qua `ChildVoice.PlayTape`.
