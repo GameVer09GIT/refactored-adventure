@@ -1063,7 +1063,7 @@ namespace Blackwood.EditorTools
             var entries = VoiceEntries();
             sys.gameObject.AddComponent<ChildVoice>().Configure(entries.ToArray());
             sys.gameObject.AddComponent<PeakeVoice>();
-            rep.Add($"voices {entries.Count}/56, lamps {lamps.Count}");
+            rep.Add($"voices {entries.Count}/48, lamps {lamps.Count}");
         }
 
         static List<ChildVoice.Entry> VoiceEntries()
@@ -1101,7 +1101,7 @@ namespace Blackwood.EditorTools
             EditorUtility.SetDirty(cv);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(cv.gameObject.scene);
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(cv.gameObject.scene);
-            return $"Voices: {e.Count}/56 ({string.Join(", ", e.Select(x => x.name + (x.vi != null ? "·vi" : "") + (x.en != null ? "·en" : "")))})";
+            return $"Voices: {e.Count}/48 ({string.Join(", ", e.Select(x => x.name + (x.vi != null ? "·vi" : "") + (x.en != null ? "·en" : "")))})";
         }
 
         static void AddVoice(List<ChildVoice.Entry> list, string name)

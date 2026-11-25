@@ -514,3 +514,15 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Chơi thử Năm Ngày 86/86, 0 lỗi Console; EditMode 105/105.
   - Chụp chuỗi ảnh cả ba cắt cảnh và tự xem lại.
   - Cảnh Hết Năm Ngày và Tân Chủ Nhân được gọi trực tiếp (ban ngày), chưa qua một ván thua/nhận lời thật.
+
+## v11 — lồng tiếng hoàn tất (2026-11-26)
+- **Bà Peake**: đủ 8 câu tiếng Việt + 8 câu tiếng Anh. Dùng giọng ElevenLabs "Beatrice", `eleven_v4`, mỗi câu một chỉ dẫn cảm xúc:
+  - đếm tên các em trong bóng tối, quát khẽ "Đừng chạy trong nhà", lạnh lùng về ông chủ;
+  - đau đớn khi bị rọi đèn, ám ảnh lúc chuông điểm, day dứt "Tôi đã đứng đó";
+  - nghẹn ngào ở đêm cuối.
+- **Con quỷ**: thêm câu 0 (giấc mơ sau lần chết thứ năm), câu 1 (giả giọng Julian gọi từ trong sương) và câu 7 (về Bà Peake), mỗi câu cả tiếng Việt lẫn tiếng Anh. Con quỷ giờ đủ 8/8.
+  - Câu 0 và 7 dùng giọng Romulus II.
+  - Câu 1 dùng giọng "Arthur" của Julian, đọc vui quá mức, nghe không tự nhiên.
+- **Lord**: đủ 14 bản. `lord_4a_en` chép từ `lord_4_en` vì câu tiếng Anh giống hệt.
+- Toàn bộ giọng chế độ Năm Ngày giờ đủ **48/48 mục, mỗi mục cả tiếng Việt và tiếng Anh**. Trước đây bộ đếm ghi nhầm mẫu số là 56.
+- Đã nhập bằng `ImportElevenLabs` (cắt lặng, độ to −16 dB) và gắn bằng `RefreshVoices`. Dùng khoảng 1.700 credit trong hai ngày; tài khoản còn khoảng 5.000.
