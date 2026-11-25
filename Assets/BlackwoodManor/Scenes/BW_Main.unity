@@ -45505,11 +45505,23 @@ MonoBehaviour:
   - name: kid_ollie_4
     vi: {fileID: 8300000, guid: b2ccf5fa23903f745a9ecb7d506cb659, type: 3}
     en: {fileID: 0}
+  - name: kid_annie_0
+    vi: {fileID: 8300000, guid: 700291ec77f0afe448a5d15774cfb054, type: 3}
+    en: {fileID: 0}
+  - name: kid_annie_1
+    vi: {fileID: 8300000, guid: 01a87d6bf34655c46be39b5d2fc1acea, type: 3}
+    en: {fileID: 0}
   - name: kid_annie_2
     vi: {fileID: 8300000, guid: 2c2fd8a323ca0a147bfd0c9bf9d118cd, type: 3}
     en: {fileID: 0}
+  - name: kid_annie_3
+    vi: {fileID: 8300000, guid: 24551024e07b51f44bb8674e128b62c7, type: 3}
+    en: {fileID: 0}
   - name: kid_annie_4
     vi: {fileID: 8300000, guid: 096869170c5a6644da09bc06e4c2b9a6, type: 3}
+    en: {fileID: 0}
+  - name: kid_rosie_0
+    vi: {fileID: 8300000, guid: 5ab6739526b0d0f47b5f566d8213259b, type: 3}
     en: {fileID: 0}
   - name: demon_2
     vi: {fileID: 8300000, guid: 0beb25705382ba34f910d40ad0c0266b, type: 3}
