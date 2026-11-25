@@ -2757,3 +2757,17 @@ MonoBehaviour:
   - key: coop.reject_version
     text: "Kh\xE1c phi\xEAn b\u1EA3n tr\xF2 ch\u01A1i."
     en: Different game version.
+  - key: coop.you_fell
+    text: "B\u1EA1n ng\xE3 xu\u1ED1ng\u2026 r\u1ED3i t\u1EC9nh d\u1EADy tr\xEAn gi\u01B0\u1EDDng.
+      N\u1EBFu c\u1EA3 hai c\xF9ng ng\xE3 trong m\u1ED9t \u0111\xEAm, \u0111\xEAm
+      nay s\u1EBD m\u1EA5t."
+    en: "You fell\u2026 and woke up in bed. If you both fall in the same night, the
+      night is lost."
+  - key: coop.partner_fell
+    text: "Ng\u01B0\u1EDDi ch\u01A1i kia v\u1EEBa ng\xE3 xu\u1ED1ng \u2014 h\u1ECD
+      \u0111\xE3 t\u1EC9nh l\u1EA1i tr\xEAn gi\u01B0\u1EDDng."
+    en: "Your partner fell \u2014 they woke up back in bed."
+  - key: coop.night_lost
+    text: "C\u1EA3 hai \u0111\xE3 ng\xE3 xu\u1ED1ng trong \u0111\xEAm nay. Th\u1EDDi
+      gian tr\xF4i \u0111i\u2026"
+    en: "You both fell tonight. Time slips away\u2026"

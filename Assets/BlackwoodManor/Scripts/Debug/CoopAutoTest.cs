@@ -28,6 +28,7 @@ namespace Blackwood.DebugTools
         }
 
         float lastRequest = -999f, connectedAt = -1f;
+        string step = "";
 
         IEnumerator Start()
         {
@@ -62,7 +63,12 @@ namespace Blackwood.DebugTools
                           $"day={(d != null && d.Clock != null ? d.Clock.Day : -1)} minute={(d != null && d.Clock != null ? d.Clock.Minute : -1f):F1} " +
                           $"me={(GameManager.Instance != null ? GameManager.Instance.Character.ToString() : "?")} " +
                           $"remote={(remote != null ? remote.CharacterValue + "@" + remote.transform.position.ToString("F1") : "none")} " +
-                          $"world={(CoopWorldSync.Instance != null)}");
+                          $"world={(CoopWorldSync.Instance != null)} " +
+                          $"items=[{(d != null ? string.Join(",", d.Items.Serialize()) : "")}] " +
+                          $"peakeRemote={(AI.HousekeeperAI.Instance != null && AI.HousekeeperAI.Instance.RemoteControlled)} " +
+                          $"peake@{(AI.HousekeeperAI.Instance != null ? AI.HousekeeperAI.Instance.transform.position.ToString("F1") : "-")} " +
+                          $"demonRemote={(DemonAI.Instance != null && DemonAI.Instance.RemoteControlled)} " +
+                          $"me@{(pc != null ? pc.transform.position.ToString("F1") : "-")} step={step}");
                 }
                 yield return new WaitForSecondsRealtime(1f);
             }
@@ -76,7 +82,7 @@ namespace Blackwood.DebugTools
             var f = pc.GetComponentInChildren<Inventory.FlashlightItem>(true);
             if (f != null) f.SetLightStateImmediate(true);
             var cc = pc.GetComponent<CharacterController>();
-            for (int leg = 0; leg < 6; leg++)
+            for (int leg = 0; leg < 2; leg++)
             {
                 var dir = (leg % 2 == 0 ? 1f : -1f) * pc.transform.forward;
                 for (float t = 0f; t < 2.5f; t += Time.deltaTime)
@@ -85,6 +91,25 @@ namespace Blackwood.DebugTools
                     yield return null;
                 }
             }
+            // đợt 2: đồ dùng chung — máy khách "nhặt" xà beng
+            step = "pickup";
+            var d = FiveDaysDirector.Instance;
+            if (d != null) d.Items.Add(CycleInventory.Crowbar);
+            yield return new WaitForSecondsRealtime(4f);
+            // vào dinh thự (lãnh thổ Bà Peake) → máy chủ giao Bà Peake cho máy này
+            step = "enter_mansion";
+            if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(84f, 11f, 14f), out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+            {
+                if (cc != null) cc.enabled = false;
+                pc.transform.position = hit.position;
+                if (cc != null) cc.enabled = true;
+            }
+            yield return new WaitForSecondsRealtime(8f);
+            // chết: tỉnh lại trên giường, báo chủ phòng
+            step = "die";
+            if (DeathScreenManager.Instance != null) DeathScreenManager.Instance.TriggerJumpscareSequence();
+            yield return new WaitForSecondsRealtime(14f);
+            step = "after_death";
         }
 
         static void Write(string s)

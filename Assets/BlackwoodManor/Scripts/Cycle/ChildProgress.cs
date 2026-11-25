@@ -50,6 +50,22 @@ namespace Blackwood.Cycle
             return false;
         }
 
+        /// <summary>
+        /// Co-op: gộp tiến độ của cùng em từ máy kia (chỉ tăng, không lùi): giai đoạn lấy cao hơn, cờ kỷ vật/khắc chế lấy hợp,
+        /// manh mối đã đọc lấy hợp; vật nguyện vọng mất khi em đã sẵn sàng siêu thoát (đã giao).
+        /// </summary>
+        public void MergeFrom(ChildProgress o)
+        {
+            if (o == null) return;
+            if (o.Stage > Stage) Stage = o.Stage;
+            HasRelic |= o.HasRelic;
+            HasCounterItem |= o.HasCounterItem;
+            HasWishItem = Stage < ChildStage.Ready && (HasWishItem || o.HasWishItem);
+            TimesCaughtPlayer = Math.Max(TimesCaughtPlayer, o.TimesCaughtPlayer);
+            foreach (var c in o.cluesRead) cluesRead.Add(c);
+            foreach (var c in o.starRead) starRead.Add(c);
+        }
+
         public void TakeRelic() => HasRelic = true;
         public void TakeWishItem() => HasWishItem = true;
         public void TakeCounterItem() => HasCounterItem = true;

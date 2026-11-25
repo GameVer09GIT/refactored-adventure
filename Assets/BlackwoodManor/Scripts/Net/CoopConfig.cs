@@ -8,6 +8,7 @@ namespace Blackwood.Net
     {
         [Tooltip("Hình người chơi kia (NetworkObject + NetAvatar)")] public GameObject avatarPrefab;
         [Tooltip("Đồng bộ thế giới chung: đồng hồ, lịch (NetworkObject + CoopWorldSync)")] public GameObject worldPrefab;
+        [Tooltip("Quái dùng chung (NetworkObject + NetMonster): một bản cho Bà Peake, một bản cho con quỷ")] public GameObject monsterPrefab;
         [Tooltip("Cổng UDP mặc định")] public ushort port = CoopSession.DefaultPort;
         [Tooltip("Bỏ cuộc kết nối sau bấy nhiêu giây")] public float connectTimeout = 12f;
         [Tooltip("Gửi đồng hồ của máy chủ mỗi bấy nhiêu giây")] public float clockSendInterval = 0.5f;

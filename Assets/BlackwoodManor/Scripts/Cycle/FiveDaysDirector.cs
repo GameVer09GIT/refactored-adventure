@@ -47,6 +47,8 @@ namespace Blackwood.Cycle
         /// <summary>Ký ức các ván trước (chế độ Thường).</summary>
         public LoopMemory Loop { get; private set; } = new LoopMemory();
         public const float NightmareMonsterBonus = 1.15f;
+        /// <summary>Co-op: quái nhanh hơn 10% (v11 COOP.kid_speed_bonus).</summary>
+        public const float CoopMonsterBonus = 0.1f;
         /// <summary>Đọc ghi chú ván trước: mỗi em đã biết tên được tính thêm 1 manh mối ★ (có thể lên giai đoạn 2 ngay).</summary>
         public void ApplyLoopNote()
         {
@@ -262,8 +264,79 @@ namespace Blackwood.Cycle
         }
 
         bool waking;
+        public bool IsWaking => waking;
         // Một lần bị bắt có thể phát sự kiện chết nhiều lần (nhiều hệ thống cùng gọi màn hù) → chỉ tỉnh dậy một lần
-        void OnDied() { if (Active && !Clock.IsLost && !waking) { waking = true; StartCoroutine(WakeRoutine()); } }
+        void OnDied()
+        {
+            if (!Active || Clock.IsLost || waking) return;
+            waking = true;
+            StartCoroutine(Net.CoopSession.Active ? CoopWakeRoutine() : WakeRoutine());
+        }
+
+        /// <summary>
+        /// Co-op (v11 COOP.dead_player_wakes_in_bed_same_night): người bị giết tỉnh lại ở giường ngay trong đêm, không mất giờ;
+        /// báo cho chủ phòng — cả hai cùng bị giết trong một đêm thì mới mất đêm (<see cref="CoopNightLost"/>).
+        /// </summary>
+        IEnumerator CoopWakeRoutine()
+        {
+            yield return new WaitForSeconds(2.4f);
+            if (DeathScreenManager.Instance != null) DeathScreenManager.Instance.RespawnNow();
+            yield return null;
+            CutsceneKit.SetFade(1f);
+            TeleportToBed();
+            if (!string.IsNullOrEmpty(LastCatcher) && Rage.TryGetValue(LastCatcher, out var r)) { r.Add(ZoneRage.CaughtPlayer); Children[LastCatcher].NoteCaught(); }
+            if (GameManager.Instance != null) GameManager.Instance.Sanity = 60f;
+            Net.CoopWorldSync.Instance?.ReportDeath();
+            var catcher = !string.IsNullOrEmpty(LastCatcher) ? Story.Child(LastCatcher) : null;
+            if (catcher != null && dreamsSeen.Add(catcher.key)) yield return CutsceneKit.Line(catcher.dream, 5f, new Color(0.75f, 0.8f, 0.9f));
+            yield return CutsceneKit.Line(T.Get("coop.you_fell"), 3.6f);
+            if (Net.CoopWorldSync.ConsumeNightLostNotice()) yield return CutsceneKit.Line(T.Get("coop.night_lost"), 3.6f, new Color(0.85f, 0.3f, 0.25f));
+            LastCatcher = null;
+            yield return CutsceneKit.Fade(0f, 1.5f);
+            waking = false;
+        }
+
+        /// <summary>Co-op, máy chủ phòng: cả hai đã bị giết trong đêm → mất đêm như chơi đơn (+2 giờ, Ác Mộng thì tới sáng).</summary>
+        public void CoopNightLost()
+        {
+            if (!Active || Clock.IsLost) return;
+            Deaths++;
+            events.Clear();
+            if (Nightmare && Clock.IsNight) Clock.Sleep(events);
+            else Clock.AddGameMinutes(Story.rules.deathCostsGameHours * 60f, events);
+            Handle(events);
+        }
+
+        // ---------------------------------------------------------------- co-op: trạng thái dùng chung
+        public bool InPeakeTerritory(Vector3 p) => peakeTerritory != null && peakeTerritory.Contains(p);
+        public int CounterPerNight => charges.Values.Select(c => c.PerNight).DefaultIfEmpty(3).First();
+
+        public Net.SharedState CaptureShared()
+        {
+            var s = new Net.SharedState();
+            if (!Active) return s;
+            foreach (var it in Items.Serialize()) { int eq = it.IndexOf('='); if (eq > 0 && int.TryParse(it.Substring(eq + 1), out var n)) s.Items[it.Substring(0, eq)] = n; }
+            foreach (var kv in charges) s.Charges[kv.Key] = kv.Value.Left;
+            foreach (var kv in Rage) s.Rage[kv.Key] = kv.Value.Accumulated;
+            foreach (var kv in Children) s.Kids[kv.Key] = kv.Value.Serialize();
+            return s;
+        }
+
+        public void ApplyShared(Net.SharedState s)
+        {
+            if (!Active || s == null) return;
+            Items.Deserialize(s.Items.Select(kv => kv.Key + "=" + kv.Value));
+            foreach (var kv in s.Charges) if (charges.TryGetValue(kv.Key, out var c)) c.Set(kv.Value);
+            foreach (var kv in s.Rage) if (Rage.TryGetValue(kv.Key, out var r)) r.Set(kv.Value);
+            foreach (var kv in s.Kids)
+            {
+                if (!Children.TryGetValue(kv.Key, out var c)) continue;
+                var before = c.Stage;
+                c.Deserialize(kv.Value);
+                if (Items.Has(CycleInventory.LoopNoteRead)) Loop.ApplyTo(new[] { c });
+                if (c.Stage > before) NotifyStage(c);
+            }
+        }
 
         IEnumerator WakeRoutine()
         {
@@ -432,7 +505,7 @@ namespace Blackwood.Cycle
         {
             if (!Active) return 1f;
             var k = ZoneKidAt(p);
-            float nm = Nightmare ? NightmareMonsterBonus : 1f;
+            float nm = (Nightmare ? NightmareMonsterBonus : 1f) * (Net.CoopSession.Active ? 1f + CoopMonsterBonus : 1f);
             if (k != null && Rage.TryGetValue(k, out var r) && Children.TryGetValue(k, out var c)) return r.MonsterMultiplier(Clock.Day, c.Stage) * nm;
             return (Clock.Day >= 4 ? 1f + ZoneRage.LateNights : 1f) * nm;
         }

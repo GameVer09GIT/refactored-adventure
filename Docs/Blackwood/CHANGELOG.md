@@ -555,3 +555,33 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Đồ, manh mối và món khắc chế chưa dùng chung.
   - Ngủ để lưu, đêm cuối, kết thúc và vòng khép kín chưa đồng bộ; thành tựu "Cùng nhau" chưa có.
 - EditMode 107/107 (thêm 2 test `CoopRulesTests`); chơi thử Năm Ngày chơi đơn (Alex) vẫn 86/86, 0 lỗi Console.
+
+## v11 — co-op 2 người, đợt 2: quái, luật chết, đồ dùng chung (2026-11-26)
+- **Quái dùng chung (`Net/NetMonster`, prefab `BW_NetMonster`, mỗi con một bản)**:
+  - AI của Bà Peake / con quỷ chạy nguyên vẹn trên máy của người được giao. Máy đó cảm nhận, đuổi, bắt người chơi của chính nó y như chơi đơn, và gửi vị trí, hoạt cảnh, hiện/ẩn, trạng thái bận.
+  - Máy kia tắt AI (`HousekeeperAI` / `DemonAI.SetRemoteControlled`, `ApplyRemote`) và cho quái bám theo.
+  - Máy chủ giao quái cho người ở gần nhất trong vùng nó săn: Bà Peake là lãnh thổ trong nhà và dưới đất, con quỷ là ngoài trời.
+  - Chỉ đổi khi quái đang rảnh (đi tuần) và người kia gần hơn ít nhất 4 m.
+  - Quái nhanh hơn 10% ở co-op (v11 `COOP.kid_speed_bonus`).
+- **Luật chết (`CoopDeathLedger`, thuần, có test)**:
+  - Người bị giết tỉnh lại ở giường ngay trong đêm, không mất giờ.
+  - Cả hai cùng bị giết trong một đêm thì mất đêm như chơi đơn (+2 giờ; Ác Mộng thì tới sáng), số lần chết +1.
+  - Người kia nhận thông báo "vừa ngã xuống". Dòng "mất đêm" hiện ngay sau màn tỉnh dậy.
+- **Trạng thái dùng chung (`SharedState` / `CoopShared`, thuần, có test)**: túi đồ, lượt món khắc chế, độ giận từng khu, tiến độ 5 em.
+  - Máy khách gửi phần thay đổi so với trạng thái chung lần cuối; máy chủ cộng vào rồi phát lại toàn bộ.
+  - Số đếm cộng theo chênh lệch: hai người nhặt hai can dầu thì có 2 can, cùng nhặt một xà beng thì vẫn 1, mỗi người dùng một lượt khắc chế thì trừ 2.
+  - Tiến độ các em chỉ tăng (`ChildProgress.MergeFrom`). Em lên giai đoạn trên máy kia thì máy này cũng báo (`NotifyStage`).
+- **Sửa lỗi do đợt 1 gây ra**: commit `9827656` đã xóa icon và model cầm tay của 5 món đồ, do chạy riêng `BlackwoodDataBuilder.Build()` để dựng bảng chữ.
+  - Đã khôi phục từ commit trước.
+  - Thêm menu `Blackwood/Build/1b. Text Table only` (`RebuildTextOnly`) để chỉ dựng bảng chữ.
+- **Kiểm chứng hai người bằng Multiplayer Play Mode** (máy khách tự làm theo `CoopAutoTest`):
+  - Máy khách "nhặt" xà beng → máy chủ có xà beng.
+  - Máy khách vào dinh thự → Bà Peake chuyển sang máy khách điều khiển. Trên máy chủ, bà đi theo đúng vị trí và hoạt cảnh (ảnh chụp bà bước xuống cầu thang tầng 2).
+  - Máy khách chết → tỉnh ở giường Nhà Hale, đêm chưa mất. Máy chủ chết tiếp → đồng hồ +2 giờ (930 → 1060) ở cả hai máy, số lần chết = 1, có dòng "Cả hai đã ngã xuống…".
+- EditMode 113/113 (thêm 6 test `CoopSharedTests`); chơi thử Năm Ngày chơi đơn (Evelyn) vẫn 86/86, 0 lỗi Console.
+- **Còn lại (đợt 3)**:
+  - Ngủ để lưu / sang ngày.
+  - Đêm cuối (nghi lễ, Sảnh Tế) và kết thúc cho cả hai.
+  - Vòng khép kín khi thua; thành tựu "Cùng nhau".
+  - Lời thoại / tiếng của Bà Peake chỉ phát ở máy đang điều khiển bà.
+  - Quái chỉ săn người được giao: người kia đứng cạnh cũng không bị đuổi cho tới khi quái rảnh và đổi máy.

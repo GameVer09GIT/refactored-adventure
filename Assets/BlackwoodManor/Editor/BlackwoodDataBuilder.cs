@@ -85,6 +85,21 @@ namespace Blackwood.EditorTools
         }
 
         // ---------------------------------------------------------------- Text
+        /// <summary>
+        /// Chỉ dựng lại bảng chữ (BW_TextTable) — dùng khi thêm khóa chữ mà không dựng lại BW_Main.
+        /// Không gọi <see cref="Build"/> riêng lẻ cho việc này: Build tạo lại ItemData/prefab đồ cầm tay KHÔNG kèm icon và model
+        /// (converter gắn icon/model ngay sau đó trong ImportIconsAndHeldModels).
+        /// </summary>
+        [MenuItem("Blackwood/Build/1b. Text Table only")]
+        public static void RebuildTextOnly()
+        {
+            var t = LoadOrCreate<TextTable>(DataDir + "/Configs/BW_TextTable.asset");
+            FillText(t);
+            EditorUtility.SetDirty(t);
+            AssetDatabase.SaveAssets();
+            Debug.Log("BW_TextTable rebuilt");
+        }
+
         private static void FillText(TextTable t)
         {
             var keep = new HashSet<string>();

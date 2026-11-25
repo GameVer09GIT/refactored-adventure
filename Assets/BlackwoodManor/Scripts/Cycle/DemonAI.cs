@@ -53,6 +53,35 @@ namespace Blackwood.Cycle
         /// <summary>Đèn dọc đường Rosie thắp (sau khi em được giải trói) — nó không bước vào vùng sáng.</summary>
         public void SetLamps(IEnumerable<Light> ls) { lamps.Clear(); lamps.AddRange(ls); }
 
+        // ---------------------------------------------------------------- co-op
+        /// <summary>Co-op: AI của con quỷ đang chạy trên máy kia; máy này chỉ hiện theo dữ liệu mạng.</summary>
+        public bool RemoteControlled { get; private set; }
+        public float NetSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+        public bool NetVisible => visualRoot != null && visualRoot.gameObject.activeSelf;
+        public bool NetBusy => killing || State == DemonState.Chase || State == DemonState.Catch || State == DemonState.Investigate || State == DemonState.Search;
+
+        public void SetRemoteControlled(bool on)
+        {
+            if (RemoteControlled == on) return;
+            RemoteControlled = on;
+            if (on) { if (agent.enabled) agent.enabled = false; }
+            else
+            {
+                agent.enabled = true;
+                if (NavMesh.SamplePosition(transform.position, out var h, 4f, NavMesh.AllAreas)) agent.Warp(h.position);
+                brain?.Reset();
+                Show(false);
+            }
+        }
+
+        public void ApplyRemote(Vector3 pos, Quaternion rot, bool visible, bool chasing)
+        {
+            if (!RemoteControlled) return;
+            if (NetVisible != visible) Show(visible);
+            transform.SetPositionAndRotation(pos, rot);
+            Animate(chasing ? DemonState.Chase : DemonState.Roam);
+        }
+
         private void Awake()
         {
             Instance = this;
@@ -120,6 +149,7 @@ namespace Blackwood.Cycle
             if (d == null || !d.Active) return;
             if (player == null) { player = FindFirstObjectByType<PlayerController>(); if (player == null) return; cam = player.playerCamera; }
             if (fog == null) fog = FindFirstObjectByType<FogBoundary>();
+            if (RemoteControlled) return;
             if (killing) return;
             if (!GameFlow.IsPlaying || !CheatSettings.AIEnabled) { if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true; return; }
             if (brain.State == DemonState.Catch) { Act(DemonState.Catch, d); return; }
@@ -190,7 +220,7 @@ namespace Blackwood.Cycle
 
         void OnNoise(Vector3 pos, float radius, NoiseType type)
         {
-            if (!Present || killing || !IsOutdoors(pos)) return;
+            if (!Present || killing || RemoteControlled || !IsOutdoors(pos)) return;
             if (Vector3.Distance(pos, transform.position) > radius * 1.5f) return;
             heardNoise = true; noisePos = pos; lastNoiseT = Time.time;
         }
@@ -265,7 +295,7 @@ namespace Blackwood.Cycle
             if (aura != null) aura.intensity = Mathf.MoveTowards(aura.intensity, st == DemonState.Chase ? 2.2f : 0.9f, Time.deltaTime * 2f);
             if (loopSource != null) loopSource.volume = Mathf.MoveTowards(loopSource.volume, (st == DemonState.Chase ? 1f : 0.55f) * AudioMix.Sfx, Time.deltaTime);
             // Tiếng cành gãy thỉnh thoảng — dấu hiệu duy nhất của bước chân nó
-            if (Time.time > twigT && agent.velocity.sqrMagnitude > 0.2f)
+            if (Time.time > twigT && (agent.enabled ? agent.velocity.sqrMagnitude > 0.2f : RemoteControlled))
             {
                 twigT = Time.time + Random.Range(st == DemonState.Chase ? 1.2f : 3f, st == DemonState.Chase ? 2.5f : 7f);
                 if (voiceSource != null && twigClip != null) voiceSource.PlayOneShot(twigClip, 0.8f * AudioMix.Sfx);

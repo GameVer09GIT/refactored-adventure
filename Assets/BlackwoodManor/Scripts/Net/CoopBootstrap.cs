@@ -47,6 +47,7 @@ namespace Blackwood.Net
             go.SetActive(true);
             nm.AddNetworkPrefab(config.avatarPrefab);
             nm.AddNetworkPrefab(config.worldPrefab);
+            if (config.monsterPrefab != null) nm.AddNetworkPrefab(config.monsterPrefab);
 
             ushort port = CoopSession.Port != 0 ? CoopSession.Port : config.port;
             int me = GameManager.Instance != null ? (int)GameManager.Instance.Character : 0;
@@ -69,6 +70,13 @@ namespace Blackwood.Net
                 world.GetComponent<CoopWorldSync>().Configure(config.clockSendInterval, config.clockTolerance);
                 world.GetComponent<NetworkObject>().Spawn(true);
                 SpawnAvatar(nm.LocalClientId);
+                if (config.monsterPrefab != null)
+                    foreach (var kind in new[] { NetMonster.Kind.Peake, NetMonster.Kind.Demon })
+                    {
+                        var m = Instantiate(config.monsterPrefab);
+                        m.GetComponent<NetMonster>().Monster.Value = (int)kind;
+                        m.GetComponent<NetworkObject>().Spawn(true);
+                    }
                 BlackwoodHUD.Toast(string.Format(T.Get("coop.hosting"), port));
                 Debug.Log($"[Coop] Host started on port {port}");
             }

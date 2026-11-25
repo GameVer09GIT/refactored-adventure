@@ -36,10 +36,11 @@ namespace Blackwood.EditorTools
             if (pc == null) return "Coop: không có Player trong scene";
             var avatar = BuildAvatar(pc);
             var world = BuildWorld();
+            var monster = BuildMonster();
 
             var cfg = AssetDatabase.LoadAssetAtPath<CoopConfig>(ConfigPath);
             if (cfg == null) { cfg = ScriptableObject.CreateInstance<CoopConfig>(); AssetDatabase.CreateAsset(cfg, ConfigPath); }
-            cfg.avatarPrefab = avatar; cfg.worldPrefab = world;
+            cfg.avatarPrefab = avatar; cfg.worldPrefab = world; cfg.monsterPrefab = monster;
             EditorUtility.SetDirty(cfg);
             AssetDatabase.SaveAssets();
 
@@ -135,6 +136,21 @@ namespace Blackwood.EditorTools
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(rootGo, PrefabDir + "/BW_NetAvatar.prefab");
             Object.DestroyImmediate(rootGo);
+            return prefab;
+        }
+
+        static GameObject BuildMonster()
+        {
+            var go = new GameObject("BW_NetMonster");
+            go.AddComponent<NetworkObject>();
+            var nt = go.AddComponent<NetworkTransform>();
+            nt.AuthorityMode = NetworkTransform.AuthorityModes.Owner;
+            nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
+            nt.SyncRotAngleX = nt.SyncRotAngleZ = false;
+            nt.Interpolate = true;
+            go.AddComponent<NetMonster>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, PrefabDir + "/BW_NetMonster.prefab");
+            Object.DestroyImmediate(go);
             return prefab;
         }
 

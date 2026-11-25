@@ -121,10 +121,59 @@ namespace Blackwood.AI
         /// <summary>Đồng hồ lớn điểm chuông: bà lên hành lang tầng 2 kiểm tra Phòng Trẻ Em.</summary>
         public void Summon(Vector3 pos)
         {
-            if (brain == null || dormant || killing) return;
+            if (brain == null || dormant || killing || RemoteControlled) return;
             if (brain.State == HousekeeperState.Hunt || brain.State == HousekeeperState.Kill || brain.State == HousekeeperState.Stunned) return;
             SetInvestigate(pos); pendingNoise = true;
             Summoned?.Invoke();
+        }
+
+        // ---------------------------------------------------------------- co-op
+        /// <summary>Co-op: AI của bà đang chạy trên máy kia; máy này chỉ hiện theo vị trí/hoạt cảnh nhận qua mạng.</summary>
+        public bool RemoteControlled { get; private set; }
+        /// <summary>Tốc độ đi thật (để gửi cho máy kia chạy hoạt cảnh).</summary>
+        public float NetSpeed => agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+        /// <summary>Đang bận với người chơi (nghi ngờ / truy sát / bắt / choáng) — chưa nên đổi máy điều khiển.</summary>
+        public bool NetBusy => brain != null && (killing || brain.State == HousekeeperState.Suspicious || brain.State == HousekeeperState.Hunt
+                                                 || brain.State == HousekeeperState.Kill || brain.State == HousekeeperState.Stunned || brain.State == HousekeeperState.Inspect);
+
+        public void SetRemoteControlled(bool on)
+        {
+            if (RemoteControlled == on) return;
+            RemoteControlled = on;
+            if (agent == null) agent = GetComponent<NavMeshAgent>();
+            if (on)
+            {
+                if (agent.enabled) agent.enabled = false;
+                BeingLit = false;
+                if (huntMusic != null) huntMusic.volume = 0f;
+            }
+            else
+            {
+                // nhận lại quyền điều khiển: bám NavMesh ở chỗ đang đứng, bắt đầu lại từ đi tuần
+                if (!dormant)
+                {
+                    agent.enabled = true;
+                    agent.areaMask = NavMask;
+                    if (NavMesh.SamplePosition(transform.position, out var h, 3f, NavMask)) agent.Warp(h.position);
+                }
+                brain?.ResetToPatrol();
+            }
+        }
+
+        /// <summary>Máy không điều khiển: đặt vị trí/hướng, hoạt cảnh đi, ẩn/hiện ban ngày theo máy điều khiển.</summary>
+        public void ApplyRemote(Vector3 pos, Quaternion rot, float speed, bool isDormant)
+        {
+            if (!RemoteControlled) return;
+            if (dormant != isDormant)
+            {
+                dormant = isDormant;
+                foreach (var c in GetComponents<Collider>()) c.enabled = !isDormant;
+                if (visualRoot != null) visualRoot.gameObject.SetActive(!isDormant);
+                foreach (var s in GetComponentsInChildren<AudioSource>(true)) { if (isDormant) s.Pause(); else s.UnPause(); }
+            }
+            transform.SetPositionAndRotation(pos, rot);
+            if (animator != null) animator.SetFloat("Speed", speed, 0.16f, Time.deltaTime);
+            if (keysSource != null) keysSource.volume = Mathf.Lerp(keysSource.volume, (speed > 0.2f ? 1f : 0.25f) * AudioMix.Sfx, 4f * Time.deltaTime);
         }
 
         private float SpeedHere => fiveDays && speedAt != null ? speedAt(transform.position) : 1f;
@@ -249,6 +298,7 @@ namespace Blackwood.AI
         private void Update()
         {
             if (brain == null || player == null) return;
+            if (RemoteControlled) return;
             if (!CheatSettings.AIEnabled || !GameFlow.IsPlaying)
             {
                 if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
@@ -576,7 +626,7 @@ namespace Blackwood.AI
 
         private void OnNoise(Vector3 pos, float radius, NoiseType type)
         {
-            if (brain == null || killing) return;
+            if (brain == null || killing || RemoteControlled) return;
             if (Vector3.Distance(pos, transform.position) > radius) return;
             if (!IsReachable(pos) && type != NoiseType.Altar) return;
             pendingNoise = true;

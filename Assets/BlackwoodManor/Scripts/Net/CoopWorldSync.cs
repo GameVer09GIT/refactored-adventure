@@ -6,8 +6,13 @@ using UnityEngine;
 namespace Blackwood.Net
 {
     /// <summary>
-    /// Thế giới chung của phòng co-op (máy chủ phòng là gốc): đồng hồ năm ngày và cuốn lịch dùng chung (v11 COOP.shared_calendar).
-    /// Máy khách vẫn tự chạy đồng hồ cho mượt, lệch quá ngưỡng thì chỉnh theo máy chủ.
+    /// Thế giới chung của phòng co-op (máy chủ phòng là gốc):
+    /// <list type="bullet">
+    /// <item>Đồng hồ năm ngày + cuốn lịch (v11 COOP.shared_calendar): máy khách tự chạy cho mượt, lệch quá ngưỡng thì chỉnh theo.</item>
+    /// <item>Trạng thái dùng chung (<see cref="SharedState"/>): túi đồ, lượt khắc chế, độ giận, tiến độ các em. Máy khách gửi phần thay đổi
+    /// so với mốc (trạng thái chung lần cuối nhận được), máy chủ cộng vào rồi phát lại toàn bộ.</item>
+    /// <item>Luật chết (<see cref="CoopDeathLedger"/>): ai bị giết tỉnh ở giường; cả hai cùng bị giết trong đêm thì mất đêm.</item>
+    /// </list>
     /// </summary>
     public class CoopWorldSync : NetworkBehaviour
     {
@@ -17,45 +22,144 @@ namespace Blackwood.Net
 
         public static CoopWorldSync Instance { get; private set; }
 
-        float sendInterval = 0.5f, tolerance = 2f, t;
+        float sendInterval = 0.5f, tolerance = 2f, clockT, stateT;
+        // máy chủ: trạng thái đã phát lần cuối; máy khách: mốc = trạng thái chung lần cuối nhận được (null = chưa nhận)
+        SharedState baseline;
+        string lastPushed;
+        readonly CoopDeathLedger deaths = new CoopDeathLedger();
 
         public void Configure(float send, float tol) { sendInterval = send; tolerance = tol; }
 
         public override void OnNetworkSpawn()
         {
             Instance = this;
-            if (!IsServer)
+            var d = FiveDaysDirector.Instance;
+            if (IsServer) { if (d != null) d.ClockChanged += OnClock; }
+            else
             {
-                Day.OnValueChanged += (a, b) => Apply(true);
-                Apply(true);
+                Day.OnValueChanged += (a, b) => ApplyClock(true);
+                ApplyClock(true);
+                RequestStateRpc();
             }
         }
 
-        public override void OnNetworkDespawn() { if (Instance == this) Instance = null; }
+        public override void OnNetworkDespawn()
+        {
+            if (IsServer && FiveDaysDirector.Instance != null) FiveDaysDirector.Instance.ClockChanged -= OnClock;
+            if (Instance == this) Instance = null;
+        }
+
+        void OnClock(ClockEvent e) { if (e.Kind == ClockEventKind.Dawn) deaths.OnDawn(); }
 
         void Update()
         {
             if (!IsSpawned) return;
             var d = FiveDaysDirector.Instance;
             if (d == null || !d.Active || d.Clock == null) return;
-            t += Time.deltaTime;
-            if (t < sendInterval) return;
-            t = 0f;
-            if (IsServer)
+            clockT += Time.deltaTime; stateT += Time.deltaTime;
+            if (clockT >= sendInterval)
             {
-                if (Day.Value != d.Clock.Day) Day.Value = d.Clock.Day;
-                if (Mathf.Abs(Minute.Value - d.Clock.Minute) > 0.05f) Minute.Value = d.Clock.Minute;
-                if (Lost.Value != d.Clock.IsLost) Lost.Value = d.Clock.IsLost;
+                clockT = 0f;
+                if (IsServer)
+                {
+                    if (Day.Value != d.Clock.Day) Day.Value = d.Clock.Day;
+                    if (Mathf.Abs(Minute.Value - d.Clock.Minute) > 0.05f) Minute.Value = d.Clock.Minute;
+                    if (Lost.Value != d.Clock.IsLost) Lost.Value = d.Clock.IsLost;
+                }
+                else ApplyClock(false);
             }
-            else Apply(false);
+            if (stateT >= 0.25f) { stateT = 0f; TickShared(d); }
         }
 
-        void Apply(bool force)
+        void ApplyClock(bool force)
         {
             var d = FiveDaysDirector.Instance;
             if (d == null || !d.Active || d.Clock == null) return;
             if (force || d.Clock.Day != Day.Value || Mathf.Abs(d.Clock.Minute - Minute.Value) > tolerance)
                 d.ApplyNetClock(Day.Value, Minute.Value, Lost.Value);
+        }
+
+        // ---------------------------------------------------------------- trạng thái dùng chung
+        void TickShared(FiveDaysDirector d)
+        {
+            var local = d.CaptureShared();
+            if (IsServer)
+            {
+                string s = local.ToString();
+                if (s != lastPushed) { lastPushed = s; PushStateRpc(s); }
+            }
+            else if (baseline != null)
+            {
+                var delta = CoopShared.Diff(local, baseline);
+                if (!delta.IsEmpty) { SubmitDeltaRpc(delta.ToString()); baseline = local; }
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        void RequestStateRpc()
+        {
+            var d = FiveDaysDirector.Instance;
+            if (d == null) return;
+            lastPushed = d.CaptureShared().ToString();
+            PushStateRpc(lastPushed);
+        }
+
+        [Rpc(SendTo.Server)]
+        void SubmitDeltaRpc(string delta)
+        {
+            var d = FiveDaysDirector.Instance;
+            if (d == null || !d.Active) return;
+            var merged = CoopShared.Apply(d.CaptureShared(), SharedState.Parse(delta), CycleInventory.Max, d.CounterPerNight);
+            d.ApplyShared(merged);
+            lastPushed = merged.ToString();
+            PushStateRpc(lastPushed);
+        }
+
+        [Rpc(SendTo.NotServer)]
+        void PushStateRpc(string state)
+        {
+            var d = FiveDaysDirector.Instance;
+            if (d == null || !d.Active) return;
+            var pushed = SharedState.Parse(state);
+            // giữ phần mình vừa làm mà máy chủ chưa nhận (sẽ gửi ở nhịp sau)
+            var unsent = CoopShared.Diff(d.CaptureShared(), baseline);
+            d.ApplyShared(CoopShared.Apply(pushed, unsent, CycleInventory.Max, d.CounterPerNight));
+            baseline = pushed;
+        }
+
+        // ---------------------------------------------------------------- luật chết
+        /// <summary>Người chơi máy này vừa bị giết (đã tỉnh ở giường).</summary>
+        public void ReportDeath() { if (IsSpawned) ReportDeathRpc(); }
+
+        [Rpc(SendTo.Server)]
+        void ReportDeathRpc(RpcParams rpc = default)
+        {
+            ulong who = rpc.Receive.SenderClientId;
+            int players = NetworkManager.ConnectedClientsIds.Count;
+            if (deaths.Record(who, players))
+            {
+                FiveDaysDirector.Instance?.CoopNightLost();
+                NightLostRpc();
+            }
+            else PartnerFellRpc(who);
+        }
+
+        /// <summary>Báo "mất đêm" tới lúc người chơi đang ở màn tỉnh dậy (màn hình đen) → để màn tỉnh dậy hiện sau.</summary>
+        public static bool PendingNightLostNotice;
+        public static bool ConsumeNightLostNotice() { bool v = PendingNightLostNotice; PendingNightLostNotice = false; return v; }
+
+        [Rpc(SendTo.Everyone)]
+        void NightLostRpc()
+        {
+            var d = FiveDaysDirector.Instance;
+            if (d != null && d.IsWaking) PendingNightLostNotice = true;
+            else BlackwoodHUD.Toast(T.Get("coop.night_lost"));
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void PartnerFellRpc(ulong who)
+        {
+            if (who != NetworkManager.LocalClientId) BlackwoodHUD.Toast(T.Get("coop.partner_fell"));
         }
     }
 }
