@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: 87dbb587395433f4dbe3546b3058c71d, type: 2}
   m_LightingSettings: {fileID: 4890085278179872738, guid: 70b3960a7c42ce04ca12a19b1cc54aac, type: 2}
 --- !u!196 &5
 NavMeshSettings:
@@ -106556,6 +106556,27 @@ MonoBehaviour:
     en: {fileID: 8300000, guid: a14b398c60a620745b0ab1cdeddad9c5, type: 3}
   - name: peake_0
     vi: {fileID: 8300000, guid: 3ef0ce3782eec9b40bd09222855edf0c, type: 3}
+    en: {fileID: 0}
+  - name: peake_1
+    vi: {fileID: 8300000, guid: 74a09d0abca6dc444822b5f828a6f701, type: 3}
+    en: {fileID: 0}
+  - name: peake_2
+    vi: {fileID: 8300000, guid: a8c3df5cd3387fa49a0a6d8af3a3b011, type: 3}
+    en: {fileID: 0}
+  - name: peake_3
+    vi: {fileID: 8300000, guid: 0c83aef5c3b433c4daaf235b466dab66, type: 3}
+    en: {fileID: 0}
+  - name: peake_4
+    vi: {fileID: 8300000, guid: 6f5c34c0bf262f54382d6a1a28f5c667, type: 3}
+    en: {fileID: 0}
+  - name: peake_5
+    vi: {fileID: 8300000, guid: da29ab981c3306743b7a29c66b350735, type: 3}
+    en: {fileID: 0}
+  - name: peake_6
+    vi: {fileID: 8300000, guid: be66093ee08905d41b57a6997f651897, type: 3}
+    en: {fileID: 0}
+  - name: peake_7
+    vi: {fileID: 8300000, guid: 0e0180777b134ad448eba2219bc90132, type: 3}
     en: {fileID: 0}
 --- !u!114 &682744894
 MonoBehaviour:
@@ -268620,7 +268641,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 152f672354dbcc44f9417b9ac083e496, type: 3}
   - {fileID: 8300000, guid: b4fc9684ff168bb49baa6b73e1de7515, type: 3}
   - {fileID: 8300000, guid: d761f3df810fc9749bb1f713da31cb85, type: 3}
-  - {fileID: 8300000, guid: 152f672354dbcc44f9417b9ac083e496, type: 3}
+  - {fileID: 8300000, guid: a3d1a15866dc6fd43bf9b9f9682a68c5, type: 3}
 --- !u!1001 &1645690583
 PrefabInstance:
   m_ObjectHideFlags: 0
