@@ -45492,10 +45492,10 @@ MonoBehaviour:
   entries:
   - name: kid_ollie_0
     vi: {fileID: 8300000, guid: 8477895cd68db4344a7283ef10709732, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 88ff8f6ee49d37940ac0b65c2edabe97, type: 3}
   - name: kid_ollie_1
     vi: {fileID: 8300000, guid: c8acfa081e57cc24a840b1ab92a7b19e, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 1dea814a9a15f6641b33f4666a8d0445, type: 3}
   - name: kid_ollie_2
     vi: {fileID: 8300000, guid: 23e74abffc6c1cc47a482dae9c7eaa89, type: 3}
     en: {fileID: 0}
@@ -45558,6 +45558,12 @@ MonoBehaviour:
     en: {fileID: 0}
   - name: kid_henry_2
     vi: {fileID: 8300000, guid: 5355bd3ba5a27784da6edb2a71c784a3, type: 3}
+    en: {fileID: 0}
+  - name: kid_henry_3
+    vi: {fileID: 8300000, guid: 9e3f90b9e03e286468ad23fe0b9c704e, type: 3}
+    en: {fileID: 0}
+  - name: kid_henry_4
+    vi: {fileID: 8300000, guid: e6e9547fa31169b47af071924b999148, type: 3}
     en: {fileID: 0}
   - name: demon_2
     vi: {fileID: 8300000, guid: 0beb25705382ba34f910d40ad0c0266b, type: 3}
