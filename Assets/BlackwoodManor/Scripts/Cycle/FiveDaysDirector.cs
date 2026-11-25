@@ -334,6 +334,15 @@ namespace Blackwood.Cycle
         }
 
         public Transform BedSpawn => bedSpawn;
+
+        /// <summary>Co-op (máy khách): chỉnh đồng hồ theo máy chủ phòng; đổi ngày thì cập nhật lịch.</summary>
+        public void ApplyNetClock(int day, float minute, bool lost)
+        {
+            if (!Active || Clock == null) return;
+            bool dayChanged = Clock.Day != day;
+            Clock.Set(day, minute, lost);
+            if (dayChanged) { RefreshCalendar(); ShowClock(); }
+        }
         /// <summary>Cắt cảnh kết: bật ánh sáng ban ngày ngay (Update không chạy khi game không ở trạng thái Playing).</summary>
         public void ForceDaylight() { dayK = dayTarget = 1f; ApplyLighting(1f); }
 

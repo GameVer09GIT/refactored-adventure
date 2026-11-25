@@ -20,6 +20,10 @@ namespace Blackwood.Characters
         [Tooltip("Renderer chỉ hiện khi chơi Evelyn (thân/đầu gốc — Alex có thân 3D riêng)")]
         [SerializeField] private Renderer[] evelynOnly = new Renderer[0];
 
+        [Tooltip("Tắt cho hình người chơi kia trong co-op (đổi theo nhân vật của người đó, không theo máy này)")]
+        [SerializeField] private bool followLocalCharacter = true;
+        public void SetFollowLocal(bool v) => followLocalCharacter = v;
+
         private Renderer[] bodyRenderers, skinRenderers;
         private int[] bodySlots, skinSlots;
 
@@ -32,10 +36,10 @@ namespace Blackwood.Characters
         private void Awake()
         {
             Collect();
-            Apply(GameManager.Instance != null ? GameManager.Instance.Character : PlayerCharacter.Evelyn);
+            if (followLocalCharacter) Apply(GameManager.Instance != null ? GameManager.Instance.Character : PlayerCharacter.Evelyn);
         }
 
-        private void OnEnable() => GameManager.CharacterApplied += Apply;
+        private void OnEnable() { if (followLocalCharacter) GameManager.CharacterApplied += Apply; }
         private void OnDisable() => GameManager.CharacterApplied -= Apply;
 
         /// <summary>Ghi nhớ renderer/ô vật liệu nào đang dùng vật liệu thân và da gốc (so theo tên, làm một lần).</summary>

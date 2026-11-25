@@ -25,7 +25,10 @@ namespace Blackwood.Core
         }
 
         public static string SlotPath(int slot) => Path.Combine(Application.persistentDataPath, $"khoahon_save_{slot}.json");
-        public static string FilePath => SlotPath(CurrentSlot);
+        /// <summary>Co-op: máy chủ phòng lưu vào file riêng; máy khách không lưu (v11 COOP.save_owner = máy chủ phòng).</summary>
+        public static string OverrideFile;
+        public static bool Suppressed;
+        public static string FilePath => OverrideFile != null ? Path.Combine(Application.persistentDataPath, OverrideFile) : SlotPath(CurrentSlot);
 
         public static bool Exists { get { Migrate(); return File.Exists(FilePath); } }
         public static bool SlotExists(int slot) { Migrate(); return File.Exists(SlotPath(slot)); }
@@ -33,12 +36,18 @@ namespace Blackwood.Core
 
         public static void Write(SaveData data)
         {
-            if (data == null) return;
+            if (data == null || Suppressed) return;
             data.savedAtTicks = System.DateTime.Now.Ticks;
             File.WriteAllText(FilePath, data.ToJson());
         }
 
-        public static SaveData Read() => ReadSlot(CurrentSlot);
+        public static SaveData Read()
+        {
+            if (OverrideFile == null) return ReadSlot(CurrentSlot);
+            if (!File.Exists(FilePath)) return null;
+            try { return SaveData.FromJson(File.ReadAllText(FilePath)); }
+            catch (IOException) { return null; }
+        }
 
         public static SaveData ReadSlot(int slot)
         {
@@ -47,7 +56,12 @@ namespace Blackwood.Core
             catch (IOException) { return null; }
         }
 
-        public static void Delete() => DeleteSlot(CurrentSlot);
+        public static void Delete()
+        {
+            if (Suppressed) return;
+            if (OverrideFile != null) { if (File.Exists(FilePath)) File.Delete(FilePath); return; }
+            DeleteSlot(CurrentSlot);
+        }
 
         public static void DeleteSlot(int slot)
         {

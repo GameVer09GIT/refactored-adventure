@@ -271,9 +271,10 @@ namespace Blackwood.UI
 
             var col = UIKit.Column(root, "Buttons", new Vector2(0, 0), new Vector2(0.4f, 1), new Vector2(120, 170), new Vector2(0, -430), 4);
             int recent = SaveSystem.MostRecentSlot();
-            var cont = UIKit.MenuButton(col, T.Get("ui.continue"), () => { SaveSystem.CurrentSlot = recent; StartCoroutine(Continue()); });
+            var cont = UIKit.MenuButton(col, T.Get("ui.continue"), () => { Net.CoopSession.Clear(); SaveSystem.CurrentSlot = recent; StartCoroutine(Continue()); });
             cont.interactable = recent >= 0;
             UIKit.MenuButton(col, T.Get("ui.new_game"), () => ShowSlots(true));
+            UIKit.MenuButton(col, T.Get("coop.menu"), ShowCoop);
             var load = UIKit.MenuButton(col, T.Get("ui.load_game"), () => ShowSlots(false));
             load.interactable = recent >= 0;
             UIKit.MenuButton(col, T.Get("ui.settings"), () => { menuRoot.SetActive(false); SettingsMenuUI.Instance.Open(BuildMenu); });
@@ -290,6 +291,7 @@ namespace Blackwood.UI
         /// <summary>Danh sách 3 ô lưu. newGame: chọn ô để bắt đầu (ô có dữ liệu thì hỏi ghi đè); ngược lại: chọn ô để tải.</summary>
         private void ShowSlots(bool newGame)
         {
+            Net.CoopSession.Clear();
             menuRoot.SetActive(false);
             var root = UIFactory.Panel("Slots", canvas.transform, new Color(0, 0, 0, 0.88f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             root.transform.SetSiblingIndex(1);
@@ -412,7 +414,16 @@ namespace Blackwood.UI
             var title = UIKit.Label(root.transform, T.Get("char.choose"), 52, UIKit.Ink, TextAlignmentOptions.Top, true, true);
             title.rectTransform.offsetMax = new Vector2(0, -36); title.characterSpacing = 10f;
             // Chế độ: chiến dịch cũ hoặc Năm Ngày (kịch bản v10, bản thử) — chỉ hiện khi đã có dữ liệu kịch bản
-            if (gm.Story != null)
+            bool coop = Net.CoopSession.Pending != Net.CoopRole.None;
+            if (coop)
+            {
+                GameFlow.PendingMode = GameMode.FiveDays; GameFlow.PendingNightmare = false;
+                var info = UIKit.Label(root.transform, Net.CoopSession.Pending == Net.CoopRole.Host
+                    ? string.Format(T.Get("coop.pick_host"), Net.CoopSession.Port)
+                    : string.Format(T.Get("coop.pick_join"), Net.CoopSession.JoinAddress), 26, UIKit.Dim, TextAlignmentOptions.Center);
+                info.rectTransform.anchorMin = new Vector2(0.1f, 0.8f); info.rectTransform.anchorMax = new Vector2(0.9f, 0.86f);
+            }
+            else if (gm.Story != null)
             {
                 var modeCol = UIKit.Column(root.transform, "Mode", new Vector2(0.28f, 0.80f), new Vector2(0.72f, 0.86f), Vector2.zero, Vector2.zero, 0);
                 // Ác Mộng (v11 §13) mở sau khi thắng Năm Ngày một lần: không có ghi chú ván trước, quái +15%
@@ -441,7 +452,53 @@ namespace Blackwood.UI
                 });
             }
             var back = UIKit.Column(root.transform, "Back", new Vector2(0.44f, 0.04f), new Vector2(0.56f, 0.11f), Vector2.zero, Vector2.zero, 0);
+            UIKit.SmallButton(back, T.Get("ui.back"), () => { Destroy(root.gameObject); if (coop) ShowCoop(); else menuRoot.SetActive(true); });
+        }
+
+        // ------------------------------------------------------------------ Co-op 2 người (v11)
+        /// <summary>Tạo phòng (máy này làm chủ, cổng UDP mặc định) hoặc vào phòng bằng địa chỉ IP; rồi chọn nhân vật (không trùng với người kia).</summary>
+        private void ShowCoop()
+        {
+            Net.CoopSession.Clear();
+            menuRoot.SetActive(false);
+            var root = UIFactory.Panel("Coop", canvas.transform, new Color(0, 0, 0, 0.9f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            root.transform.SetSiblingIndex(1);
+            var title = UIKit.Label(root.transform, T.Get("coop.title"), 52, UIKit.Ink, TextAlignmentOptions.Top, true, true);
+            title.rectTransform.offsetMax = new Vector2(0, -80); title.characterSpacing = 8f;
+            var hint = UIKit.Label(root.transform, T.Get("coop.hint"), 24, UIKit.Dim, TextAlignmentOptions.Top, true);
+            hint.rectTransform.anchorMin = new Vector2(0.18f, 0.6f); hint.rectTransform.anchorMax = new Vector2(0.82f, 0.8f); hint.lineSpacing = 8f;
+
+            var col = UIKit.Column(root.transform, "CoopButtons", new Vector2(0.32f, 0.2f), new Vector2(0.68f, 0.58f), Vector2.zero, Vector2.zero, 10);
+            UIKit.MenuButton(col, T.Get("coop.host"), () =>
+            {
+                Net.CoopSession.BeginHost(Net.CoopSession.DefaultPort);
+                Destroy(root.gameObject); ShowCharacterSelect();
+            }, 36, 62);
+            var ip = IpField(col);
+            UIKit.MenuButton(col, T.Get("coop.join"), () =>
+            {
+                Net.CoopSession.BeginJoin(ip.text, Net.CoopSession.DefaultPort);
+                Destroy(root.gameObject); ShowCharacterSelect();
+            }, 36, 62);
+            var back = UIKit.Column(root.transform, "Back", new Vector2(0.44f, 0.06f), new Vector2(0.56f, 0.13f), Vector2.zero, Vector2.zero, 0);
             UIKit.SmallButton(back, T.Get("ui.back"), () => { Destroy(root.gameObject); menuRoot.SetActive(true); });
+        }
+
+        /// <summary>Ô nhập địa chỉ IP của máy chủ phòng.</summary>
+        private static TMP_InputField IpField(Transform parent)
+        {
+            var box = UIFactory.Panel("IpField", parent, new Color(0.08f, 0.07f, 0.07f, 0.95f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var le = box.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 58; le.minHeight = 58;
+            var area = new GameObject("TextArea", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+            area.SetParent(box.transform, false); area.anchorMin = Vector2.zero; area.anchorMax = Vector2.one; area.offsetMin = new Vector2(18, 6); area.offsetMax = new Vector2(-18, -6);
+            var text = UIKit.Label(area, "", 30, UIKit.Ink, TextAlignmentOptions.MidlineLeft);
+            var ph = UIKit.Label(area, T.Get("coop.ip_placeholder"), 30, UIKit.Dim, TextAlignmentOptions.MidlineLeft);
+            ph.fontStyle = FontStyles.Italic;
+            var input = box.gameObject.AddComponent<TMP_InputField>();
+            input.textViewport = area; input.textComponent = text; input.placeholder = ph;
+            input.characterLimit = 64; input.contentType = TMP_InputField.ContentType.Standard;
+            input.text = Net.CoopSession.JoinAddress;
+            return input;
         }
 
         private void CharacterCard(Transform parent, CharacterProfile prof, Vector2 aMin, Vector2 aMax, System.Action pick)

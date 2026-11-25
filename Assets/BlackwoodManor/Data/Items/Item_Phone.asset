@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HorrorGame.Inventory.ItemData
   displayName: Smartphone
   itemType: 7
-  icon: {fileID: 21300000, guid: ab59aa0435107d241b004de3a0344c2c, type: 3}
+  icon: {fileID: 0}
   heldPrefab: {fileID: 1222711386902209963, guid: 81ffb260b230409408b7e6180cbff27d, type: 3}
   gripType: 1
   rightPose: {fileID: 11400000, guid: 2f4e094947781b6428086a8d6223dc3f, type: 2}

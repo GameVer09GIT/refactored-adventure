@@ -526,3 +526,32 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
 - **Lord**: đủ 14 bản. `lord_4a_en` chép từ `lord_4_en` vì câu tiếng Anh giống hệt.
 - Toàn bộ giọng chế độ Năm Ngày giờ đủ **48/48 mục, mỗi mục cả tiếng Việt và tiếng Anh**. Trước đây bộ đếm ghi nhầm mẫu số là 56.
 - Đã nhập bằng `ImportElevenLabs` (cắt lặng, độ to −16 dB) và gắn bằng `RefreshVoices`. Dùng khoảng 1.700 credit trong hai ngày; tài khoản còn khoảng 5.000.
+
+## v11 — co-op 2 người, đợt 1: vào phòng, thấy nhau, chung đồng hồ (2026-11-26)
+- **Package mới** (đã hỏi người dùng): Netcode for GameObjects 2.14.0 (kéo theo Unity Transport 2.7.4) và Multiplayer Play Mode 2.0.2. Đợt này kết nối bằng LAN/IP; lớp Steam để sau khi có App ID.
+- **Menu**: nút "Co-op 2 người" → bảng Tạo phòng / ô địa chỉ IP + Vào phòng → chọn nhân vật.
+  - Chế độ cố định Năm Ngày; ô chọn chế độ được thay bằng dòng mô tả phòng.
+  - Chủ phòng lưu vào file riêng `khoahon_save_coop.json`, không đụng 3 ô lưu chơi đơn. Máy khách không ghi file lưu (`SaveSystem.OverrideFile/Suppressed`).
+- **`Scripts/Net`** (namespace `Blackwood.Net`):
+  - `CoopSession` giữ trạng thái phiên. `CoopRules` là logic thuần, có test: tối đa 2 người, nhân vật không trùng, khớp giao thức `BW11`.
+  - `CoopBootstrap` (đặt trong BW_Main) tạo NetworkManager + UnityTransport lúc chạy, không dùng quản lý scene của Netcode.
+    - Mở phòng ở UDP 7777 hoặc kết nối theo IP. Máy chủ duyệt người vào và báo lý do nếu từ chối.
+    - Hết 12 giây không kết nối được thì báo lỗi; mất kết nối thì máy khách về menu.
+  - `NetAvatar`: hình người chơi kia. Máy sở hữu bám theo PlayerController thật (NetworkTransform quyền chủ sở hữu) và gửi nhân vật, tốc độ đi, đèn pin bật/tắt. Máy kia thấy thân đầy đủ, hoạt cảnh đi và quầng đèn pin.
+  - `CoopWorldSync`: đồng hồ năm ngày và cuốn lịch dùng chung. Máy chủ là gốc; máy khách lệch quá 2 phút game thì chỉnh theo (`FiveDaysDirector.ApplyNetClock`).
+- **`BlackwoodCoopBuilder`** (menu `Blackwood/Build/Coop (prefabs + bootstrap)`, converter cũng gọi) dựng:
+  - `Prefabs/Net/BW_NetAvatar.prefab`: bản sao thân civilian_girl của Player kèm PlayerLook (`followLocalCharacter = false`), renderer Alex/Evelyn ánh xạ theo đường dẫn.
+  - `BW_CoopWorld.prefab` và `Data/Configs/BW_CoopConfig.asset`.
+- **Thử tự động hai người trên một máy**: `Debug/CoopAutoTest` (chỉ trong Editor) chạy trong người chơi ảo của Multiplayer Play Mode.
+  - Người chơi ảo tự vào phòng 127.0.0.1 bằng Alex, bật đèn pin, đi qua lại, ghi trạng thái ra `%TEMP%/bw_coop_client.txt`.
+  - Kết quả đã kiểm:
+    - kết nối thành công, chủ phòng thấy 2 người;
+    - mỗi bên thấy đúng nhân vật của người kia (Evelyn / thân 3D Alex);
+    - vị trí, hoạt cảnh đi và quầng đèn pin đồng bộ (ảnh chụp từ máy chủ);
+    - đồng hồ hai bên lệch ≤ 2,3 phút game.
+- **Chưa làm (đợt 2–3)**:
+  - Quái chỉ săn người chơi máy chủ; mỗi máy đang tự chạy hai con quái riêng.
+  - Chết mới tỉnh ở giường và chưa có luật "cả hai chết mới thua đêm".
+  - Đồ, manh mối và món khắc chế chưa dùng chung.
+  - Ngủ để lưu, đêm cuối, kết thúc và vòng khép kín chưa đồng bộ; thành tựu "Cùng nhau" chưa có.
+- EditMode 107/107 (thêm 2 test `CoopRulesTests`); chơi thử Năm Ngày chơi đơn (Alex) vẫn 86/86, 0 lỗi Console.

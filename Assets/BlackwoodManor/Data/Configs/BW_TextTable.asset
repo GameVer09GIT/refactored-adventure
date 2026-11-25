@@ -2684,3 +2684,76 @@ MonoBehaviour:
   - key: v11.end.thanks
     text: "Henry: C\u1EA3m \u01A1n anh ch\u1ECB."
     en: 'Henry: Thank you.'
+  - key: coop.menu
+    text: "Co-op 2 ng\u01B0\u1EDDi"
+    en: Co-op (2 players)
+  - key: coop.title
+    text: "CO-OP 2 NG\u01AF\u1EDCI"
+    en: TWO-PLAYER CO-OP
+  - key: coop.hint
+    text: "Ch\u1EBF \u0111\u1ED9 N\u0103m Ng\xE0y cho hai ng\u01B0\u1EDDi, m\u1ED7i
+      ng\u01B0\u1EDDi m\u1ED9t nh\xE2n v\u1EADt. M\u1ED9t ng\u01B0\u1EDDi t\u1EA1o
+      ph\xF2ng; ng\u01B0\u1EDDi kia nh\u1EADp \u0111\u1ECBa ch\u1EC9 IP c\u1EE7a
+      m\xE1y \u0111\xF3 (c\xF9ng m\u1EA1ng LAN, ho\u1EB7c m\xE1y ch\u1EE7 \u0111\xE3
+      m\u1EDF c\u1ED5ng UDP 7777)."
+    en: Five Days for two players, one character each. One player hosts; the other
+      enters the host's IP address (same LAN, or the host has opened UDP port 7777).
+  - key: coop.host
+    text: "T\u1EA1o ph\xF2ng"
+    en: Host a game
+  - key: coop.join
+    text: "V\xE0o ph\xF2ng"
+    en: Join a game
+  - key: coop.ip_placeholder
+    text: "\u0110\u1ECBa ch\u1EC9 IP c\u1EE7a m\xE1y ch\u1EE7 ph\xF2ng"
+    en: Host IP address
+  - key: coop.pick_host
+    text: "B\u1EA1n l\xE0m ch\u1EE7 ph\xF2ng (c\u1ED5ng {0}). Ch\u1ECDn nh\xE2n v\u1EADt
+      \u2014 ng\u01B0\u1EDDi v\xE0o sau s\u1EBD ch\u01A1i nh\xE2n v\u1EADt c\xF2n
+      l\u1EA1i."
+    en: "You are hosting (port {0}). Pick a character \u2014 your partner plays the
+      other one."
+  - key: coop.pick_join
+    text: "V\xE0o ph\xF2ng t\u1EA1i {0}. Ch\u1ECDn nh\xE2n v\u1EADt kh\xE1c v\u1EDBi
+      ch\u1EE7 ph\xF2ng."
+    en: Joining {0}. Pick the character the host did not choose.
+  - key: coop.hosting
+    text: "\u0110\xE3 m\u1EDF ph\xF2ng \u1EDF c\u1ED5ng {0}. \u0110ang ch\u1EDD ng\u01B0\u1EDDi
+      ch\u01A1i th\u1EE9 hai\u2026"
+    en: "Hosting on port {0}. Waiting for the second player\u2026"
+  - key: coop.joining
+    text: "\u0110ang k\u1EBFt n\u1ED1i t\u1EDBi {0}\u2026"
+    en: "Connecting to {0}\u2026"
+  - key: coop.joined
+    text: "\u0110\xE3 v\xE0o ph\xF2ng."
+    en: Joined the game.
+  - key: coop.partner_here
+    text: "{0} \u0111\xE3 v\xE0o nh\xE0."
+    en: '{0} has arrived.'
+  - key: coop.partner_left
+    text: "Ng\u01B0\u1EDDi ch\u01A1i kia \u0111\xE3 r\u1EDDi ph\xF2ng."
+    en: Your partner left the game.
+  - key: coop.host_failed
+    text: "Kh\xF4ng m\u1EDF \u0111\u01B0\u1EE3c ph\xF2ng (c\u1ED5ng c\xF3 th\u1EC3
+      \u0111ang b\u1EADn)."
+    en: Could not host (the port may be in use).
+  - key: coop.join_failed
+    text: "Kh\xF4ng k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c."
+    en: Could not connect.
+  - key: coop.join_timeout
+    text: "H\u1EBFt th\u1EDDi gian ch\u1EDD k\u1EBFt n\u1ED1i. Ki\u1EC3m tra \u0111\u1ECBa
+      ch\u1EC9 IP v\xE0 t\u01B0\u1EDDng l\u1EEDa."
+    en: Connection timed out. Check the IP address and firewall.
+  - key: coop.lost_host
+    text: "M\u1EA5t k\u1EBFt n\u1ED1i v\u1EDBi ch\u1EE7 ph\xF2ng."
+    en: Lost connection to the host.
+  - key: coop.reject_full
+    text: "Ph\xF2ng \u0111\xE3 \u0111\u1EE7 hai ng\u01B0\u1EDDi."
+    en: The game is full.
+  - key: coop.reject_same
+    text: "Ch\u1EE7 ph\xF2ng \u0111\xE3 ch\u1ECDn nh\xE2n v\u1EADt n\xE0y. H\xE3y
+      ch\u1ECDn nh\xE2n v\u1EADt c\xF2n l\u1EA1i."
+    en: The host already plays that character. Pick the other one.
+  - key: coop.reject_version
+    text: "Kh\xE1c phi\xEAn b\u1EA3n tr\xF2 ch\u01A1i."
+    en: Different game version.
