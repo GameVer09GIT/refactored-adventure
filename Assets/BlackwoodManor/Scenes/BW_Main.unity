@@ -45498,34 +45498,34 @@ MonoBehaviour:
     en: {fileID: 8300000, guid: 1dea814a9a15f6641b33f4666a8d0445, type: 3}
   - name: kid_ollie_2
     vi: {fileID: 8300000, guid: 23e74abffc6c1cc47a482dae9c7eaa89, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: dc46188ec1d2b534a9bc72561489cdd7, type: 3}
   - name: kid_ollie_3
     vi: {fileID: 8300000, guid: 6aea8392d0051da4a90542305ed4ac70, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: b1a8eb20e1251844daaea366a62f0a4b, type: 3}
   - name: kid_ollie_4
     vi: {fileID: 8300000, guid: b2ccf5fa23903f745a9ecb7d506cb659, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 68bd7e07b55b03c48b718e94a4179267, type: 3}
   - name: kid_annie_0
     vi: {fileID: 8300000, guid: 700291ec77f0afe448a5d15774cfb054, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 37fda82424ee2d944be3179cc7513b18, type: 3}
   - name: kid_annie_1
     vi: {fileID: 8300000, guid: 01a87d6bf34655c46be39b5d2fc1acea, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 3fdb1a5faee2e9e45a77e3089552d5b9, type: 3}
   - name: kid_annie_2
     vi: {fileID: 8300000, guid: 2c2fd8a323ca0a147bfd0c9bf9d118cd, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 2b3b5f1bed1ba374484c0fc6690e6cdf, type: 3}
   - name: kid_annie_3
     vi: {fileID: 8300000, guid: 24551024e07b51f44bb8674e128b62c7, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 543e01e2dafde274693ed39f22fa6e4e, type: 3}
   - name: kid_annie_4
     vi: {fileID: 8300000, guid: 096869170c5a6644da09bc06e4c2b9a6, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 9fac22faf3b87da478d916c142aa395d, type: 3}
   - name: kid_rosie_0
     vi: {fileID: 8300000, guid: 5ab6739526b0d0f47b5f566d8213259b, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: fe1662f49cd3b4545961e976cdb69c85, type: 3}
   - name: kid_rosie_1
     vi: {fileID: 8300000, guid: d40689ef40ef6fd468b9493c79105bee, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: ca78d007ffcc82b499f8f226cd6a66f0, type: 3}
   - name: kid_rosie_2
     vi: {fileID: 8300000, guid: 23e5521bc829f744aab3b0079e604034, type: 3}
     en: {fileID: 0}
