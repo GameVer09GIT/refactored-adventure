@@ -254,9 +254,8 @@ namespace Blackwood.Cycle
                 }
                 if (i == 4)
                 {
-                    // Bà Peake được tha nếu đã đọc đủ nhật ký của bà (trang đầu + năm trang theo ngày mất của các em)
-                    bool allDiary = d.DiaryFirstPageRead;
-                    foreach (var c in d.Children.Values) allDiary &= c.CluesRead.Contains(0);
+                    // Bà Peake được tha nếu đã đọc đủ 7 trang nhật ký của bà
+                    bool allDiary = d.DiaryPagesRead >= FiveDaysDirector.DiaryPageCount;
                     if (allDiary) { yield return CutsceneKit.Line(T.Get("v11.free.peake"), 4.5f, new Color(0.85f, 0.88f, 0.95f)); AchievementService.Unlock("v11_peake_free"); }
                 }
                 yield return CutsceneKit.Line(T.Get("cycle.free." + i), 4.2f, new Color(0.9f, 0.88f, 0.8f));

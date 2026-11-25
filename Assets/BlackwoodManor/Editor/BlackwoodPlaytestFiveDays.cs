@@ -224,6 +224,15 @@ namespace Blackwood.EditorTools
                 return Kids.All(k => Ghost(k) == null || Vector3.Distance(Ghost(k).transform.position, Find("Porch_2").position) < 6f) ? null : "có em chưa đứng ở bậc thềm";
             });
 
+            // ---------------- nhật ký bà Peake: trang đầu (trại Nhà Hale) + trang cuối (trước cửa Sảnh Tế) → đủ 7 trang
+            UseStep("Nhật ký: trang đầu", "Diary_FirstPage");
+            Add("Nhật ký: trang 23/12 trước cửa Sảnh Tế", () => StandNear(Find("Diary_LastPage_Paper")), After(1f), () =>
+            {
+                Shot(tag + "_06b_lastpage");
+                var err = Use("Diary_LastPage"); CloseReader();
+                return err ?? (FD.DiaryPagesRead == FiveDaysDirector.DiaryPageCount ? null : "mới đọc " + FD.DiaryPagesRead + "/7 trang");
+            });
+
             // ---------------- Sảnh Tế
             Add("Vào Sảnh Tế", () => Teleport(new Vector3(58.7f, 1.05f, 13.0f), 180f), () => GameFlow.State == FlowState.Intro, 8f, null, true);
             Add("Con quỷ nói, hiện lựa chọn", null, () => Find("BW_RitualV10Choice") != null, 40f, () => { Shot(tag + "_07_demon"); return null; }, true);

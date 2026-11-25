@@ -231,6 +231,7 @@ namespace Blackwood.Cycle
                     Open(title, body, diary ? ChronoYear.Y1924 : ChronoYear.Present);
                     if (nightInZone) d.Rage[a.childKey].Add(ZoneRage.ReadClue);
                     if (p.ReadClue(i, cl.star)) d.NotifyStage(p);
+                    if (diary) d.CheckDiary();
                     break;
                 }
                 case Kind.Relic:
@@ -289,7 +290,8 @@ namespace Blackwood.Cycle
                 }
                 case Kind.DiaryPage:
                     Open(StoryText.DiaryTitle(d.Story, a.index), StoryText.DiaryText(d.Story, a.index), ChronoYear.Y1924);
-                    d.Items.Add(CycleInventory.DiaryFirst);
+                    d.Items.Add(a.index == 0 ? CycleInventory.DiaryFirst : CycleInventory.DiaryLast);
+                    d.CheckDiary();
                     break;
             }
         }

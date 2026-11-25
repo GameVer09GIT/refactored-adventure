@@ -121,6 +121,8 @@ namespace Blackwood.EditorTools
             ("ach.v11_own_note.title", "Chữ của chính mình", "In Your Own Hand"), ("ach.v11_own_note.desc", "Đọc ghi chú bạn để lại từ ván trước.", "Read the note you left yourself last time."),
             ("ach.v11_sane.title", "Tỉnh táo", "Lucid"), ("ach.v11_sane.desc", "Phá lời nguyền Năm Ngày mà không chết lần nào.", "Break the Five Days curse without dying once."),
             ("ach.v11_nightmare.title", "Ác Mộng", "Nightmare"), ("ach.v11_nightmare.desc", "Phá lời nguyền ở chế độ Ác Mộng.", "Break the curse on Nightmare."),
+            ("ach.v11_chronicler.title", "Người chép sử", "The Chronicler"), ("ach.v11_chronicler.desc", "Đọc hết 7 trang nhật ký của bà Peake.", "Read all seven pages of Mrs. Peake's diary."),
+            ("ach.v11_silent.title", "Không một tiếng động", "Not a Sound"), ("ach.v11_silent.desc", "Qua một đêm trong dinh thự mà Bà Peake không phát hiện lần nào.", "Spend a night in the manor without Mrs. Peake noticing you once."),
             ("mode.nightmare", "Năm Ngày — Ác Mộng", "Five Days — Nightmare"),
             ("v11.loop.rewind", "Giấc mơ tua lại. Bạn lại đứng trước cánh cổng… nhưng lần này, bạn nhớ.", "The dream rewinds. You stand at the gate again… but this time, you remember."),
             ("v11.loopnote.title", "Ghi chú của chính mình", "A Note in Your Own Hand"),

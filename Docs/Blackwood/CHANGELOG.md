@@ -484,3 +484,14 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
 - **Thành tựu mới**: Chữ của chính mình, Tỉnh táo (thắng mà không chết lần nào), Ác Mộng.
 - **Màn chọn nhân vật**: ô chọn chế độ không còn đè lên tiêu đề.
 - **Kiểm chứng**: EditMode 105/105 (thêm 3 test `LoopMemoryTests`); chơi thử Năm Ngày 84/84 (có bước đọc ghi chú); 0 lỗi Console; đã chụp ảnh màn chọn chế độ.
+
+## v11 — thành tựu còn thiếu (2026-11-25)
+- **Trang nhật ký thứ 7 (23/12)** của bà Peake nằm trên sàn hành lang trước cửa đá Sảnh Tế, chỉ tới được ở đêm cuối.
+  - `FiveDaysDirector.DiaryPagesRead` đếm đủ 7 trang: trang đầu, 5 manh mối "Nhật ký…" của các em và trang cuối.
+  - Điều kiện tha Bà Peake giờ là đọc đủ 7 trang, đúng kịch bản.
+- **Thành tựu mới**:
+  - "Người chép sử" — đọc hết 7 trang nhật ký.
+  - "Không một tiếng động" — ở trong lãnh thổ Bà Peake ít nhất 2 phút trong một đêm mà bà không chuyển sang Nghi ngờ/Truy sát lần nào. Xét lúc bình minh.
+  - "Cùng nhau" (co-op) để lại tới khi có co-op.
+- Vạch khắc cạnh túi ngủ to và sáng hơn (vết khắc lộ thớ gỗ).
+- **Kiểm chứng**: chơi thử Năm Ngày 86/86 (có bước đọc trang đầu + trang cuối, mở "Người chép sử" và tha Bà Peake), 0 lỗi Console. "Không một tiếng động" chưa được chơi thử tự động vì bản chơi thử tắt AI phần lớn thời gian.

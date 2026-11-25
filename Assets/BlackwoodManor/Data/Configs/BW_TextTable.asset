@@ -2655,3 +2655,16 @@ MonoBehaviour:
   - key: v11.loopnote.first
     text: "\u0110\xE2y l\xE0\u2026 ch\u1EEF c\u1EE7a m\xECnh?"
     en: "This is\u2026 my handwriting?"
+  - key: ach.v11_chronicler.title
+    text: "Ng\u01B0\u1EDDi ch\xE9p s\u1EED"
+    en: The Chronicler
+  - key: ach.v11_chronicler.desc
+    text: "\u0110\u1ECDc h\u1EBFt 7 trang nh\u1EADt k\xFD c\u1EE7a b\xE0 Peake."
+    en: Read all seven pages of Mrs. Peake's diary.
+  - key: ach.v11_silent.title
+    text: "Kh\xF4ng m\u1ED9t ti\u1EBFng \u0111\u1ED9ng"
+    en: Not a Sound
+  - key: ach.v11_silent.desc
+    text: "Qua m\u1ED9t \u0111\xEAm trong dinh th\u1EF1 m\xE0 B\xE0 Peake kh\xF4ng
+      ph\xE1t hi\u1EC7n l\u1EA7n n\xE0o."
+    en: Spend a night in the manor without Mrs. Peake noticing you once.

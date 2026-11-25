@@ -887,11 +887,11 @@ namespace Blackwood.EditorTools
             var loopPaper = BoxW(p, "LoopNote_Paper", camp + new Vector3(0.35f, 0.005f, 1.25f), new Vector3(0.16f, 0.004f, 0.21f), paper, false);
             loopPaper.rotation = Quaternion.Euler(0f, 27f, 0f);
             var tally = new GameObject("LoopNote_Tally").transform; tally.SetParent(p); tally.position = camp + new Vector3(-0.45f, 0.004f, 1.2f);
-            var scratch = Flat("M_CH_Scratch", new Color(0.12f, 0.1f, 0.09f), 0.1f);
+            var scratch = Flat("M_CH_Scratch", new Color(0.46f, 0.38f, 0.29f), 0.05f); // vết khắc lộ thớ gỗ sáng hơn sàn
             for (int g = 0; g < 3; g++)
                 for (int k = 0; k < 5; k++)
                 {
-                    var m = BoxW(tally, "Mark" + (g * 5 + k), tally.position + new Vector3(g * 0.16f + (k < 4 ? k * 0.025f : 0.037f), 0f, 0f), new Vector3(0.006f, 0.003f, 0.09f), scratch, false);
+                    var m = BoxW(tally, "Mark" + (g * 5 + k), tally.position + new Vector3(g * 0.16f + (k < 4 ? k * 0.025f : 0.037f), 0f, 0f), new Vector3(0.012f, 0.003f, 0.1f), scratch, false);
                     if (k == 4) m.rotation = Quaternion.Euler(0f, 62f, 0f);
                 }
             loopGo.AddComponent<LoopNote>().Configure(loopPaper.gameObject, tally.gameObject);
@@ -924,6 +924,11 @@ namespace Blackwood.EditorTools
             }
             var chains = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
                 .Where(t => t.name.StartsWith("Chain_") && t.parent != null && t.parent.name == "CellarHatch_Closed").OrderBy(t => t.name).Select(t => t.gameObject).ToArray();
+            // trang nhật ký cuối (23/12) trên sàn hành lang trước cửa đá — đọc được trước khi bước vào Sảnh Tế
+            var pgPos = FloorSpot(doorPos + new Vector3(1.1f, 1.5f, 1.6f), new Vector3(0.35f, 0.2f, 0.35f), yb, false, 2.4f);
+            var lastPaper = PropMat("M_PaperOld") ?? Flat("M_CH_Paper", new Color(0.78f, 0.73f, 0.6f), 0.05f);
+            BoxW(p, "Diary_LastPage_Paper", pgPos + new Vector3(0f, 0.004f, 0f), new Vector3(0.15f, 0.004f, 0.21f), lastPaper, false).rotation = Quaternion.Euler(0f, -18f, 0f);
+            Spot(p, "Diary_LastPage", pgPos + new Vector3(0f, 0.12f, 0f), new Vector3(0.45f, 0.3f, 0.45f)).Add("", StoryClueSpot.Kind.DiaryPage, 6, null);
             var sc = p.gameObject.AddComponent<SealsAndChains>();
             sc.Configure(chains, seals, door, BlackwoodAudioSynth.Load("sfx_chains_break"), BlackwoodAudioSynth.Load("sfx_rumble"));
             // ---- Sảnh Tế: bệ đá 5 góc thay bệ đá cũ, con quỷ, kỷ vật trên từng góc
@@ -972,6 +977,7 @@ namespace Blackwood.EditorTools
             // ---- bóng ma Lord / bệ đá cũ thuộc chiến dịch cũ
             classicExtra.Clear();
             if (beda != null) classicExtra.Add(beda.gameObject);
+            rep.Add($"Diary last page {pgPos:F1}");
             rep.Add($"FinalNight: chains {chains.Length}, relic {(relic != null ? "ok" : "MISSING")}, lord {(lord != null ? "ok" : "MISSING")}, pedestal {pedPos:F1}");
         }
 

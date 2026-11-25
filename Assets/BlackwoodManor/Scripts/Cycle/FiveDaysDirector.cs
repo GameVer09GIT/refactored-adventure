@@ -77,6 +77,27 @@ namespace Blackwood.Cycle
         public int TapesHeard { get { int n = 0; for (int i = 0; i < CycleInventory.TapeCount; i++) if (Items.Has(CycleInventory.Tape(i))) n++; return n; } }
         /// <summary>Đã đọc trang đầu nhật ký Bà Peake (ở trại Julian).</summary>
         public bool DiaryFirstPageRead => Items.Has(CycleInventory.DiaryFirst);
+        /// <summary>Nhật ký bà Peake có 7 trang: trang đầu (trại Nhà Hale), 5 trang theo ngày mất của các em (manh mối "Nhật ký…"), trang 23/12 trước cửa Sảnh Tế.</summary>
+        public const int DiaryPageCount = 7;
+        public int DiaryPagesRead
+        {
+            get
+            {
+                int n = (DiaryFirstPageRead ? 1 : 0) + (Items.Has(CycleInventory.DiaryLast) ? 1 : 0);
+                foreach (var sd in Story.children)
+                {
+                    int i = sd.clues.FindIndex(x => x.where != null && x.where.StartsWith("Nhật ký"));
+                    if (i >= 0 && Children.TryGetValue(sd.key, out var c) && c.CluesRead.Contains(i)) n++;
+                }
+                return n;
+            }
+        }
+        public void CheckDiary() { if (DiaryPagesRead >= DiaryPageCount) AchievementService.Unlock("v11_chronicler"); }
+
+        // "Không một tiếng động": ở trong lãnh thổ Bà Peake ≥ 2 phút trong một đêm mà bà không phát hiện lần nào
+        const float SilentNightSeconds = 120f;
+        float silentInside; bool noticedTonight;
+        PlayerController player;
         public bool FinalNightUnderway => Active && Children.Count > 0 && ReadyCount >= Children.Count;
         public int Deaths { get; private set; }
         public StoryData Story { get; private set; }
@@ -134,6 +155,7 @@ namespace Blackwood.Cycle
             {
                 hk.gameObject.SetActive(true);
                 var hkRef = hk;
+                hk.StateChanged += (from, to) => { if (Clock.IsNight && (to == AI.HousekeeperState.Suspicious || to == AI.HousekeeperState.Hunt)) noticedTonight = true; };
                 hk.EnterFiveDays(peakeWaypoints, p => peakeTerritory.Contains(p), () => Clock.IsNight && !FinalNightUnderway && !busy, MonsterSpeed,
                                  () => { var pc = FindFirstObjectByType<PlayerController>(); LastCatcher = pc != null ? ZoneKidAt(pc.transform.position) : null; });
                 Chimed += () => { if (childrensRoom != null) hkRef.Summon(childrensRoom.position); };
@@ -169,6 +191,11 @@ namespace Blackwood.Cycle
             Handle(events);
             if (Clock.IsNight && ClockChime.Crossed(before, Clock.Minute) && Child("henry") is ChildProgress h && h.Stage < ChildStage.Helping) Chimed?.Invoke();
             JulianMimic();
+            if (Clock.IsNight && !FinalNightUnderway)
+            {
+                if (player == null) player = FindFirstObjectByType<PlayerController>();
+                if (player != null && peakeTerritory.Contains(player.transform.position)) silentInside += Time.deltaTime;
+            }
             Horror.StormDirector.RainBoost = Mathf.MoveTowards(Horror.StormDirector.RainBoost, IsRaining ? 1.8f : 1f, Time.deltaTime * 0.1f);
             dayTarget = Clock.IsNight ? 0f : (Clock.Phase == DayPhase.Dusk ? Mathf.InverseLerp(840f, 600f, Clock.Minute) : 1f);
             if (!Mathf.Approximately(dayK, dayTarget)) { dayK = Mathf.MoveTowards(dayK, dayTarget, Time.deltaTime / 6f); ApplyLighting(dayK); }
@@ -186,6 +213,8 @@ namespace Blackwood.Cycle
                         else ShowClock();
                         break;
                     case ClockEventKind.Dawn:
+                        if (silentInside >= SilentNightSeconds && !noticedTonight) AchievementService.Unlock("v11_silent");
+                        silentInside = 0f; noticedTonight = false;
                         foreach (var c in Children.Values) c.OnDawn();
                         foreach (var c in charges.Values) c.OnDawn();
                         RefreshCalendar();
