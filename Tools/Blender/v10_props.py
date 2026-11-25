@@ -96,6 +96,9 @@ def finish(name, ang=35):
     for p in P:
         apply_all(p)
     o = join(P, name)
+    # gốc model = gốc thế giới (giữa đáy) — join lấy gốc của mảnh đầu tiên, làm lệch vị trí khi đặt trong Unity
+    bpy.context.scene.cursor.location = (0, 0, 0)
+    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
     smooth(o, ang)
     P.clear()
     return o
@@ -283,19 +286,41 @@ def rope_coil(m):
 
 # ===================================================================== Rosie — giếng, chai, đèn lồng, ruy băng, tro, chăn
 def well(m):
-    """Giếng đá giữa sân: thành giếng tròn, mái gỗ hai mái, trục quay có tay quay, xô gỗ treo."""
-    s = m["brick"]
-    put(turned("Wall", [(0.5, 0.0), (0.62, 0.0), (0.62, 0.78), (0.6, 0.82), (0.5, 0.82), (0.5, 0.0)], (0, 0, 0), seg=28), s)
-    put(turned("Cap", [(0.48, 0.82), (0.65, 0.82), (0.65, 0.88), (0.48, 0.88)], (0, 0, 0), seg=28), m["stone"])
-    cyl("WaterIn", (0, 0, 0.3), 0.5, 0.01, m["water"], v=24)
-    for x in (-0.58, 0.58):
-        box("Post", (x, 0, 1.35), (0.05, 0.05, 0.62), m["wood_dark"], 0.006)
+    """Giếng đá giữa sân: thành giếng xếp từng viên đá so le (5 lớp), vành đá phẳng, mái hai mái lợp ván, trục quay có tay quay, dây, xô gỗ treo."""
+    rnd = random.Random(62)
+    R, n = 0.6, 18
+    for c in range(5):
+        z = 0.08 + c * 0.155
+        off = (c % 2) * math.pi / n
+        for k in range(n):
+            a = off + 2 * math.pi * k / n
+            r = R + rnd.uniform(-0.01, 0.015)
+            st = box("Stone", (math.cos(a) * r, math.sin(a) * r, z), (0.105 + rnd.uniform(-0.01, 0.01), 0.075, 0.07 + rnd.uniform(-0.008, 0.006)),
+                     m["stone"], 0.018, rot=(rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), a + math.pi / 2 + rnd.uniform(-0.05, 0.05)))
+            jitter(st, 0.008, rnd.randint(0, 9999))
+    put(turned("Core", [(0.47, 0.0), (0.56, 0.0), (0.56, 0.8), (0.47, 0.8)], (0, 0, 0), seg=28), m["brick"])
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        st = box("CapStone", (math.cos(a) * 0.6, math.sin(a) * 0.6, 0.86), (0.17, 0.11, 0.04), m["stone"], 0.012, rot=(0, 0, a + math.pi / 2))
+        jitter(st, 0.006, k + 100)
+    cyl("WaterIn", (0, 0, 0.3), 0.47, 0.01, m["water"], v=24)
+    for x in (-0.62, 0.62):
+        box("Post", (x, 0, 1.35), (0.055, 0.055, 0.62), m["wood_dark"], 0.008)
+        box("Brace", (x * 0.82, 0, 1.78), (0.03, 0.03, 0.16), m["wood_dark"], 0.004, rot=(0, -0.7 if x > 0 else 0.7, 0))
+    box("Ridge", (0, 0, 2.03), (0.86, 0.04, 0.04), m["wood_dark"], 0.006)
     for sgn in (-1, 1):
-        box("Roof", (0, sgn * 0.33, 2.05), (0.78, 0.38, 0.02), m["wood_dark"], 0.006, rot=(sgn * 0.6, 0, 0))
-    cyl("Axle", (0, 0, 1.6), 0.06, 1.2, m["oak"], rot=(0, math.pi / 2, 0), v=14)
-    box("Crank", (0.68, 0, 1.5), (0.015, 0.015, 0.12), m["iron"], 0.003)
-    cyl("CrankGrip", (0.72, 0, 1.4), 0.015, 0.08, m["oak"], rot=(0, math.pi / 2, 0), v=10)
+        for row in range(4):
+            yy = sgn * (0.07 + row * 0.11)
+            zz = 2.0 - row * 0.075
+            for k in range(9):
+                x = -0.82 + (k + 0.5) * (1.64 / 9) + (row % 2) * 0.03
+                sh = box("Shingle", (x, yy, zz), (0.088, 0.075, 0.008), m["wood_dark"], 0.003, rot=(sgn * 0.6 + rnd.uniform(-0.03, 0.03), 0, rnd.uniform(-0.03, 0.03)))
+    cyl("Axle", (0, 0, 1.6), 0.06, 1.24, m["oak"], rot=(0, math.pi / 2, 0), v=14)
+    box("Crank", (0.7, 0, 1.5), (0.015, 0.015, 0.12), m["iron"], 0.003)
+    cyl("CrankGrip", (0.74, 0, 1.4), 0.015, 0.08, m["oak"], rot=(0, math.pi / 2, 0), v=10)
     cyl("Rope", (0, 0, 1.25), 0.008, 0.7, m["rope"], v=6)
+    for k in range(6):
+        put(add("torus", "RopeWrap", (-0.3 + k * 0.05, 0, 1.6), (1, 1, 1), (0, math.pi / 2, 0), major_radius=0.066, minor_radius=0.008), m["rope"])
     put(turned("Bucket", [(0, 0.78), (0.1, 0.78), (0.12, 0.98), (0.11, 0.98), (0.09, 0.8), (0, 0.8)], (0, 0, 0), seg=18), m["oak"])
     for z in (0.82, 0.94):
         put(add("torus", "Hoop", (0, 0, z), (1, 1, 1), major_radius=0.1 + (z - 0.78) * 0.1, minor_radius=0.004), m["rust"])
@@ -582,26 +607,113 @@ def demon(m):
 
 
 # ===================================================================== Ngoài trời / Nhà Hale — kho dụng cụ, túi ngủ, thùng chai
+def corrugated(name, loc, half_x, half_y, waves, amp, mt, rot=(0, 0, 0)):
+    """Tấm tôn gợn sóng (lưới sin dọc theo X), dày 4 mm."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    nx = waves * 8
+    rows = []
+    for j in range(2):
+        y = -half_y if j == 0 else half_y
+        row = []
+        for i in range(nx + 1):
+            x = -half_x + 2 * half_x * i / nx
+            z = amp * math.sin(2 * math.pi * waves * i / nx)
+            row.append(bm.verts.new((x, y, z)))
+        rows.append(row)
+    for i in range(nx):
+        bm.faces.new((rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]))
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot
+    sol = o.modifiers.new("Sol", "SOLIDIFY"); sol.thickness = 0.004
+    return put(o, mt)
+
+
+def plank_wall(name, a, b, z0, z1, mt, rnd, bw=0.17, gap=0.008, t=0.012, skip=()):
+    """Vách ván dọc từ điểm a tới b (mặt đất): mỗi tấm hơi lệch chiều cao/độ nghiêng, khe hở nhỏ."""
+    ax, ay = a; bx, by = b
+    L = math.hypot(bx - ax, by - ay); ang = math.atan2(by - ay, bx - ax)
+    n = max(1, int(L / bw))
+    w = L / n
+    for k in range(n):
+        if k in skip:
+            continue
+        s0 = (k + 0.5) * w
+        cx, cy = ax + math.cos(ang) * s0, ay + math.sin(ang) * s0
+        top = z1 + rnd.uniform(-0.035, 0.02)
+        bot = z0 + rnd.uniform(0.0, 0.03)
+        o = box(name, (cx, cy, (top + bot) / 2), ((w - gap) / 2, t, (top - bot) / 2), mt, 0.003, rot=(0, rnd.uniform(-0.012, 0.012), ang))
+        jitter(o, 0.002, rnd.randint(0, 9999))
+
+
 def tool_shed(m):
-    """Kho dụng cụ gỗ 3,2 × 2,4 m, cao 2,7 m: vách ván dọc, mái dốc một phía, khung cửa mở ở mặt trước (-Y), kệ ba tầng bên trong."""
-    w = m["wood_dark"]
+    """Kho dụng cụ gỗ 3,2 × 2,4 m, cao 2,7 m: vách ván dọc từng tấm (có khe, lệch nhẹ), khung cột góc, nẹp ngang trong,
+    mái tôn gợn sóng gỉ dốc một phía, cửa ván chữ Z mở hé, sàn ván, kệ ba tầng có giá đỡ, móc treo dụng cụ."""
+    rnd = random.Random(1923)
+    w, wd, oak = m["wood_dark"], m["wood_dark"], m["oak"]
     W, D, H = 1.6, 1.2, 2.4
-    for x in (-W, W):  # vách hai bên
-        box("SideWall", (x, 0, H / 2), (0.04, D, H / 2), w, 0.004)
-    box("BackWall", (0, D, H / 2 + 0.15), (W, 0.04, H / 2 + 0.15), w, 0.004)
-    for x in (-W + 0.45, W - 0.45):  # hai mảng tường trước, chừa cửa 1,3 m ở giữa
-        box("FrontWall", (x, -D, H / 2), (0.45, 0.04, H / 2), w, 0.004)
-    box("FrontLintel", (0, -D, H - 0.15), (W, 0.04, 0.15), w, 0.004)
-    for k in range(12):  # nẹp ván dọc
-        x = -W + 0.14 + k * (2 * W - 0.28) / 11
-        box("Batten", (x, D + 0.045, H / 2), (0.025, 0.01, H / 2), w, None)
-    box("Roof", (0, 0, H + 0.25), (W + 0.25, D + 0.35, 0.04), m["rust"], 0.004, rot=(0.18, 0, 0))
-    box("Floor", (0, 0, 0.03), (W, D, 0.03), m["oak"], 0.004)
-    for z in (0.5, 1.1, 1.7):  # kệ sát vách sau
-        box("Shelf", (0, D - 0.25, z), (W - 0.1, 0.2, 0.02), m["oak"], 0.003)
+    # cột góc + cột cửa
+    for x, y in ((-W, -D), (W, -D), (-W, D), (W, D), (-0.68, -D), (0.68, -D)):
+        box("Post", (x, y, (H + 0.2) / 2), (0.045, 0.045, (H + 0.2) / 2), oak, 0.006)
+    # vách: trái, phải, sau (sau cao hơn vì mái dốc về trước)
+    plank_wall("SideL", (-W - 0.05, -D), (-W - 0.05, D), 0.05, H, w, rnd)
+    plank_wall("SideR", (W + 0.05, -D), (W + 0.05, D), 0.05, H, w, rnd)
+    plank_wall("Back", (-W, D + 0.05), (W, D + 0.05), 0.05, H + 0.35, w, rnd)
+    # mặt trước: hai mảng hai bên cửa 1,36 m + ván ngang trên cửa
+    plank_wall("FrontL", (-W, -D - 0.05), (-0.68, -D - 0.05), 0.05, H - 0.1, w, rnd)
+    plank_wall("FrontR", (0.68, -D - 0.05), (W, -D - 0.05), 0.05, H - 0.1, w, rnd)
+    for k in range(3):
+        box("Header", (0, -D - 0.05, H - 0.32 + k * 0.13), (0.68, 0.012, 0.06), w, 0.003, rot=(rnd.uniform(-0.01, 0.01), 0, rnd.uniform(-0.006, 0.006)))
+    box("DoorTrimTop", (0, -D - 0.075, H - 0.42), (0.74, 0.02, 0.045), oak, 0.004)
+    for x in (-0.71, 0.71):
+        box("DoorTrimSide", (x, -D - 0.075, (H - 0.42) / 2), (0.035, 0.02, (H - 0.42) / 2), oak, 0.004)
+    # nẹp ngang bên trong
+    for z in (0.35, 1.25, 2.1):
+        box("RailL", (-W + 0.02, 0, z), (0.02, D, 0.04), oak, 0.003)
+        box("RailR", (W - 0.02, 0, z), (0.02, D, 0.04), oak, 0.003)
+        box("RailB", (0, D - 0.02, z), (W, 0.02, 0.04), oak, 0.003)
+    # sàn ván
+    nb = 14
+    for k in range(nb):
+        x = -W + (k + 0.5) * (2 * W / nb)
+        box("Floorboard", (x, 0, 0.025), (W / nb - 0.006, D, 0.025), oak, 0.003, rot=(0, 0, rnd.uniform(-0.004, 0.004)))
+    # mái tôn gợn sóng, dốc về phía trước, nhô ra mỗi bên, ba tấm chồng mép
+    slope = 0.14
+    for k in range(3):
+        x = -W - 0.2 + (k + 0.5) * ((2 * W + 0.4) / 3)
+        corrugated("Roof", (x, -0.02, H + 0.2 + k * 0.004), (2 * W + 0.4) / 6 + 0.05, D + 0.42, 7, 0.018, m["tin"], rot=(slope, 0, 0))
+    for y in (-D, 0, D):  # xà gồ đỡ mái
+        box("Purlin", (0, y, H + 0.13 + y * math.tan(slope)), (W + 0.1, 0.04, 0.05), oak, 0.004)
+    # cửa ván chữ Z mở hé ra ngoài, bản lề ở cột phải
+    hinge = (0.66, -D - 0.06); a = math.radians(245)  # mở ra ngoài (−Y)
+    dvec = (math.cos(a), math.sin(a))
+    for k in range(7):
+        sd = 0.09 + k * 0.18
+        cx, cy = hinge[0] + dvec[0] * sd, hinge[1] + dvec[1] * sd
+        box("DoorBoard", (cx, cy, (H - 0.5) / 2 + 0.06), (0.084, 0.014, (H - 0.5) / 2), w, 0.003, rot=(0, 0, a))
+    for z in (0.35, H - 0.75):
+        cx, cy = hinge[0] + dvec[0] * 0.63, hinge[1] + dvec[1] * 0.63
+        box("DoorRail", (cx - math.sin(a) * 0.02, cy + math.cos(a) * 0.02, z), (0.6, 0.012, 0.05), oak, 0.003, rot=(0, 0, a))
+    diag = math.atan2(H - 1.1, 1.2)
+    cx, cy = hinge[0] + dvec[0] * 0.63, hinge[1] + dvec[1] * 0.63
+    o = box("DoorBrace", (cx - math.sin(a) * 0.02, cy + math.cos(a) * 0.02, (H - 0.4) / 2), (0.75, 0.012, 0.045), oak, 0.003)
+    o.rotation_euler = (0, -diag, a)
+    for z in (0.35, H - 0.75):
+        box("Hinge", (hinge[0], hinge[1] - 0.01, z), (0.12, 0.006, 0.02), m["iron"], 0.002)
+    # kệ ba tầng sát vách sau + giá đỡ
+    for z in (0.5, 1.1, 1.7):
+        box("Shelf", (0, D - 0.25, z), (W - 0.12, 0.2, 0.018), oak, 0.003)
+        for x in (-W + 0.35, 0, W - 0.35):
+            box("Bracket", (x, D - 0.1, z - 0.07), (0.015, 0.08, 0.05), m["iron"], 0.002)
     for x in (-W + 0.1, W - 0.1):
-        box("ShelfPost", (x, D - 0.25, 0.95), (0.03, 0.2, 0.95), m["oak"], 0.003)
-    box("Door", (W - 0.2, -D - 0.6, H / 2 - 0.05), (0.03, 0.62, H / 2 - 0.1), w, 0.004, rot=(0, 0, 0.0))
+        box("ShelfPost", (x, D - 0.25, 0.95), (0.03, 0.2, 0.95), oak, 0.003)
+    # móc treo + cưa tay trên vách phải
+    for z in (1.55, 1.8):
+        cyl("Hook", (W - 0.06, -0.4 + (z - 1.55) * 2, z), 0.008, 0.08, m["iron"], rot=(0, math.pi / 2, 0), v=8)
+    box("SawBlade", (W - 0.07, -0.1, 1.45), (0.004, 0.28, 0.06), m["iron"], 0.001, rot=(0.15, 0, 0))
+    box("SawGrip", (W - 0.07, 0.2, 1.5), (0.012, 0.06, 0.05), oak, 0.004)
     finish("BW10_ToolShed", 30)
 
 

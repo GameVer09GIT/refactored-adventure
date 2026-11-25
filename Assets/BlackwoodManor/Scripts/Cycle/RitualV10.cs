@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Blackwood.Core;
 using Blackwood.Horror;
 using Blackwood.Narrative;
@@ -11,9 +12,9 @@ using UnityEngine;
 namespace Blackwood.Cycle
 {
     /// <summary>
-    /// Sảnh Tế của chế độ Năm Ngày (kịch bản v10 §8.3): đủ 5 em sẵn sàng thì nắp hầm bếp mở; bước vào Sảnh Tế là con quỷ Blackwood
-    /// (lễ phục, đầu là khoảng tối có sừng) cám dỗ. Nhận lời → Kết Tân Chủ Nhân. Từ chối → con quỷ đuổi theo, năm em lần lượt
-    /// (theo vòng tương sinh) giữ chân nó và đặt kỷ vật lên một góc bệ đá; đủ 5 góc, người chơi đập vỡ Cổ Vật → Kết Siêu Thoát.
+    /// Sảnh Tế của chế độ Năm Ngày (kịch bản v11 §9.3): đủ 5 em sẵn sàng thì nắp hầm bếp mở; bước vào Sảnh Tế là con quỷ Blackwood
+    /// (lễ phục, đầu là khoảng tối có sừng) cám dỗ. Nhận lời → Kết Tân Chủ Nhân. Từ chối → con quỷ đuổi theo, Bà Peake chắn cửa,
+    /// năm ĐỐM SÁNG lần lượt (theo vòng tương sinh) giữ chân nó và đặt kỷ vật lên một góc bệ đá; đủ 5 góc, đập vỡ Cổ Vật → Kết Siêu Thoát.
     /// Bị con quỷ bắt thì tỉnh dậy trên giường như mọi đêm; quay lại Sảnh Tế là vào thẳng lựa chọn.
     /// </summary>
     [RequireComponent(typeof(Collider))]
@@ -32,6 +33,9 @@ namespace Blackwood.Cycle
         [SerializeField] private Bounds hall;
         [SerializeField] private float demonSpeed = 2.4f, catchRange = 1.3f, kidInterval = 6f;
         [SerializeField] private AudioClip roarClip, smashClip, whisperClip;
+        [Tooltip("Mẫu đốm sáng (tắt sẵn) — nhân bản cho năm em ở trận cuối")]
+        [SerializeField] private GameObject wispTemplate;
+        public void SetWispTemplate(GameObject t) => wispTemplate = t;
 
         public void Configure(Transform demonT, Transform relicT, GameObject lord, Transform[] cornerT, GameObject[] cornerObjs, Bounds hallBounds,
                               AudioClip roar, AudioClip smash, AudioClip whisper)
@@ -110,7 +114,7 @@ namespace Blackwood.Cycle
             if (roarClip != null) AmbientScares.Play2D(roarClip, 0.6f);
             HorrorPostFX.CinematicFocus = true;
             // Lần đầu: mở đầu → về các em → cám dỗ; lần sau (sau khi bị bắt) chỉ còn lời cám dỗ
-            var lines = heardSpeech ? new[] { 4 } : new[] { 2, 3, 4 };
+            var lines = heardSpeech ? new[] { 4 } : d.Story.demonLines.Count > 7 ? new[] { 2, 3, 7, 4 } : new[] { 2, 3, 4 };
             heardSpeech = true;
             foreach (int i in lines) yield return Say(i);
             HorrorPostFX.CinematicFocus = false;
@@ -132,6 +136,8 @@ namespace Blackwood.Cycle
                 yield break;
             }
             yield return Say(5);
+            // Bà Peake chắn cửa Sảnh Tế, không cho con quỷ lên nhà
+            yield return CutsceneKit.Line(T.Get("v11n.peake_blocks"), 3.8f, new Color(0.8f, 0.82f, 0.9f));
             CutsceneKit.End(true);
             GameFlow.Set(FlowState.Playing);
             phase = Phase.Chase;
@@ -154,15 +160,19 @@ namespace Blackwood.Cycle
                 var sc = d.Story.children[k];
                 var corner = corners.Length > k ? corners[k] : null;
                 var at = corner != null ? corner.position : transform.position;
-                // Em hiện ra cạnh góc bệ, giữ chân con quỷ bằng hành của mình
-                var sil = CutsceneKit.Silhouette(at + (at - (relic != null ? relic.position : at)).normalized * 0.8f, demon != null ? demon.position : at, 0.85f);
-                if (sil != null)
-                {
-                    var l = new GameObject("SpiritLight").AddComponent<Light>();
-                    l.transform.SetParent(sil.transform, false); l.transform.localPosition = Vector3.up * 1.1f;
-                    l.type = LightType.Point; l.range = 4f; l.intensity = 2.2f; l.color = elementColors[k % elementColors.Length]; l.shadows = LightShadows.None;
-                    spirits.Add(sil);
-                }
+                // Đốm sáng của em hiện ra cạnh góc bệ, giữ chân con quỷ bằng hành của mình
+                var spot = at + (at - (relic != null ? relic.position : at)).normalized * 0.8f + Vector3.up * 1.1f;
+                GameObject wisp;
+                if (wispTemplate != null) { wisp = Instantiate(wispTemplate, spot, Quaternion.identity); wisp.SetActive(true); }
+                else wisp = new GameObject("SpiritWisp");
+                wisp.transform.position = spot;
+                var l = wisp.GetComponentInChildren<Light>();
+                if (l == null) { l = wisp.AddComponent<Light>(); l.type = LightType.Point; l.shadows = LightShadows.None; }
+                l.range = 5f; l.intensity = 3f; l.color = elementColors[k % elementColors.Length];
+                foreach (var ps in wisp.GetComponentsInChildren<ParticleSystem>()) { var m = ps.main; m.startColor = elementColors[k % elementColors.Length]; ps.Play(); }
+                foreach (var r in wisp.GetComponentsInChildren<Renderer>()) if (r.material.HasProperty("_BaseColor")) r.material.SetColor("_BaseColor", elementColors[k % elementColors.Length]);
+                spirits.Add(wisp);
+                StartCoroutine(Orbit(wisp.transform, spot));
                 BlackwoodHUD.Subtitle(sc.shortName + ": " + StoryText.Final(sc), 4f);
                 demonFreezeUntil = Time.time + 2.5f;
                 slowUntil = Time.time + kidInterval;
@@ -174,6 +184,18 @@ namespace Blackwood.Cycle
             }
             phase = Phase.Smash;
             BlackwoodHUD.Toast(T.Get("cycle.smash_hint"));
+        }
+
+        /// <summary>Đốm sáng lượn quanh góc bệ của mình.</summary>
+        IEnumerator Orbit(Transform w, Vector3 c)
+        {
+            float a = Random.value * 6f;
+            while (w != null)
+            {
+                a += Time.deltaTime * 1.4f;
+                w.position = c + new Vector3(Mathf.Cos(a) * 0.35f, Mathf.Sin(a * 1.7f) * 0.15f, Mathf.Sin(a) * 0.35f);
+                yield return null;
+            }
         }
 
         void ChaseTick()
@@ -222,7 +244,18 @@ namespace Blackwood.Cycle
             yield return CutsceneKit.Fade(1f, 0.8f, Color.black);
             var ollie = d.Story.Child("ollie");
             yield return CutsceneKit.Line((ollie != null ? ollie.shortName : "Ollie") + ": " + T.Get("cycle.shell_line"), 5f, new Color(0.7f, 0.85f, 1f));
-            for (int i = 1; i <= 4; i++) yield return CutsceneKit.Line(T.Get("cycle.free." + i), 4.2f, new Color(0.9f, 0.88f, 0.8f));
+            for (int i = 1; i <= 4; i++)
+            {
+                if (i == 4)
+                {
+                    // Bà Peake được tha nếu đã đọc đủ nhật ký của bà (trang đầu + năm trang theo ngày mất của các em)
+                    bool allDiary = d.DiaryFirstPageRead;
+                    foreach (var c in d.Children.Values) allDiary &= c.CluesRead.Contains(0);
+                    if (allDiary) { yield return CutsceneKit.Line(T.Get("v11.free.peake"), 4.5f, new Color(0.85f, 0.88f, 0.95f)); AchievementService.Unlock("v11_peake_free"); }
+                }
+                yield return CutsceneKit.Line(T.Get("cycle.free." + i), 4.2f, new Color(0.9f, 0.88f, 0.8f));
+            }
+            if (d.Clock.Day <= 4) AchievementService.Unlock("v11_four_nights");
             EndingDirector.Instance?.Play(EndingId.Liberation);
         }
 

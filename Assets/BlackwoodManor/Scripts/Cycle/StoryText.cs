@@ -29,6 +29,16 @@ namespace Blackwood.Cycle
         public static string WishItem(StoryChild c) => Pick($"v10.{c.key}.wish_item", c.wish.item);
         public static string WishDeliver(StoryChild c) => Narr($"v10n.{c.key}.wish_deliver", c.wish.deliver);
         public static string Final(StoryChild c) => Pick($"v10.{c.key}.final", c.finalRole);
+        /// <summary>v11: lời đốm sáng báo khi quái tới gần (khóa "v11n.warn.&lt;em&gt;.&lt;peake|demon&gt;", song ngữ).</summary>
+        public static string WispWarn(StoryData d, string key, bool peake)
+        {
+            var c = d?.Child(key);
+            string k = $"v11n.warn.{key}.{(peake ? "peake" : "demon")}";
+            if (T.Table != null && T.Table.Has(k)) return T.Get(k);
+            return (c != null ? c.shortName + ": " : "") + T.Get(peake ? "v11n.warn.peake" : "v11n.warn.demon");
+        }
+        /// <summary>Lời Bà Peake (v11; tiếng Anh ở khóa "v11.peake.&lt;i&gt;").</summary>
+        public static string Peake(StoryData d, int i) => d == null || i < 0 || i >= d.peakeLines.Count ? "" : Pick($"v11.peake.{i}", d.peakeLines[i].text);
         public static string Name(StoryChild c) => c?.shortName ?? "";
         public static string Demon(StoryData d, int i) => d == null || i < 0 || i >= d.demonLines.Count ? "" : Pick($"v10.demon.{i}", d.demonLines[i].text);
         public static string DiaryTitle(StoryData d, int i) => Pick($"v10.diary.{i}.title", d.peakeDiary[i].title);

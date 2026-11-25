@@ -6,12 +6,12 @@ using System.Linq;
 namespace Blackwood.Story
 {
     /// <summary>
-    /// Đổ dữ liệu từ story_data JSON (schema blackwood-story/10, sinh bởi Tools/Story/kb10_export.py) vào <see cref="StoryData"/>.
+    /// Đổ dữ liệu từ story_data JSON (schema blackwood-story/11, sinh bởi Tools/Story/kb11_export.py) vào <see cref="StoryData"/>.
     /// Thuần C#, không phụ thuộc Editor — dùng cho công cụ nhập và cho test.
     /// </summary>
     public static class StoryDataLoader
     {
-        public const string Schema = "blackwood-story/10";
+        public const string Schema = "blackwood-story/11";
 
         public static void Populate(StoryData d, string json)
         {
@@ -36,7 +36,7 @@ namespace Blackwood.Story
                 {
                     key = S(c, "key"), name = S(c, "name"), shortName = S(c, "short"), element = S(c, "el"), zone = S(c, "zone"),
                     age = I(c["age"]), trait = S(c, "trait"), deathDate = S(c, "death_date"), death = S(c, "death"),
-                    savedFor = S(c, "saved_for"), look = S(c, "look"), hunt = S(c, "hunt"), dream = S(c, "dream"),
+                    savedFor = S(c, "saved_for"), look = S(c, "look"), hunt = S(c, "hunt"), appear = S(c, "appear"), wispColor = S(c, "wisp_color"), dream = S(c, "dream"),
                     clues = List(c["clues"]).Select(x =>
                     {
                         var k = Dict(x);
@@ -122,6 +122,17 @@ namespace Blackwood.Story
             d.pickupLines = List(root["PICKUP_LINES"]).Select(o => { var a = List(o); return new StoryPickupLine { item = (string)a[0], evelyn = (string)a[1], alex = (string)a[2] }; }).ToList();
             d.achievements = List(root["ACHIEVEMENTS"]).Select(o => { var a = List(o); return new StoryAchievement { name = (string)a[0], condition = (string)a[1] }; }).ToList();
             d.motif = Lines(root["MOTIF"]);
+            d.peakeLines = Lines(root["PEAKE_LINES"]);
+            d.peakeFreedWhen = (string)root["PEAKE_FREED_WHEN"];
+            d.monsters = List(root["MONSTERS"]).Select(o =>
+            {
+                var m = Dict(o);
+                return new StoryMonster
+                {
+                    key = S(m, "key"), name = S(m, "name"), zones = Strs(m["zones"]), senses = S(m, "senses"), cannot = S(m, "cannot"),
+                    escape = S(m, "escape"), counters = Strs(m["counters"]), habit = S(m, "habit"), look = S(m, "look"), fate = S(m, "fate"),
+                };
+            }).ToList();
         }
 
         // ----------------------------------------------------------------- tiện ích

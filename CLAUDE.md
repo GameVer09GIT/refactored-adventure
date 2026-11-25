@@ -2,7 +2,7 @@
 
 # Quy ước bổ sung cho Claude Code — dự án "Lời Nguyền Khóa Hồn"
 
-Tài liệu gốc: **kịch bản v10** `Docs/Blackwood/Kich_Ban_Game_v10.docx` (nguồn dữ liệu `Tools/Story`, JSON `Docs/Blackwood/story_data_v10.json`, kế hoạch `Docs/Blackwood/PLAN_v10.md`) — thay cốt truyện cũ; `Docs/Blackwood/GDD_Blackwood_v2.md` (cốt truyện cũ), `Docs/Blackwood/PROMPT_ClaudeCode_Blackwood.md` (đặc tả kỹ thuật), `Docs/Blackwood/PLAN.md` (kế hoạch đã duyệt). Quy trình MCP chi tiết: `.agents/skills/unity-mcp-workflow/SKILL.md`.
+Tài liệu gốc: **kịch bản v11** `Docs/Blackwood/Kich_Ban_Game_v11.docx` + danh sách model `Docs/Blackwood/Model_List_v11.docx` (nguồn dữ liệu `Tools/Story/kb11_*.py`, JSON `Docs/Blackwood/story_data_v11.json`; v10 ở `Kich_Ban_Game_v10.docx`, `PLAN_v10.md`) — thay cốt truyện cũ; `Docs/Blackwood/GDD_Blackwood_v2.md` (cốt truyện cũ), `Docs/Blackwood/PROMPT_ClaudeCode_Blackwood.md` (đặc tả kỹ thuật), `Docs/Blackwood/PLAN.md` (kế hoạch đã duyệt). Quy trình MCP chi tiết: `.agents/skills/unity-mcp-workflow/SKILL.md`.
 
 ## Thứ tự ưu tiên
 Yêu cầu trực tiếp trong chat → `GEMINI.md` + skill unity-mcp-workflow → PROMPT → GDD. Mâu thuẫn về cốt truyện thì theo GDD; về kỹ thuật/số liệu thì theo PROMPT.
@@ -49,6 +49,28 @@ Yêu cầu trực tiếp trong chat → `GEMINI.md` + skill unity-mcp-workflow �
   - Chơi thử tự động: menu `Blackwood/Test/Auto Playthrough - Five Days (Set Free|New Master)` (`BlackwoodPlaytestFiveDays.cs`).
   - Đạo cụ v10: `Tools/Blender/v10_props.py` → `BW10_*` (model Blender: mặt trước −Y xuất ra hướng +Z của Unity). Ảnh tham chiếu khi hết lượt ElevenLabs: `Tools/Tripo/flux_ref.py` (FLUX qua HF, tính vào hạn mức ZeroGPU chung với TRELLIS.2).
 - Tham số cân chỉnh gameplay đặt trong ScriptableObject config ở `Data/Configs/` (tránh bẫy SerializedField).
+- **Kịch bản v11 (thay v10 ở chế độ Năm Ngày):** hai quái, năm em là đốm sáng hiền.
+  - **Bà Peake** = `BW_Housekeeper` dùng lại. `FiveDaysDirector` gọi `HousekeeperAI.EnterFiveDays(...)` với lãnh thổ (dinh thự + khu ngầm), điều kiện có mặt (đêm, chưa tới đêm cuối), hệ số tốc độ `MonsterSpeed`, và việc ghi `LastCatcher`.
+    - Ban ngày bà `Dormant`: tắt agent, đưa xuống y −500.
+    - Mọi lệnh `agent.isStopped` phải kiểm tra `agent.enabled && isOnNavMesh`.
+    - Chiến dịch cũ (`fiveDays == false`) giữ nguyên hành vi.
+  - **Con quỷ ngoài trời**: `Cycle/DemonAI` + `DemonBrain` (thuần, test `MonsterTests`), thông số `BW_DemonConfig`.
+    - Khi đèn pin bật, nó thấy cả quầng sáng phía trên người chơi.
+    - Né khối nhà (`indoors`) và đèn Rosie (`lamps`); trốn trong kho (`hideouts`).
+    - `Ambush()` dùng khi Annie đếm xong; `LoseTrack()` dùng cho chuông bạc.
+  - **Năm em**: `ChildGhostAI` giờ là đốm sáng.
+    - Tên lớp và config `BW_ChildGhost_*` giữ nguyên; `counterStun` = thời gian hiện rõ, `resolveDelay` = thời gian phải ngồi cạnh.
+    - Builder dựng bằng `MakeWisp`/`SpawnWisp`: lõi Lit phát sáng, hạt cộng sáng `M_WispGlow`, đèn điểm không bóng.
+  - **Chữ v11**: `BlackwoodContentV11.TextV11` nạp sau `TextCycle` nên ghi đè khóa trùng; lời Bà Peake ở `StoryText.Peake`, khóa `v11.peake.*`. `demonLines[7]` là câu về Bà Peake, câu "Năm ngày…" là chỉ số 6.
+- **Model Poly Haven (CC0)**:
+  - Tải: `python -I Tools/PolyHaven/ph_fetch.py <id>[:1k|2k]` → `Assets/ThirdParty/PolyHaven/<id>/`. Bản giảm lưới: `ph_optimize.py` (Blender) → `Assets/BlackwoodManor/Models/PolyHaven/<id>/`, được ưu tiên và dùng chung texture bản gốc.
+  - `BlackwoodPolyHaven.ImportAll()` (menu `2c`) tạo vật liệu `Materials/PolyHaven/<id>/PH_*.mat` và mask `Textures/PolyHaven` (R kim loại, G AO, A độ nhẵn).
+  - Builder đặt model bằng `PH(id, …)` / `PHOr(id, fallback, …)`: bọc trong GameObject cha, đáy vật đặt vào điểm cho trước. Không đổi scale/rotation của gốc FBX (thường có scale 100 / xoay −90°).
+- Model Blender `v10_props.py`: mặt −Y của Blender xuất ra +Z Unity. Kho dụng cụ đặt `yaw + 180` để cửa nhìn về giếng; `finish()` đã đưa gốc model về gốc thế giới.
+- Chụp kiểm tra không Play: `BlackwoodQuietShot.Take(new[]{ BlackwoodQuietShot.At(...)/Near(...) })` → `Temp/Blackwood/*.png`.
+  - `Near` tìm theo đường dẫn; tên trùng (vd. `GrandClock`) thì dùng `At` với tọa độ.
+- Unity treo vì hộp thoại (MCP báo "ping not answered", CPU đứng yên): đọc tiêu đề và nội dung hộp thoại bằng Win32 (EnumWindows + WM_GETTEXT), bấm nút bằng BM_CLICK. Không cần chụp màn hình người dùng.
+
 - Thêm `ItemType` mới **chỉ ở cuối enum**: `Recorder, FilmCamera, Crowbar`.
 - Luồng game: `GameFlow.State` (Boot → Menu → Intro → Playing ⇄ Paused). Hệ thống gameplay phải tự dừng khi `!GameFlow.IsPlaying`. Bảng Cài đặt / hộp xác nhận / menu tạm dừng nằm trên `UIKit.TopLayer` (canvas sort 95), không đặt dưới HUD (HUD bị tắt khi ở menu).
 - Font Be Vietnam Pro / Noto Serif **không có** ký tự `▮ ■ █ ● → □`. Thanh/biểu tượng vẽ bằng `Image`; mũi tên viết `>`.

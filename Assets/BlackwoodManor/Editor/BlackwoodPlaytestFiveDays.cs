@@ -9,8 +9,9 @@ using Object = UnityEngine.Object;
 namespace Blackwood.EditorTools
 {
     /// <summary>
-    /// Chơi thử tự động chế độ Năm Ngày (kịch bản v10), trọn mạch chơi đơn: ban ngày nhặt đồ + đọc manh mối ★ + lấy kỷ vật,
-    /// ngủ sang đêm, hóa giải cả 5 em bằng đúng món khắc chế (Annie trong sương, Rosie lúc mưa nửa đêm, Toby ngồi hết bài hát),
+    /// Chơi thử tự động chế độ Năm Ngày (kịch bản v11), trọn mạch chơi đơn: ban ngày nhặt đồ + đọc manh mối ★ + lấy kỷ vật,
+    /// ngủ sang đêm, kiểm tra hai con quái (Bà Peake đi tuần trong nhà, con quỷ thấy đèn pin ngoài trời), giải trói cả 5 đốm sáng bằng
+    /// đúng vật gọi hồn (Annie trong sương, Rosie lúc mưa nửa đêm, Toby ngồi hết bài hát),
     /// giao vòng nguyện vọng, nắp hầm mở, vào Sảnh Tế: từ chối con quỷ → trận cuối → đập Cổ Vật (Kết Siêu Thoát) hoặc nhận lời
     /// (Kết Tân Chủ Nhân). Đi qua IInteractable thật; kiểm tra giai đoạn từng em sau mỗi bước. Chạy trên slot 2.
     /// </summary>
@@ -79,11 +80,13 @@ namespace Blackwood.EditorTools
                 UI.LoadingScreen.Load();
             }, () => GameFlow.State == FlowState.Playing && PC != null && FD != null && FD.Active, 300f,
                 () => GM.Mode != GameMode.FiveDays ? "sai chế độ " + GM.Mode : FD.Clock.IsNight ? "ván mới phải bắt đầu ban ngày" : null, true);
-            Add("Ổn định", () => { PC.mouseSensitivity = 0f; Shot(tag + "_00_day1"); }, After(2f), () =>
+            Add("Ổn định", () => { PC.mouseSensitivity = 0f; DebugTools.CheatSettings.AIEnabled = false; Shot(tag + "_00_day1"); }, After(2f), () =>
             {
                 // nội dung chiến dịch cũ phải ẩn, của Năm Ngày phải hiện
                 if (Find("Relic_Moc") != null && Find("Relic_Moc").gameObject.activeInHierarchy) return "kỷ vật chiến dịch cũ còn hiện";
-                if (Object.FindFirstObjectByType<AI.HousekeeperAI>() != null) return "bà Peake còn hoạt động";
+                var hk = AI.HousekeeperAI.Instance;
+                if (hk == null || !hk.FiveDaysMode) return "bà Peake không ở chế độ Năm Ngày";
+                if (DemonAI.Instance == null) return "không có con quỷ ngoài trời";
                 return Find("BW_FiveDaysWorld") != null && Find("BW_FiveDaysWorld").gameObject.activeInHierarchy ? null : "thế giới Năm Ngày bị tắt";
             });
 
@@ -126,25 +129,57 @@ namespace Blackwood.EditorTools
             Add("Ngủ trên giường → 21:00", () => FD.Sleep(), () => FD.Clock.IsNight && GameFlow.IsPlaying && Elapsed > 4f, 20f,
                 () => SaveSystem.SlotExists(TestSlot) ? null : "ngủ không lưu game");
             Add("Nửa đêm (mưa to)", () => FD.Clock.Set(FD.Clock.Day, 1030f, false), After(1.5f), () => FD.IsRaining ? null : "không mưa lúc nửa đêm");
+            // ---------------- hai con quái
+            Add("Đêm: Bà Peake đi tuần (trong lãnh thổ)", () => { DebugTools.CheatSettings.AIEnabled = true; Teleport(new Vector3(89.4f, 10.2f, -48f), 0f); }, After(2.5f), () =>
+            {
+                var hk = AI.HousekeeperAI.Instance;
+                if (hk.Dormant) return "Bà Peake vẫn nghỉ lúc nửa đêm";
+                var hp = hk.transform.position;
+                bool inMansion = hp.x > 65f && hp.x < 112f && hp.z > 6f && hp.z < 29f && hp.y > 9f;
+                bool under = hp.y < 8f && hp.z < -60f;
+                return inMansion || under ? null : "Bà Peake ở ngoài lãnh thổ " + hp.ToString("F1");
+            });
+            Add("Đêm: bật đèn pin ngoài sân → con quỷ thấy", () =>
+            {
+                var dm = DemonAI.Instance;
+                var p = dm.transform.position + (new Vector3(75f, dm.transform.position.y, -27f) - dm.transform.position).normalized * 18f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 6f, UnityEngine.AI.NavMesh.AllAreas)) p = h.position;
+                var flat = dm.transform.position - p; flat.y = 0f;
+                Teleport(p, Quaternion.LookRotation(flat).eulerAngles.y);
+                Inventory.HotbarInventory.Instance.SelectSlot(0);
+                Items.BatteryPool.Instance?.SetValue(100f);
+            }, After(0.8f));
+            Add("  bật đèn pin", () => { var fl = PC.GetComponentInChildren<Inventory.FlashlightItem>(true); if (fl != null && !fl.IsOn) fl.ToggleFlashlight(); },
+                () => { bool ok = DemonAI.Instance.State == DemonState.Chase; if (!ok && Elapsed > 7.85f && Elapsed < 7.95f) Log("  con quỷ: " + DemonAI.Instance.DebugLine()); return ok; }, 8f, () =>
+            {
+                Log("  con quỷ: " + DemonAI.Instance.DebugLine());
+                Shot(tag + "_03b_demon");
+                DebugTools.CheatSettings.AIEnabled = false;
+                var fl = PC.GetComponentInChildren<Inventory.FlashlightItem>(true);
+                if (fl != null && fl.IsOn) fl.ToggleFlashlight();
+                return null;
+            });
+            Add("Đêm: chạy vào Nhà Hale → con quỷ mất dấu", () => { DebugTools.CheatSettings.AIEnabled = true; Teleport(new Vector3(89.4f, 10.2f, -62f), 0f); },
+                () => DemonAI.Instance.State != DemonState.Chase, 10f, () => { DebugTools.CheatSettings.AIEnabled = false; return deaths > 0 ? "bị bắt" : null; });
 
             foreach (var k in new[] { "ollie", "henry", "toby" })
             {
                 string kk = k;
                 Add("Đêm: " + kk + " xuất hiện", null, () => Ghost(kk) != null && Ghost(kk).Present, 25f);
-                Add("Đêm: dùng món khắc chế lên " + kk, () => { var g = Ghost(kk); if (g.CanInteract()) g.Interact(); }, After(0.6f),
-                    () => Ghost(kk).State == AI.HousekeeperState.Stunned && Kid(kk).CounterUsedTonight ? null : kk + " không đứng lại (" + Ghost(kk).State + ")");
+                Add("Đêm: dùng vật gọi hồn lên " + kk, () => { var g = Ghost(kk); StandNear(g.transform); if (g.CanInteract()) g.Interact(); }, After(0.6f),
+                    () => Ghost(kk).Revealed && Kid(kk).CounterUsedTonight ? null : kk + " không hiện rõ");
                 Add("Ảnh: " + kk, () => StandNear(Ghost(kk).transform), After(0.6f), () => { Shot(tag + "_04_" + kk); return null; });
                 if (kk == "toby")
-                    Add("Toby: ngồi cạnh em tới hết bài hát", null, () => Ghost("toby").CanInteract(), 16f,
-                        () => Elapsed >= 9.5f ? null : $"trao kỷ vật được quá sớm (state {Ghost("toby").State}, đã ngồi {Time.time - Field<float>(Ghost("toby"), "stunnedAt"):F1} s, prompt {Ghost("toby").Prompt})");
+                    Add("Toby: ngồi cạnh em tới hết bài hát", null, () => Ghost("toby").CanInteract(), 40f,
+                        () => Elapsed >= 28.5f ? null : $"trao kỷ vật được quá sớm (đã ngồi {Time.time - Field<float>(Ghost("toby"), "revealedAt"):F1} s, prompt {Ghost("toby").Prompt})");
                 Add("Đêm: trao kỷ vật cho " + kk, () => { var g = Ghost(kk); if (g.CanInteract()) g.Interact(); }, After(0.8f), () => StageIs(kk, ChildStage.Helping));
             }
             Add("Henry đưa vỏ ốc", null, null, 1f, () => Kid("henry").HasWishItem ? null : "chưa nhận vỏ ốc");
             // Rosie: tạt nước giếng (biến mất) rồi buộc ruy băng lên đèn lồng lúc mưa
             Add("Đêm: Rosie xuất hiện", null, () => Ghost("rosie") != null && Ghost("rosie").Present, 25f);
             Add("Ảnh: Rosie (từ xa 8 m)", () => StandAway(Ghost("rosie").transform, 8f), After(0.5f), () => { Shot(tag + "_04_rosie"); return null; });
-            Add("Đêm: tạt nước giếng vào Rosie", () => { var g = Ghost("rosie"); if (g.CanInteract()) g.Interact(); }, After(0.6f),
-                () => !Ghost("rosie").Present && Kid("rosie").CounterUsedTonight && !FD.Items.Has(CycleInventory.BottleFull) ? null : "Rosie chưa biến mất / chai chưa dùng");
+            Add("Đêm: tạt nước giếng vào đốm sáng Rosie", () => { var g = Ghost("rosie"); StandNear(g.transform); if (g.CanInteract()) g.Interact(); }, After(0.6f),
+                () => Ghost("rosie").Revealed && Kid("rosie").CounterUsedTonight && !FD.Items.Has(CycleInventory.BottleFull) ? null : "Rosie chưa hiện rõ / chai chưa dùng");
             UseStep("Đêm: buộc ruy băng lên đèn lồng", "Spot_Lantern", () => StageIs("rosie", ChildStage.Helping));
             // Annie: bước vào sương nấc 2 → em đếm → rung chuông → đặt búp bê vào hốc cây
             Add("Đêm: bước vào sương (nấc 2)", () => Teleport(new Vector3(-10f, 10.2f, -44f), 270f), () => Object.FindFirstObjectByType<AnnieFogGame>().CanInteract(), 10f,

@@ -277,6 +277,7 @@ namespace Blackwood.Cycle
                     break;
                 case Kind.DiaryPage:
                     Open(StoryText.DiaryTitle(d.Story, a.index), StoryText.DiaryText(d.Story, a.index), ChronoYear.Y1924);
+                    d.Items.Add(CycleInventory.DiaryFirst);
                     break;
             }
         }

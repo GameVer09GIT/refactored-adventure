@@ -11,7 +11,7 @@ namespace Blackwood.Cycle
     public class CycleInventory
     {
         public const string Crowbar = "crowbar", Lantern = "lantern", Oil = "oil", BottleEmpty = "bottle_empty", BottleFull = "bottle_full",
-                            BoardsOpen = "boards_open";
+                            BoardsOpen = "boards_open", DiaryFirst = "diary_first";
         /// <summary>Số tối đa mang theo (kịch bản §10): 2 can dầu, 3 chai.</summary>
         public static int Max(string key) => key == Oil ? 2 : key == BottleEmpty || key == BottleFull ? 3 : 1;
 

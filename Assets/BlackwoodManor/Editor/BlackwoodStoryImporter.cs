@@ -8,13 +8,13 @@ using UnityEngine;
 namespace Blackwood.EditorTools
 {
     /// <summary>
-    /// Nhập dữ liệu kịch bản v10 (Docs/Blackwood/story_data_v10.json, sinh từ Tools/Story) thành
+    /// Nhập dữ liệu kịch bản v11 (Docs/Blackwood/story_data_v11.json, sinh từ Tools/Story) thành
     /// Assets/BlackwoodManor/Data/Story/BW_StoryData.asset rồi chạy bộ kiểm tra logic (StoryChecks).
-    /// Sửa kịch bản: đổi Tools/Story/kb10_data.py → python kb10_checks.py → python kb10_export.py ../../Docs/Blackwood/story_data_v10.json → menu này.
+    /// Sửa kịch bản: đổi Tools/Story/kb11_data.py → python kb11_checks.py → python kb11_export.py ../../Docs/Blackwood/story_data_v11.json → menu này.
     /// </summary>
     public static class BlackwoodStoryImporter
     {
-        public const string JsonPath = "Docs/Blackwood/story_data_v10.json";   // tính từ thư mục gốc project
+        public const string JsonPath = "Docs/Blackwood/story_data_v11.json";   // tính từ thư mục gốc project
         public const string AssetPath = "Assets/BlackwoodManor/Data/Story/BW_StoryData.asset";
 
         public static string JsonFullPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", JsonPath));
@@ -24,7 +24,7 @@ namespace Blackwood.EditorTools
             using (var sha = SHA1.Create()) return string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2")));
         }
 
-        [MenuItem("Blackwood/Build/Story Data (kịch bản v10)")]
+        [MenuItem("Blackwood/Build/Story Data (kịch bản v11)")]
         public static void Menu() => Debug.Log(Import());
 
         /// <summary>Nhập (tạo hoặc cập nhật asset). Trả về dòng tóm tắt để ghi log.</summary>

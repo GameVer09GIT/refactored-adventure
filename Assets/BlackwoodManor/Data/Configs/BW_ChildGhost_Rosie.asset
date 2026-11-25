@@ -28,8 +28,8 @@ MonoBehaviour:
   navRule: 2
   rushOnChime: 0
   rainSpeedFactor: 0.75
-  counterEffect: 1
-  counterStun: 25
+  counterEffect: 0
+  counterStun: 30
   counterConsumes: bottle_full
   resolveWhere: 1
   resolveDelay: 0

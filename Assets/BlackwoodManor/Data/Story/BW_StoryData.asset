@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6445e85c7ebbcc844b8f612bc79245cc, type: 3}
   m_Name: BW_StoryData
   m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Story.StoryData
-  schema: blackwood-story/10
-  source: Tools/Story/kb10_data.py
-  jsonHash: c2ab9d9e34c503f65c3a95a97672140a1a7af18b
+  schema: blackwood-story/11
+  source: Tools/Story/kb11_data.py
+  jsonHash: 67ad3f59aefa4227f8372f920121c976cdca7fd1
   sinh:
   - "Th\u1EE7y"
   - "M\u1ED9c"
@@ -73,11 +73,16 @@ MonoBehaviour:
       d\u01B0\u1EDBi b\u1EBFp. Ollie l\u1EB7n xu\u1ED1ng nh\u1EB7t cho em; Lord \u0111\u1EADy
       n\u1EAFp b\u1EC3 l\u1EA1i."
     savedFor: annie
-    look: "c\u1EADu b\xE9 \u01B0\u1EDBt s\u0169ng, m\xF4i t\xEDm, \u0111\u1EC3 l\u1EA1i
-      v\u1EC7t ch\xE2n n\u01B0\u1EDBc tr\xEAn s\xE0n"
-    hunt: "nghe ti\u1EBFng n\u01B0\u1EDBc, ly ch\xE9n, ti\u1EBFng ch\u1EA1y; tu\u1EA7n
-      tra Nh\xE0 B\u1EBFp \u2013 Ph\xF2ng \u0102n \u2013 Ti\u1EC1n S\u1EA3nh; kh\xF4ng
-      l\xEAn c\u1EA7u thang, kh\xF4ng ra kh\u1ECFi c\u1EEDa ch\xEDnh"
+    look: "\u0111\u1ED1m s\xE1ng xanh lam c\u1EE1 n\u1EAFm tay, l\u01A1 l\u1EEDng
+      ngang t\u1EA7m m\u1ED9t \u0111\u1EE9a tr\u1EBB; n\u01A1i em d\u1EEBng l\u1EA1i
+      \u0111\u1ECDng m\u1ED9t v\u1EC7t n\u01B0\u1EDBc nh\u1ECF"
+    hunt: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng hi\u1EC7n \u1EDF Nh\xE0 B\u1EBFp
+      v\xE0 Ph\xF2ng \u0102n, hay \u0111\u1EADu b\xEAn m\xE9p b\u1EC3 n\u01B0\u1EDBc;
+      nghe ti\u1EBFng ch\xECa kh\xF3a c\u1EE7a B\xE0 Peake l\xE0 em t\u1EAFt ng\u1EA5m"
+    appear: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng hi\u1EC7n \u1EDF Nh\xE0 B\u1EBFp
+      v\xE0 Ph\xF2ng \u0102n, hay \u0111\u1EADu b\xEAn m\xE9p b\u1EC3 n\u01B0\u1EDBc;
+      nghe ti\u1EBFng ch\xECa kh\xF3a c\u1EE7a B\xE0 Peake l\xE0 em t\u1EAFt ng\u1EA5m"
+    wispColor: xanh lam
     clues:
     - where: "Nh\u1EADt k\xFD b\xE0 Peake, trang 18/12 \u2014 ng\u0103n k\xE9o Nh\xE0
         B\u1EBFp"
@@ -108,8 +113,9 @@ MonoBehaviour:
       star: 0
       nightOnly: 0
       coopReader: 
-    dream: "D\u01B0\u1EDBi l\xE0n n\u01B0\u1EDBc t\u1ED1i, tay n\u1EAFm ch\u1EB7t
-      con b\xFAp b\xEA, n\u1EAFp b\u1EC3 s\u1EADp xu\u1ED1ng tr\xEAn \u0111\u1EA7u."
+    dream: "(g\xF3c nh\xECn c\u1EE7a em) D\u01B0\u1EDBi l\xE0n n\u01B0\u1EDBc t\u1ED1i,
+      tay n\u1EAFm ch\u1EB7t con b\xFAp b\xEA, n\u1EAFp b\u1EC3 s\u1EADp xu\u1ED1ng
+      tr\xEAn \u0111\u1EA7u."
     relic:
       name: "Con thuy\u1EC1n g\u1ED7 nh\u1ECF"
       where: "\u0111\xE1y b\u1EC3 n\u01B0\u1EDBc Nh\xE0 B\u1EBFp"
@@ -121,14 +127,15 @@ MonoBehaviour:
       element: "Th\u1ED5"
       where: "va li \u1EDF t\u1EE7 \xE1o kho\xE1c Ti\u1EC1n S\u1EA3nh"
       zone: tret
-      effect: "Ollie qu\u1EF3 xu\u1ED1ng \xF4m n\u1EAFm \u0111\u1EA5t, kh\xF3c g\u1ECDi
-        m\u1EB9 15 gi\xE2y, kh\xF4ng b\u01B0\u1EDBc qua v\u1EC7t \u0111\u1EA5t trong
-        30 gi\xE2y"
-    action: "ban \u0111\xEAm r\u1EAFc \u0111\u1EA5t cho em d\u1EEBng l\u1EA1i, g\u1ECDi
-      \"Ollie\", r\u1ED3i trao l\u1EA1i con thuy\u1EC1n g\u1ED7"
-    help: "v\u1EC7t ch\xE2n n\u01B0\u1EDBc c\u1EE7a Ollie d\u1EABn t\u1EDBi nh\u1EEFng
-      ch\u1ED7 gi\u1EA5u \u0111\u1ED3 \u1EDF t\u1EA7ng tr\u1EC7t; em m\u1EDF t\u1EE7
-      ch\xE9n b\u1ECB k\u1EB9t"
+      effect: "v\u1EC7t \u0111\u1EA5t l\xE0m \u0111\u1ED1m s\xE1ng r\xF5 h\u1EB3n,
+        nghe ti\u1EBFng em kh\xF3c g\u1ECDi m\u1EB9; em \u0111\u1EE9ng y\xEAn 30
+        gi\xE2y \u0111\u1EC3 \u0111\u01B0\u1EE3c trao k\u1EF7 v\u1EADt"
+    action: "ban \u0111\xEAm r\u1EAFc \u0111\u1EA5t cho em hi\u1EC7n r\xF5, g\u1ECDi
+      \"Ollie\", r\u1ED3i \u0111\u1EB7t con thuy\u1EC1n g\u1ED7 v\xE0o \u0111\u1ED1m
+      s\xE1ng"
+    help: "v\u1EC7t n\u01B0\u1EDBc c\u1EE7a Ollie d\u1EABn t\u1EDBi nh\u1EEFng ch\u1ED7
+      gi\u1EA5u \u0111\u1ED3 \u1EDF t\u1EA7ng tr\u1EC7t; em m\u1EDF t\u1EE7 ch\xE9n
+      b\u1ECB k\u1EB9t; em g\xF5 ly b\xE1o khi B\xE0 Peake v\xE0o b\u1EBFp"
     wish:
       want: "mu\u1ED1n Annie bi\u1EBFt anh \u0111\xE3 l\u1EB7n xu\u1ED1ng l\u1EA5y
         \u0111\u01B0\u1EE3c b\xFAp b\xEA cho em"
@@ -140,8 +147,9 @@ MonoBehaviour:
     finalRole: "d\u1ED9i n\u01B0\u1EDBc d\u1EADp t\u1EAFt b\u01B0\u1EDBc ch\xE2n
       con qu\u1EF7"
     lines:
-    - "Xu\u1ED1ng \u0111\xE2y v\u1EDBi t\u1EDB\u2026 n\u01B0\u1EDBc l\u1EA1nh l\u1EAFm\u2026"
-    - "Ch\u1EA1y \u0111i\u2026 t\u1EDB kh\xF4ng mu\u1ED1n\u2026 (ho s\u1EB7c n\u01B0\u1EDBc)"
+    - "L\u1EA1nh qu\xE1\u2026 n\u1EAFp b\u1EC3 n\u1EB7ng l\u1EAFm\u2026"
+    - "Anh/ch\u1ECB bi\u1EBFt t\xEAn t\u1EDB \xE0? Tr\u1ED1n \u0111i, b\xE0 \u1EA5y
+      t\u1EDBi \u0111\u1EA5y!"
     - "Thuy\u1EC1n c\u1EE7a t\u1EDB\u2026 C\u1EA3m \u01A1n anh/ch\u1ECB."
     - "Annie c\xF3 bi\u1EBFt t\u1EDB l\u1EA5y \u0111\u01B0\u1EE3c b\xFAp b\xEA cho
       em \u1EA5y kh\xF4ng?"
@@ -158,12 +166,18 @@ MonoBehaviour:
       Ollie. B\u1ECB b\u1EAFt, b\u1ECB tr\xF3i v\xE0o g\u1ED1c s\u1ED3i gi\xE0 \u1EDF
       m\xE9p r\u1EEBng, ch\u1EBFt v\xEC l\u1EA1nh trong \u0111\xEAm."
     savedFor: ollie
-    look: "b\xE9 g\xE1i g\u1EA7y, v\xE1y ng\u1EE7 tr\u1EAFng l\u1EA5m b\xF9n, ch\xE2n
-      tr\u1EA7n, m\xF4i t\xE1i v\xEC l\u1EA1nh"
-    hunt: "ch\u1EC9 \u1EDF trong m\xE0n s\u01B0\u01A1ng: \u0111i v\xE0o n\u1EA5c
-      2 l\xE0 em b\u1EAFt \u0111\u1EA7u ch\u01A1i tr\u1ED1n t\xECm, \u0111\u1EBFm
-      t\u1EEB m\u1ED9t t\u1EDBi m\u01B0\u1EDDi; \u0111\u1EBFm xong m\xE0 ng\u01B0\u1EDDi
-      ch\u01A1i ch\u01B0a quay l\u1EA1i l\xE0 b\u1ECB b\u1EAFt"
+    look: "\u0111\u1ED1m s\xE1ng xanh l\xE1 nh\u1ECF nh\u1EA5t, ch\u1EADp ch\u1EDDn
+      nh\u01B0 \u0111om \u0111\xF3m; quanh em h\u01A1i th\u1EDF \u0111\u1ECDng th\xE0nh
+      s\u01B0\u01A1ng"
+    hunt: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng \u0111\u1EADu tr\xEAn x\xEDch \u0111u
+      \u1EDF m\xE9p s\u01B0\u01A1ng; khi ng\u01B0\u1EDDi ch\u01A1i v\xE0o n\u1EA5c
+      2 c\u1EE7a m\xE0n s\u01B0\u01A1ng, em \u0111\u1EBFm t\u1EEB m\u1ED9t t\u1EDBi
+      m\u01B0\u1EDDi \u0111\u1EC3 b\xE1o con qu\u1EF7 \u0111ang t\u1EDBi"
+    appear: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng \u0111\u1EADu tr\xEAn x\xEDch
+      \u0111u \u1EDF m\xE9p s\u01B0\u01A1ng; khi ng\u01B0\u1EDDi ch\u01A1i v\xE0o
+      n\u1EA5c 2 c\u1EE7a m\xE0n s\u01B0\u01A1ng, em \u0111\u1EBFm t\u1EEB m\u1ED9t
+      t\u1EDBi m\u01B0\u1EDDi \u0111\u1EC3 b\xE1o con qu\u1EF7 \u0111ang t\u1EDBi"
+    wispColor: "xanh l\xE1"
     clues:
     - where: "Nh\u1EADt k\xFD b\xE0 Peake, trang 19/12 \u2014 h\u1ED9p th\u01B0 g\u1EAFn
         tr\xEAn c\xE2y s\u1ED3i"
@@ -195,9 +209,10 @@ MonoBehaviour:
       star: 0
       nightOnly: 1
       coopReader: Alex
-    dream: "Ch\u1EA1y trong r\u1EEBng tuy\u1EBFt g\u1ECDi ng\u01B0\u1EDDi c\u1EE9u
-      anh Ollie. Ti\u1EBFng chu\xF4ng gi\u1EDD c\u01A1m v\u1ECDng t\u1EEB ng\xF4i
-      nh\xE0, m\xE0 em kh\xF4ng v\u1EC1 \u0111\u01B0\u1EE3c n\u1EEFa."
+    dream: "(g\xF3c nh\xECn c\u1EE7a em) Ch\u1EA1y trong r\u1EEBng tuy\u1EBFt g\u1ECDi
+      ng\u01B0\u1EDDi c\u1EE9u anh Ollie. Ti\u1EBFng chu\xF4ng gi\u1EDD c\u01A1m
+      v\u1ECDng t\u1EEB ng\xF4i nh\xE0, m\xE0 em kh\xF4ng v\u1EC1 \u0111\u01B0\u1EE3c
+      n\u1EEFa."
     relic:
       name: "B\xFAp b\xEA v\u1EA3i"
       where: "h\u1ED1c c\xE2y s\u1ED3i \u1EDF m\xE9p s\u01B0\u01A1ng"
@@ -210,16 +225,18 @@ MonoBehaviour:
       element: Kim
       where: "tr\u1EA1m g\xE1c c\u1EA1nh c\u1ED5ng"
       zone: ngoai
-      effect: "Annie reo \"Gi\u1EDD c\u01A1m r\u1ED3i!\" v\xE0 ch\u1EA1y v\u1EC1,
-        s\u01B0\u01A1ng m\u1ECFng \u0111i, ng\u01B0\u1EDDi ch\u01A1i quay l\u1EA1i
-        \u0111\u01B0\u1EE3c an to\xE0n"
+      effect: "Annie reo \"Gi\u1EDD c\u01A1m r\u1ED3i!\" v\xE0 \u0111\u1ED1m s\xE1ng
+        bay v\u1EE5t v\u1EC1; s\u01B0\u01A1ng m\u1ECFng \u0111i, con qu\u1EF7 m\u1EA5t
+        d\u1EA5u ng\u01B0\u1EDDi ch\u01A1i 20 gi\xE2y"
     action: "ban \u0111\xEAm b\u01B0\u1EDBc v\xE0o n\u1EA5c 2 c\u1EE7a m\xE0n s\u01B0\u01A1ng
-      cho t\u1EDBi khi em b\u1EAFt \u0111\u1EA7u \u0111\u1EBFm, rung chu\xF4ng \u0111\u1EC3
-      em ch\u1EA1y v\u1EC1, r\u1ED3i theo em ra m\xE9p s\u01B0\u01A1ng v\xE0 \u0111\u1EB7t
-      b\xFAp b\xEA v\xE0o h\u1ED1c c\xE2y s\u1ED3i"
-    help: "Annie th\xEC th\u1EA7m c\u1EA3nh b\xE1o khi ng\u01B0\u1EDDi ch\u01A1i
-      \u0111i qu\xE1 g\u1EA7n m\xE0n s\u01B0\u01A1ng; em ch\u1EC9 ra nh\u1EEFng d\u1EA5u
-      v\u1EBFt tr\u1EBB con gi\u1EA5u \u1EDF r\xECa khu\xF4n vi\xEAn"
+      cho t\u1EDBi khi nghe em \u0111\u1EBFm, rung chu\xF4ng \u0111\u1EC3 em ch\u1EA1y
+      v\u1EC1, r\u1ED3i theo \u0111\u1ED1m s\xE1ng ra m\xE9p s\u01B0\u01A1ng v\xE0
+      \u0111\u1EB7t b\xFAp b\xEA v\xE0o h\u1ED1c c\xE2y s\u1ED3i"
+    help: "Annie th\xEC th\u1EA7m c\u1EA3nh b\xE1o s\u1EDBm h\u01A1n khi ng\u01B0\u1EDDi
+      ch\u01A1i t\u1EDBi g\u1EA7n m\xE0n s\u01B0\u01A1ng v\xE0 \u0111\u1EBFm ch\u1EADm
+      l\u1EA1i cho ng\u01B0\u1EDDi ch\u01A1i k\u1ECBp quay v\u1EC1; em ch\u1EC9 ra
+      nh\u1EEFng d\u1EA5u v\u1EBFt tr\u1EBB con gi\u1EA5u \u1EDF r\xECa khu\xF4n
+      vi\xEAn"
     wish:
       want: "mu\u1ED1n c\u1EA3m \u01A1n ch\u1ECB Rosie \u0111\xE3 mang \u0111\xE8n
         ra r\u1EEBng t\xECm em"
@@ -230,8 +247,9 @@ MonoBehaviour:
         \u1EDF b\xE3i tro sau Nh\xE0 Hale"
     finalRole: "r\u1EC5 c\xE2y tr\u1ED3i l\xEAn qu\u1EA5n ch\xE2n con qu\u1EF7"
     lines:
-    - "M\u1ED9t\u2026 hai\u2026 ba\u2026 tr\u1ED1n k\u1EF9 v\xE0o nh\xE9\u2026"
-    - "Anh/ch\u1ECB v\u1EC1 \u0111i\u2026 em \u0111\u1EBFm ch\u1EADm th\xF4i\u2026"
+    - "\u2026t\xE1m\u2026 ch\xEDn\u2026 m\u01B0\u1EDDi\u2026 (kh\xF3c)"
+    - "Anh/ch\u1ECB ch\u1EA1y v\u1EC1 \u0111i! Em \u0111\u1EBFm ch\u1EADm th\xF4i,
+      n\xF3 t\u1EDBi b\xE2y gi\u1EDD!"
     - "B\xFAp b\xEA c\u1EE7a em! Anh Ollie l\u1EA5y cho em \u0111\u1EA5y."
     - "Em mu\u1ED1n c\u1EA3m \u01A1n ch\u1ECB Rosie\u2026 ch\u1ECB \u1EA5y mang \u0111\xE8n
       \u0111i t\xECm em."
@@ -248,12 +266,17 @@ MonoBehaviour:
       cho Annie. B\u1ECB b\u1EAFt qu\u1EA3 tang, b\u1ECB thi\xEAu tr\xEAn \u0111\u1ED1ng
       l\u1EEDa sau Nh\xE0 Hale."
     savedFor: annie
-    look: "b\xE9 g\xE1i t\xF3c ch\xE1y x\xE9m, v\xE1y \u0111en mu\u1ED9i, c\u1EA7m
-      chi\u1EBFc \u0111\xE8n l\u1ED3ng v\u1EE1, t\xE0n l\u1EEDa bay quanh"
-    hunt: "b\u1ECB \xE1nh s\xE1ng thu h\xFAt: b\u1EADt \u0111\xE8n pin ngo\xE0i tr\u1EDDi
-      l\xE0 em th\u1EA5y t\u1EEB xa; tu\u1EA7n tra s\xE2n, \u0111\u01B0\u1EDDng,
-      c\u1ED5ng, quanh Nh\xE0 Hale v\xE0 kho d\u1EE5ng c\u1EE5; kh\xF4ng v\xE0o dinh
-      th\u1EF1 v\xE0 Nh\xE0 Hale"
+    look: "\u0111\u1ED1m s\xE1ng m\xE0u cam, t\xE0n l\u1EEDa nh\u1ECF bay quanh,
+      c\xF3 m\xF9i kh\xF3i"
+    hunt: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng \u0111\u1EADu tr\xEAn chi\u1EBFc
+      \u0111\xE8n l\u1ED3ng v\u1EE1 \u1EDF b\xE3i tro sau Nh\xE0 Hale, l\xE0m \u0111\xE8n
+      s\xE1ng l\u1EDD m\u1EDD nh\u01B0 g\u1ECDi ng\u01B0\u1EDDi ch\u01A1i l\u1EA1i
+      g\u1EA7n"
+    appear: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng \u0111\u1EADu tr\xEAn chi\u1EBFc
+      \u0111\xE8n l\u1ED3ng v\u1EE1 \u1EDF b\xE3i tro sau Nh\xE0 Hale, l\xE0m \u0111\xE8n
+      s\xE1ng l\u1EDD m\u1EDD nh\u01B0 g\u1ECDi ng\u01B0\u1EDDi ch\u01A1i l\u1EA1i
+      g\u1EA7n"
+    wispColor: cam
     clues:
     - where: "Nh\u1EADt k\xFD b\xE0 Peake, trang 20/12 \u2014 kho d\u1EE5ng c\u1EE5"
       zone: ngoai
@@ -282,9 +305,9 @@ MonoBehaviour:
       star: 0
       nightOnly: 1
       coopReader: Evelyn
-    dream: "B\u1ECB tr\xF3i tr\xEAn \u0111\u1ED1ng c\u1EE7i, l\u1EEDa li\u1EBFm ch\xE2n.
-      Em xin n\u01B0\u1EDBc. M\u01B0a \u0111\u1ED5 xu\u1ED1ng, nh\u01B0ng \u0111\xE3
-      qu\xE1 mu\u1ED9n."
+    dream: "(g\xF3c nh\xECn c\u1EE7a em) B\u1ECB tr\xF3i tr\xEAn \u0111\u1ED1ng c\u1EE7i,
+      l\u1EEDa li\u1EBFm ch\xE2n. Em xin n\u01B0\u1EDBc. M\u01B0a \u0111\u1ED5 xu\u1ED1ng,
+      nh\u01B0ng \u0111\xE3 qu\xE1 mu\u1ED9n."
     relic:
       name: "Ruy b\u0103ng \u0111\u1ECF ch\xE1y s\xE9m"
       where: "trong \u0111\u1ED1ng tro sau Nh\xE0 Hale"
@@ -296,14 +319,15 @@ MonoBehaviour:
       element: "Th\u1EE7y"
       where: "gi\u1EBFng gi\u1EEFa s\xE2n + chai r\u1ED7ng quanh s\xE2n"
       zone: ngoai
-      effect: "l\u1EEDa tr\xEAn ng\u01B0\u1EDDi em t\u1EAFt, em ng\u1EA9ng m\u1EB7t
-        nh\u01B0 \u0111\u1EE9ng d\u01B0\u1EDBi m\u01B0a, bi\u1EBFn m\u1EA5t 25 gi\xE2y;
-        l\xFAc m\u01B0a to em y\u1EBFu v\xE0 ch\u1EADm h\u01A1n"
+      effect: "l\u1EEDa quanh \u0111\u1ED1m s\xE1ng t\u1EAFt, nghe ti\u1EBFng em
+        c\u01B0\u1EDDi nh\u01B0 \u0111\u1EE9ng d\u01B0\u1EDBi m\u01B0a; em \u0111\u1EE9ng
+        y\xEAn 30 gi\xE2y"
     action: "ban \u0111\xEAm l\xFAc tr\u1EDDi m\u01B0a, t\u1EA1t n\u01B0\u1EDBc cho
-      l\u1EEDa t\u1EAFt, r\u1ED3i bu\u1ED9c d\u1EA3i ruy b\u0103ng l\xEAn chi\u1EBFc
-      \u0111\xE8n l\u1ED3ng c\u1EE7a em"
+      l\u1EEDa quanh em t\u1EAFt, r\u1ED3i bu\u1ED9c d\u1EA3i ruy b\u0103ng l\xEAn
+      chi\u1EBFc \u0111\xE8n l\u1ED3ng c\u1EE7a em"
     help: "Rosie th\u1EAFp s\xE1ng nh\u1EEFng ng\u1ECDn \u0111\xE8n d\u1ECDc \u0111\u01B0\u1EDDng
-      gi\u1EEFa c\xE1c nh\xE0; ngo\xE0i tr\u1EDDi b\u1EDBt t\u1ED1i"
+      gi\u1EEFa c\xE1c nh\xE0; con qu\u1EF7 kh\xF4ng b\u01B0\u1EDBc v\xE0o v\xF9ng
+      s\xE1ng c\u1EE7a em"
     wish:
       want: "mu\u1ED1n \u0111\u1EAFp ch\u0103n cho Toby, v\xEC Toby s\u1EE3 l\u1EA1nh
         v\xE0 s\u1EE3 \u1EDF m\u1ED9t m\xECnh"
@@ -314,8 +338,9 @@ MonoBehaviour:
     finalRole: "d\u1EF1ng m\u1ED9t v\xF2ng l\u1EEDa ch\u1EB7n \u0111\u01B0\u1EDDng
       con qu\u1EF7"
     lines:
-    - "T\u1EAFt \u0111\xE8n \u0111i! T\u1EAFt \u0111i!"
-    - "M\u01B0a\u2026 m\u01B0a \u0111i m\xE0\u2026"
+    - "N\xF3ng qu\xE1\u2026 ai c\xF3 n\u01B0\u1EDBc kh\xF4ng\u2026"
+    - "\u0110\u1EEBng b\u1EADt \u0111\xE8n ngo\xE0i n\xE0y\u2026 n\xF3 th\u1EA5y
+      \u0111\u1EA5y!"
     - "Ruy b\u0103ng c\u1EE7a t\u1EDB\u2026 \u0111\xE8n s\xE1ng l\u1EA1i r\u1ED3i."
     - "Toby s\u1EE3 l\u1EA1nh l\u1EAFm. T\u1EDB gi\u1EA5u t\u1EA5m ch\u0103n trong
       kho\u2026"
@@ -334,11 +359,16 @@ MonoBehaviour:
       h\u1EA7m, ch\xF4n s\u1ED1ng em c\u1EA1nh v\xE1ch c\u1EE7a 8 ng\u01B0\u1EDDi
       th\u1EE3."
     savedFor: henry
-    look: "c\u1EADu b\xE9 l\u1EA5m \u0111\u1EA7y \u0111\u1EA5t, m\xF3ng tay tr\xF3c,
-      th\u1EDF kh\xF2 kh\xE8 nh\u01B0 ng\u1EA1t"
-    hunt: "chui l\xEAn t\u1EEB \u0111\u1EA5t, l\u1EA7n theo ti\u1EBFng b\u01B0\u1EDBc
-      ch\xE2n, b\xE1m ri\u1EBFt v\xEC s\u1EE3 \u1EDF m\u1ED9t m\xECnh; \u0111\u01B0\u1EDDng
-      h\u1EA7m t\u1ED1i \u0111en, ph\u1EA3i c\xF3 \u0111\xE8n b\xE3o"
+    look: "\u0111\u1ED1m s\xE1ng v\xE0ng \u0111\u1EA5t, m\u1EDD, hay n\u1EB1m s\xE1t
+      m\u1EB7t \u0111\u1EA5t; n\u01A1i em \u1EDF c\xF3 ti\u1EBFng c\xE0o \u0111\u1EA5t
+      khe kh\u1EBD"
+    hunt: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng n\u1EB1m \u1EDF \u0111o\u1EA1n
+      h\u1EA7m s\u1EADp; em kh\xF3c khi nghe ti\u1EBFng ch\xE2n \u0111i xa, v\xEC
+      s\u1EE3 \u1EDF m\u1ED9t m\xECnh"
+    appear: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng n\u1EB1m \u1EDF \u0111o\u1EA1n
+      h\u1EA7m s\u1EADp; em kh\xF3c khi nghe ti\u1EBFng ch\xE2n \u0111i xa, v\xEC
+      s\u1EE3 \u1EDF m\u1ED9t m\xECnh"
+    wispColor: "v\xE0ng \u0111\u1EA5t"
     clues:
     - where: "Nh\u1EADt k\xFD b\xE0 Peake, trang 21/12 \u2014 h\u1EA7m Nh\xE0 Hale"
       zone: ham
@@ -370,8 +400,8 @@ MonoBehaviour:
       star: 0
       nightOnly: 1
       coopReader: Alex
-    dream: "\u0110\xE0o, \u0111\xE0o m\xE3i. \u0110\u1EA5t tr\xFAt xu\u1ED1ng. B\xF3ng
-      t\u1ED1i. Xa xa, ti\u1EBFng h\u1ED9p nh\u1EA1c."
+    dream: "(g\xF3c nh\xECn c\u1EE7a em) \u0110\xE0o, \u0111\xE0o m\xE3i. \u0110\u1EA5t
+      tr\xFAt xu\u1ED1ng. B\xF3ng t\u1ED1i. Xa xa, ti\u1EBFng h\u1ED9p nh\u1EA1c."
     relic:
       name: "Vi\xEAn bi \u0111\u1EA5t nung"
       where: "b\xE0n tay x\u01B0\u01A1ng nh\u1ECF th\xF2 ra \u1EDF \u0111o\u1EA1n
@@ -384,10 +414,11 @@ MonoBehaviour:
       element: "M\u1ED9c"
       where: "Ph\xF2ng Tr\u1EBB Em, t\u1EA7ng 2"
       zone: lau2
-      effect: "Toby ng\u1ED3i xu\u1ED1ng \xF4m g\u1ED1i nghe nh\u1EA1c nh\u01B0 \u0111\u01B0\u1EE3c
-        ru ng\u1EE7 trong 20 gi\xE2y"
+      effect: "ti\u1EBFng kh\xF3c c\u1EE7a Toby l\u1EB7ng \u0111i theo ti\u1EBFng
+        nh\u1EA1c; \u0111\u1ED1m s\xE1ng n\u1EB1m y\xEAn t\u1EDBi h\u1EBFt b\xE0i
+        (\u224840 gi\xE2y)"
     action: "ban \u0111\xEAm m\u1EDF h\u1ED9p nh\u1EA1c, ng\u1ED3i c\u1EA1nh em t\u1EDBi
-      h\u1EBFt b\xE0i, r\u1ED3i \u0111\u1EB7t vi\xEAn bi v\xE0o tay em"
+      h\u1EBFt b\xE0i, r\u1ED3i \u0111\u1EB7t vi\xEAn bi v\xE0o \u0111\u1ED1m s\xE1ng"
     help: "Toby m\u1EDF \u0111o\u1EA1n h\u1EA7m s\u1EADp th\xE0nh l\u1ED1i t\u1EAFt
       t\u1EEB h\u1EA7m Nh\xE0 Hale t\u1EDBi h\xE0nh lang x\xE0 lim c\u1EE7a h\u1EA7m
       t\u1EBF (c\u1EEDa S\u1EA3nh T\u1EBF v\u1EABn b\u1ECB 5 d\u1EA5u \u1EA5n phong
@@ -405,7 +436,7 @@ MonoBehaviour:
     lines:
     - "\u0110\u1EEBng \u0111i\u2026 \u0111\u1EEBng \u0111\u1EC3 t\u1EDB m\u1ED9t
       m\xECnh\u2026"
-    - "B\xE0i h\xE1t c\u1EE7a s\u01A1\u2026 h\xE1t n\u1EEFa \u0111i\u2026"
+    - "B\xE0i h\xE1t c\u1EE7a s\u01A1\u2026 anh/ch\u1ECB c\xF3 bi\u1EBFt kh\xF4ng?"
     - "Vi\xEAn bi\u2026 t\u1EDB gi\u1EEF m\xE3i \u0111\u1EA5y."
     - "Anh Henry ph\u1EA3i bi\u1EBFt\u2026 l\u1ED1i ra \u0111\xE0o xong r\u1ED3i."
     - "Kh\xF4ng t\u1ED1i n\u1EEFa."
@@ -422,12 +453,17 @@ MonoBehaviour:
       v\xE0o trong \u0111\u1ED3ng h\u1ED3 ch\u1EB7n b\xE1nh r\u0103ng, b\u1ECB nghi\u1EBFn
       ch\u1EBFt \u0111\xFAng l\xFAc chu\xF4ng \u0111i\u1EC3m m\u01B0\u1EDDi hai."
     savedFor: all
-    look: "c\u1EADu b\xE9 cao g\u1EA7y, th\xE2n ng\u01B0\u1EDDi g\xE3y g\u1EADp nh\u01B0
-      b\u1ECB b\xE1nh r\u0103ng nghi\u1EBFn, \u0111i theo ti\u1EBFng t\xEDch t\u1EAFc"
-    hunt: "nghe ti\u1EBFng ch\xE2n trong h\xE0nh lang t\u1EA7ng 2; m\u1ED7i khi \u0111\u1ED3ng
-      h\u1ED3 l\u1EDBn \u0111i\u1EC3m chu\xF4ng (15 ph\xFAt m\u1ED9t l\u1EA7n) em
-      lao t\u1EDBi ch\u1ED7 ng\u01B0\u1EDDi ch\u01A1i; kh\xF4ng xu\u1ED1ng c\u1EA7u
-      thang"
+    look: "\u0111\u1ED1m s\xE1ng tr\u1EAFng b\u1EA1c, \u0111\u1EC1u \u0111\u1EB7n
+      s\xE1ng l\xEAn t\u1ED1i xu\u1ED1ng theo ti\u1EBFng t\xEDch t\u1EAFc"
+    hunt: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng \u0111\u1EE9ng tr\u01B0\u1EDBc
+      chi\u1EBFc \u0111\u1ED3ng h\u1ED3 l\u1EDBn \u1EDF t\u1EA7ng 2; tr\u01B0\u1EDBc
+      khi chu\xF4ng \u0111i\u1EC3m, em nh\u1EA5p nh\xE1y nhanh \u0111\u1EC3 b\xE1o
+      ng\u01B0\u1EDDi ch\u01A1i tr\u1ED1n"
+    appear: "ban \u0111\xEAm, \u0111\u1ED1m s\xE1ng \u0111\u1EE9ng tr\u01B0\u1EDBc
+      chi\u1EBFc \u0111\u1ED3ng h\u1ED3 l\u1EDBn \u1EDF t\u1EA7ng 2; tr\u01B0\u1EDBc
+      khi chu\xF4ng \u0111i\u1EC3m, em nh\u1EA5p nh\xE1y nhanh \u0111\u1EC3 b\xE1o
+      ng\u01B0\u1EDDi ch\u01A1i tr\u1ED1n"
+    wispColor: "tr\u1EAFng b\u1EA1c"
     clues:
     - where: "Nh\u1EADt k\xFD b\xE0 Peake, trang 22/12 \u2014 Ph\xF2ng Gia Nh\xE2n"
       zone: lau2
@@ -458,9 +494,9 @@ MonoBehaviour:
       star: 0
       nightOnly: 1
       coopReader: Evelyn
-    dream: "Trong ru\u1ED9t \u0111\u1ED3ng h\u1ED3, b\xE1nh r\u0103ng si\u1EBFt d\u1EA7n.
-      Em \u0111\u1EBFm ti\u1EBFng chu\xF4ng, g\u1ECDi t\xEAn t\u1EEBng \u0111\u1EE9a
-      em."
+    dream: "(g\xF3c nh\xECn c\u1EE7a em) Trong ru\u1ED9t \u0111\u1ED3ng h\u1ED3,
+      b\xE1nh r\u0103ng si\u1EBFt d\u1EA7n. Em \u0111\u1EBFm ti\u1EBFng chu\xF4ng,
+      g\u1ECDi t\xEAn t\u1EEBng \u0111\u1EE9a em."
     relic:
       name: "\u0110\u1ED3ng h\u1ED3 b\u1ECF t\xFAi b\u1EA1c"
       where: "k\u1EB9t trong b\xE1nh r\u0103ng \u0111\u1ED3ng h\u1ED3 l\u1EDBn"
@@ -472,20 +508,22 @@ MonoBehaviour:
       element: "H\u1ECFa"
       where: "h\u1ED9p n\u1EBFn trong Ph\xF2ng Tr\u1EBB Em, t\u1EA7ng 2"
       zone: lau2
-      effect: "Henry d\u1EEBng l\u1EA1i tr\u01B0\u1EDBc ng\u1ECDn l\u1EEDa, th\u1EDF
-        ch\u1EADm l\u1EA1i, kh\xF4ng b\u01B0\u1EDBc qua trong 30 gi\xE2y"
+      effect: "\u0111\u1ED1m s\xE1ng th\xF4i nh\u1EA5p nh\xE1y tr\u01B0\u1EDBc ng\u1ECDn
+        l\u1EEDa, s\xE1ng \u0111\u1EC1u v\xE0 \u0111\u1EE9ng y\xEAn 30 gi\xE2y"
     action: "ban \u0111\xEAm th\u1EAFp n\u1EBFn tr\u01B0\u1EDBc \u0111\u1ED3ng h\u1ED3
       l\u1EDBn, l\xEAn d\xE2y chi\u1EBFc \u0111\u1ED3ng h\u1ED3 b\u1ECF t\xFAi cho
-      ch\u1EA1y l\u1EA1i r\u1ED3i trao cho em: \"Kh\xF4ng c\u1EA7n ch\u1EB7n n\u1EEFa.
-      M\u1ECDi ng\u01B0\u1EDDi \u0111\u01B0\u1EE3c v\u1EC1 r\u1ED3i.\""
-    help: "\u0111\u1ED3ng h\u1ED3 l\u1EDBn ng\u1EEBng \u0111i\u1EC3m chu\xF4ng; Henry
-      cho bi\u1EBFt 5 d\u1EA5u \u1EA5n tr\xEAn c\u1EEDa S\u1EA3nh T\u1EBF s\u1EBD
-      t\u1EAFt khi c\xE1c em s\u1EB5n s\xE0ng"
+      ch\u1EA1y l\u1EA1i r\u1ED3i \u0111\u1EB7t v\xE0o \u0111\u1ED1m s\xE1ng: \"Kh\xF4ng
+      c\u1EA7n ch\u1EB7n n\u1EEFa. M\u1ECDi ng\u01B0\u1EDDi \u0111\u01B0\u1EE3c v\u1EC1
+      r\u1ED3i.\""
+    help: "\u0111\u1ED3ng h\u1ED3 l\u1EDBn ng\u1EEBng \u0111i\u1EC3m chu\xF4ng n\xEAn
+      B\xE0 Peake th\xF4i b\u1ECB g\u1ECDi l\xEAn t\u1EA7ng 2; Henry cho bi\u1EBFt
+      5 d\u1EA5u \u1EA5n tr\xEAn c\u1EEDa S\u1EA3nh T\u1EBF s\u1EBD t\u1EAFt khi
+      c\xE1c em s\u1EB5n s\xE0ng"
     wish:
       want: "\u0111\xE3 h\u1EE9a v\u1EDBi Ollie s\u1EBD \u0111\u01B0a c\u1EA3 nh\xF3m
         ra bi\u1EC3n"
       item: "V\u1ECF \u1ED1c bi\u1EC3n"
-      where: "Henry \u0111\u01B0a khi \u0111\u01B0\u1EE3c h\xF3a gi\u1EA3i (t\u1EA7ng
+      where: "Henry \u0111\u01B0a khi \u0111\u01B0\u1EE3c gi\u1EA3i tr\xF3i (t\u1EA7ng
         2)"
       zone: lau2
       deliver: "\u0111\u01B0a cho Ollie \xE1p v\xE0o tai nghe ti\u1EBFng s\xF3ng"
@@ -493,7 +531,8 @@ MonoBehaviour:
       trong m\u01A1"
     lines:
     - "S\u1EAFp m\u01B0\u1EDDi hai gi\u1EDD\u2026 s\u1EAFp r\u1ED3i\u2026"
-    - "\u0110\u1EEBng \u0111\u1EC3 \u0111\xE8n t\u1EAFt\u2026 l\xE0m \u01A1n\u2026"
+    - "Chu\xF4ng s\u1EAFp \u0111i\u1EC3m. B\xE0 Peake s\u1EBD l\xEAn \u0111\xE2y.
+      Tr\u1ED1n \u0111i!"
     - "\u0110\u1ED3ng h\u1ED3 c\u1EE7a b\u1ED1\u2026 n\xF3 ch\u1EA1y l\u1EA1i r\u1ED3i."
     - "T\u1EDB h\u1EE9a v\u1EDBi Ollie\u2026 c\u1EA3 nh\xF3m s\u1EBD ra bi\u1EC3n."
     - "Kh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i."
@@ -592,12 +631,13 @@ MonoBehaviour:
     text: "Ban ng\xE0y (th\u1EADt, tr\u01B0\u1EDBc l\u1EA7n ng\u1EE7 \u0111\u1EA7u):
       t\u1EA7ng tr\u1EC7t (va li c\xF3 t\xFAi \u0111\u1EA5t) v\xE0 ngo\xE0i tr\u1EDDi
       (chu\xF4ng b\u1EA1c, chai r\u1ED7ng, x\xE0 beng, can d\u1EA7u). \u0110\xEAm
-      m\u1EDF \u0111\u1EA7u: b\u1ECB c\u1EA3 5 em truy s\xE1t, ch\u1EBFt trong s\u01B0\u01A1ng."
+      m\u1EDF \u0111\u1EA7u: b\u1ECB B\xE0 Peake \u0111u\u1ED5i trong dinh th\u1EF1,
+      b\u1ECB con qu\u1EF7 \u0111u\u1ED5i ngo\xE0i s\xE2n, ch\u1EBFt trong s\u01B0\u01A1ng."
     gains: []
   - night: 2
     text: "Ban ng\xE0y: t\u1EA7ng tr\u1EC7t (thuy\u1EC1n g\u1ED7, manh m\u1ED1i \u2605
       c\u1EE7a Ollie) v\xE0 m\xE9p s\u01B0\u01A1ng (b\xFAp b\xEA, manh m\u1ED1i \u2605
-      c\u1EE7a Annie). \u0110\xEAm: h\xF3a gi\u1EA3i Ollie v\xE0 Annie; l\xE0m nguy\u1EC7n
+      c\u1EE7a Annie). \u0110\xEAm: gi\u1EA3i tr\xF3i Ollie v\xE0 Annie; l\xE0m nguy\u1EC7n
       v\u1ECDng c\u1EE7a Ollie."
     gains:
     - child: ollie
@@ -608,7 +648,7 @@ MonoBehaviour:
     text: "Ban ng\xE0y: ngo\xE0i tr\u1EDDi (ruy b\u0103ng, manh m\u1ED1i \u2605 c\u1EE7a
       Rosie) v\xE0 t\u1EA7ng 2 (\u0111\u1ED3ng h\u1ED3 b\u1ECF t\xFAi, h\u1ED9p nh\u1EA1c,
       n\u1EBFn, manh m\u1ED1i \u2605 c\u1EE7a Henry). \u0110\xEAm (ch\u1EDD m\u01B0a
-      l\xFAc n\u1EEDa \u0111\xEAm): h\xF3a gi\u1EA3i Rosie v\xE0 Henry; l\xE0m nguy\u1EC7n
+      l\xFAc n\u1EEDa \u0111\xEAm): gi\u1EA3i tr\xF3i Rosie v\xE0 Henry; l\xE0m nguy\u1EC7n
       v\u1ECDng c\u1EE7a Annie v\xE0 Henry."
     gains:
     - child: rosie
@@ -619,7 +659,7 @@ MonoBehaviour:
       stage: 4
   - night: 4
     text: "Ban ng\xE0y: t\u1EA7ng h\u1EA7m (vi\xEAn bi, manh m\u1ED1i \u2605 c\u1EE7a
-      Toby) v\xE0 ngo\xE0i tr\u1EDDi (ch\u0103n len). \u0110\xEAm: h\xF3a gi\u1EA3i
+      Toby) v\xE0 ngo\xE0i tr\u1EDDi (ch\u0103n len). \u0110\xEAm: gi\u1EA3i tr\xF3i
       Toby; l\xE0m nguy\u1EC7n v\u1ECDng c\u1EE7a Rosie v\xE0 Toby; ph\xE1 l\u1EDDi
       nguy\u1EC1n n\u1EBFu k\u1ECBp."
     gains:
@@ -671,27 +711,30 @@ MonoBehaviour:
   - name: "S\xE1ng"
     hours: "07:00\u201317:00"
     realMinutes: 6
-    mood: "Y\xEAn \u1EAFng, tr\u1EDDi x\xE1m; c\xE1c em ng\u1EE7. Chu\u1EA9n b\u1ECB
-      t\u1ED1i \u0111a 2 khu."
+    mood: "Y\xEAn \u1EAFng, tr\u1EDDi x\xE1m; hai qu\xE1i ngh\u1EC9, c\xE1c em ng\u1EE7.
+      Chu\u1EA9n b\u1ECB t\u1ED1i \u0111a 2 khu."
   - name: "Ho\xE0ng h\xF4n"
     hours: "17:00\u201321:00"
     realMinutes: 1
-    mood: "Tr\u1EDDi s\u1EADp t\u1ED1i, nh\u1EA1c \u0111\u1ED5i; nh\u1EAFc quay v\u1EC1
-      Nh\xE0 Hale."
+    mood: "Tr\u1EDDi s\u1EADp t\u1ED1i, nh\u1EA1c \u0111\u1ED5i, ti\u1EBFng ch\xECa
+      kh\xF3a v\u1ECDng trong dinh th\u1EF1; nh\u1EAFc quay v\u1EC1 Nh\xE0 Hale."
   - name: "Ch\u1EADp t\u1ED1i"
     hours: "21:00\u201300:00"
     realMinutes: 7
-    mood: "C\xE1c em b\u1EAFt \u0111\u1EA7u lang thang, ch\u01B0a hung h\u0103ng."
+    mood: "B\xE0 Peake b\u1EAFt \u0111\u1EA7u \u0111i tu\u1EA7n; con qu\u1EF7 c\xF2n
+      \u1EDF m\xE9p s\u01B0\u01A1ng. C\xE1c em hi\u1EC7n ra."
   - name: "N\u1EEDa \u0111\xEAm"
     hours: "00:00\u201303:00"
     realMinutes: 9
-    mood: "Cao \u0111i\u1EC3m: \u0111\u1ED3ng h\u1ED3 l\u1EDBn \u0111i\u1EC3m chu\xF4ng,
-      m\u01B0a to (d\u1ECBp h\xF3a gi\u1EA3i Rosie), c\xE1c em nhanh nh\u1EA5t."
+    mood: "Cao \u0111i\u1EC3m: \u0111\u1ED3ng h\u1ED3 l\u1EDBn \u0111i\u1EC3m chu\xF4ng
+      g\u1ECDi B\xE0 Peake l\xEAn t\u1EA7ng 2; m\u01B0a to (d\u1ECBp gi\u1EA3i tr\xF3i
+      Rosie, con qu\u1EF7 ch\u1EADm l\u1EA1i); hai qu\xE1i nhanh nh\u1EA5t."
   - name: "G\u1EA7n s\xE1ng"
     hours: "03:00\u201306:00"
     realMinutes: 7
-    mood: "D\u1ECBu d\u1EA7n, s\u01B0\u01A1ng l\xF9i; l\xFAc an to\xE0n h\u01A1n
-      \u0111\u1EC3 l\xE0m nguy\u1EC7n v\u1ECDng."
+    mood: "D\u1ECBu d\u1EA7n, s\u01B0\u01A1ng l\xF9i, con qu\u1EF7 r\xFAt v\u1EC1
+      s\u01B0\u01A1ng; l\xFAc an to\xE0n h\u01A1n \u0111\u1EC3 l\xE0m nguy\u1EC7n
+      v\u1ECDng."
   difficulty:
   - name: "D\u1EC5"
     dayMinutes: 9
@@ -750,9 +793,10 @@ MonoBehaviour:
   endingToken:
     item: "V\u1ECF \u1ED1c bi\u1EC3n"
     origin: henry
-    how: "\u1EDE tr\u1EADn cu\u1ED1i, sau khi C\u1ED5 V\u1EADt v\u1EE1, Ollie d\xFAi
-      l\u1EA1i chi\u1EBFc v\u1ECF \u1ED1c v\xE0o tay ng\u01B0\u1EDDi ch\u01A1i: \"Gi\u1EEF
-      l\u1EA5y, nghe ti\u1EBFng bi\u1EC3n thay b\u1ECDn em.\""
+    how: "\u1EDE tr\u1EADn cu\u1ED1i, sau khi C\u1ED5 V\u1EADt v\u1EE1, \u0111\u1ED1m
+      s\xE1ng c\u1EE7a Ollie \u0111\u1EB7t l\u1EA1i chi\u1EBFc v\u1ECF \u1ED1c v\xE0o
+      tay ng\u01B0\u1EDDi ch\u01A1i: \"Gi\u1EEF l\u1EA5y, nghe ti\u1EBFng bi\u1EC3n
+      thay b\u1ECDn em.\""
   intro:
   - who: Evelyn
     lines:
@@ -817,9 +861,9 @@ MonoBehaviour:
       x\u1EA5u. Ch\xFAng ch\u1EC9 \u0111ang ch\u1EDD ai \u0111\xF3 g\u1ECDi \u0111\xFAng
       t\xEAn."
   kidStageNames:
-  - "Truy s\xE1t"
-  - "D\u1ECBu l\u1EA1i"
-  - "C\u1EA3m \u01A1n (giai \u0111o\u1EA1n 3)"
+  - "L\u1EA1c l\u1ED1i"
+  - "Nh\u1EADn ra"
+  - "\u0110\u01B0\u1EE3c gi\u1EA3i tr\xF3i (giai \u0111o\u1EA1n 3)"
   - "Xin nguy\u1EC7n v\u1ECDng"
   - "S\u1EB5n s\xE0ng si\xEAu tho\xE1t"
   demonLines:
@@ -842,6 +886,9 @@ MonoBehaviour:
       ta."
   - when: "K\u1EBFt H\u1EBFt N\u0103m Ng\xE0y"
     text: "N\u0103m ng\xE0y. Gi\u1ED1ng h\u1EC7t c\u1EADu ta."
+  - when: "S\u1EA3nh T\u1EBF \u2014 v\u1EC1 B\xE0 Peake"
+    text: "B\xE0 ta mu\u1ED1n c\u1EE9u ch\xFAng. Gi\u1EDD b\xE0 ta canh ch\xFAng
+      cho ta."
   calendar:
     boxes: 5
     drawnBy:
@@ -955,19 +1002,22 @@ MonoBehaviour:
   - name: "G\u1ECDi \u0111\xFAng t\xEAn"
     condition: "\u0110\u01B0a m\u1ED9t em l\xEAn giai \u0111o\u1EA1n 2"
   - name: Ollie
-    condition: "H\xF3a gi\u1EA3i Ollie"
+    condition: "Gi\u1EA3i tr\xF3i Ollie"
   - name: Annie
-    condition: "H\xF3a gi\u1EA3i Annie"
+    condition: "Gi\u1EA3i tr\xF3i Annie"
   - name: Rosie
-    condition: "H\xF3a gi\u1EA3i Rosie"
+    condition: "Gi\u1EA3i tr\xF3i Rosie"
   - name: Toby
-    condition: "H\xF3a gi\u1EA3i Toby"
+    condition: "Gi\u1EA3i tr\xF3i Toby"
   - name: Henry
-    condition: "H\xF3a gi\u1EA3i Henry"
+    condition: "Gi\u1EA3i tr\xF3i Henry"
   - name: "Kh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i"
     condition: "\u0110\u1EA1t K\u1EBFt Si\xEAu Tho\xE1t"
   - name: "Anh \u1EA5y c\u0169ng \u0111\u01B0\u1EE3c v\u1EC1"
     condition: "Gi\u1EA3i tho\xE1t Julian (\u0111\u1EE7 5 em v\xE0 7 cu\u1ED9n b\u0103ng)"
+  - name: "B\xE0 \u1EA5y c\u0169ng \u0111\u01B0\u1EE3c tha"
+    condition: "Gi\u1EA3i tho\xE1t B\xE0 Peake (K\u1EBFt Si\xEAu Tho\xE1t + \u0111\u1EE7
+      7 trang nh\u1EADt k\xFD)"
   - name: "Ch\u1EEF c\u1EE7a ch\xEDnh m\xECnh"
     condition: "T\xECm th\u1EA5y ghi ch\xFA v\xE1n tr\u01B0\u1EDBc"
   - name: "T\xE2n Ch\u1EE7 Nh\xE2n"
@@ -982,6 +1032,9 @@ MonoBehaviour:
     condition: "Th\u1EAFng \u1EDF co-op"
   - name: "Ng\u01B0\u1EDDi ch\xE9p s\u1EED"
     condition: "\u0110\u1ECDc h\u1EBFt 7 trang nh\u1EADt k\xFD b\xE0 Peake"
+  - name: "Kh\xF4ng m\u1ED9t ti\u1EBFng \u0111\u1ED9ng"
+    condition: "Qua m\u1ED9t \u0111\xEAm trong dinh th\u1EF1 m\xE0 B\xE0 Peake kh\xF4ng
+      ph\xE1t hi\u1EC7n l\u1EA7n n\xE0o"
   motif:
   - when: "M\u1EDF \u0111\u1EA7u"
     text: "B\u1EE9c v\u1EBD \"Nh\xE0 m\u1EDBi 1924\" c\xF3 d\xF2ng ch\u1EEF tr\u1EBB
@@ -1001,3 +1054,84 @@ MonoBehaviour:
   - when: Co-op
     text: "M\u1ED9t ng\u01B0\u1EDDi \u1EDF l\u1EA1i t\u1EDBi h\u1EBFt ng\xE0y th\u1EE9
       n\u0103m th\xEC c\u1EA3 hai c\xF9ng thua."
+  monsters:
+  - key: peake
+    name: "B\xE0 Peake h\xF3a qu\u1EF7"
+    zones:
+    - tret
+    - lau2
+    - ham
+    senses: "s\u0103n b\u1EB1ng tai: ti\u1EBFng ch\u1EA1y, c\u1EEDa, \u0111\u1ED3
+      v\u1EE1, ly ch\xE9n, gi\u1ECDng n\xF3i (c\u1EA3 micro n\u1EBFu b\u1EADt); trong
+      t\u1ED1i nh\xECn k\xE9m nh\u01B0ng th\u1EA5y \xE1nh \u0111\xE8n trong nh\xE0"
+    cannot: "kh\xF4ng ra ngo\xE0i tr\u1EDDi; kh\xF4ng v\xE0o t\u1EA7ng tr\u1EC7t
+      v\xE0 t\u1EA7ng tr\xEAn Nh\xE0 Hale"
+    escape: "ra ngo\xE0i tr\u1EDDi ho\u1EB7c v\xE0o Nh\xE0 Hale; trong nh\xE0 th\xEC
+      c\u1EAFt t\u1EA7m nh\xECn r\u1ED3i tr\u1ED1n"
+    counters:
+    - "chi\u1EBFu th\u1EB3ng \u0111\xE8n pin v\xE0o m\u1EB7t l\xE0m b\xE0 kh\u1EF1ng
+      l\u1EA1i 3 gi\xE2y (m\u1ED9t l\u1EA7n m\u1ED7i cu\u1ED9c \u0111u\u1ED5i)"
+    - "tr\u1ED1n trong t\u1EE7, g\u1EA7m gi\u01B0\u1EDDng"
+    - "n\xE9m chai d\u1EE5 b\xE0 \u0111i ch\u1ED7 kh\xE1c"
+    habit: "\u0111i tu\u1EA7n t\u1EEBng ph\xF2ng, l\u1EA9m b\u1EA9m g\u1ECDi t\xEAn
+      c\xE1c em; m\u1ED7i l\u1EA7n \u0111\u1ED3ng h\u1ED3 l\u1EDBn \u0111i\u1EC3m
+      chu\xF4ng (15 ph\xFAt m\u1ED9t l\u1EA7n) b\xE0 l\xEAn h\xE0nh lang t\u1EA7ng
+      2 ki\u1EC3m tra Ph\xF2ng Tr\u1EBB Em; \u0111i gi\u1EEFa dinh th\u1EF1 v\xE0
+      h\u1EA7m Nh\xE0 Hale b\u1EB1ng \u0111\u01B0\u1EDDng h\u1EA7m thi c\xF4ng d\u01B0\u1EDBi
+      b\u1EBFp"
+    look: "ng\u01B0\u1EDDi ph\u1EE5 n\u1EEF cao g\u1EA7y trong b\u1ED9 v\xE1y qu\u1EA3n
+      gia \u0111en \u0111\xE3 m\u1EE5c, t\u1EA1p d\u1EC1 tr\u1EAFng \u1ED1, ch\xF9m
+      ch\xECa kh\xF3a b\xEAn h\xF4ng; \u0111\u1EA7u c\xFAi, m\u1EAFt tr\u1EAFng \u0111\u1EE5c,
+      c\u1ED5 nghi\xEAng nh\u01B0 b\u1ECB d\xE2y k\xE9o"
+    fate: "\u0111\xEAm cu\u1ED1i c\xE1c em g\u1ECDi t\xEAn b\xE0: \"B\xE0 Peake,
+      kh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i.\" B\xE0 ng\u1EEBng s\u0103n; \u1EDF tr\u1EADn
+      cu\u1ED1i b\xE0 ch\u1EAFn c\u1EEDa S\u1EA3nh T\u1EBF gi\u1EEF ch\xE2n con qu\u1EF7"
+  - key: demon
+    name: "Con qu\u1EF7 Blackwood"
+    zones:
+    - ngoai
+    - suong
+    senses: "b\u1ECB \xE1nh s\xE1ng thu h\xFAt: b\u1EADt \u0111\xE8n pin ngo\xE0i
+      tr\u1EDDi l\xE0 n\xF3 th\u1EA5y t\u1EEB xa; nghe ti\u1EBFng \u0111\u1ED9ng
+      l\u1EDBn; trong m\xE0n s\u01B0\u01A1ng n\xF3 lu\xF4n bi\u1EBFt ng\u01B0\u1EDDi
+      ch\u01A1i \u1EDF \u0111\xE2u"
+    cannot: "kh\xF4ng v\xE0o dinh th\u1EF1 v\xE0 Nh\xE0 Hale tr\u01B0\u1EDBc \u0111\xEAm
+      cu\u1ED1i; ban ng\xE0y r\xFAt v\xE0o s\u01B0\u01A1ng"
+    escape: "v\xE0o dinh th\u1EF1 ho\u1EB7c Nh\xE0 Hale; ngo\xE0i tr\u1EDDi th\xEC
+      t\u1EAFt \u0111\xE8n r\u1ED3i tr\u1ED1n"
+    counters:
+    - "t\u1EAFt \u0111\xE8n pin v\xE0 \u0111\u1EE9ng y\xEAn"
+    - "tr\u1ED1n trong xe ho\u1EB7c kho d\u1EE5ng c\u1EE5"
+    - "trong s\u01B0\u01A1ng, rung chu\xF4ng b\u1EA1c (t\u1EEB khi Annie \u1EDF giai
+      \u0111o\u1EA1n 2): Annie ch\u1EA1y v\u1EC1, s\u01B0\u01A1ng m\u1ECFng \u0111i,
+      n\xF3 m\u1EA5t d\u1EA5u 20 gi\xE2y"
+    habit: "\u0111i ch\u1EADm quanh s\xE2n, \u0111\u01B0\u1EDDng, c\u1ED5ng, Nh\xE0
+      Hale v\xE0 kho d\u1EE5ng c\u1EE5; trong m\xE0n s\u01B0\u01A1ng n\xF3 nhanh
+      h\u01A1n; l\xFAc m\u01B0a to n\xF3 ch\u1EADm l\u1EA1i"
+    look: "m\u1ED9t b\xF3ng ng\u01B0\u1EDDi r\u1EA5t cao m\u1EB7c l\u1EC5 ph\u1EE5c,
+      \u0111\u1EA7u l\xE0 kho\u1EA3ng t\u1ED1i c\xF3 s\u1EEBng; b\u01B0\u1EDBc \u0111i
+      kh\xF4ng ti\u1EBFng \u0111\u1ED9ng, ch\u1EC9 c\xF3 ti\u1EBFng c\xE0nh g\xE3y
+      v\xE0 h\u01A1i l\u1EA1nh"
+    fate: "kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3i tho\xE1t: b\u1ECB ti\xEAu di\u1EC7t
+      khi C\u1ED5 V\u1EADt v\u1EE1"
+  peakeLines:
+  - when: "\u0110i tu\u1EA7n"
+    text: "Gi\u1EDD \u0111i ng\u1EE7 r\u1ED3i. Ai c\xF2n th\u1EE9c?"
+  - when: "\u0110i tu\u1EA7n"
+    text: "Ollie\u2026 Annie\u2026 Rosie\u2026 Toby\u2026 Henry\u2026 \u0111\u1EE7
+      c\u1EA3 ch\u01B0a?"
+  - when: "Nghe ti\u1EBFng \u0111\u1ED9ng"
+    text: "\u0110\u1EEBng ch\u1EA1y trong nh\xE0."
+  - when: "Th\u1EA5y ng\u01B0\u1EDDi ch\u01A1i"
+    text: "\xD4ng ch\u1EE7 kh\xF4ng th\xEDch kh\xE1ch."
+  - when: "B\u1ECB chi\u1EBFu \u0111\xE8n"
+    text: "T\u1EAFt \u0111i\u2026 t\xF4i kh\xF4ng mu\u1ED1n nh\xECn\u2026"
+  - when: "Khi \u0111\u1ED3ng h\u1ED3 \u0111i\u1EC3m"
+    text: "M\u01B0\u1EDDi hai gi\u1EDD\u2026 l\u1EA1i m\u01B0\u1EDDi hai gi\u1EDD\u2026"
+  - when: "Ng\u01B0\u1EDDi ch\u01A1i tr\u1ED1n tho\xE1t"
+    text: "T\xF4i \u0111\xE3 \u0111\u1EE9ng \u0111\xF3. T\xF4i \u0111\xE3 \u0111\u1EE9ng
+      \u0111\xF3."
+  - when: "\u0110\xEAm cu\u1ED1i, khi c\xE1c em g\u1ECDi t\xEAn"
+    text: "C\xE1c con\u2026 c\xE1c con v\u1EABn g\u1ECDi ta sao?"
+  peakeFreedWhen: "\u0111\u1EA1t K\u1EBFt Si\xEAu Tho\xE1t v\xE0 \u0111\u1ECDc \u0111\u1EE7
+    7 trang nh\u1EADt k\xFD c\u1EE7a b\xE0"

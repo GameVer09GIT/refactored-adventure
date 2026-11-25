@@ -8,9 +8,10 @@ using UnityEngine;
 namespace Blackwood.Cycle
 {
     /// <summary>
-    /// Annie (Mộc) — chỉ ở trong màn sương (§6.1): ban đêm bước vào nấc 2 (8–16 m ngoài vòng đỏ) là em chơi trốn tìm, đếm từ một
-    /// tới mười; đếm xong mà người chơi chưa quay vào dưới 8 m, hoặc đi quá 16 m, là bị bắt. Rung chuông bạc (món khắc chế) thì
-    /// em reo "Giờ cơm rồi!" và chạy về, sương mỏng đi một lúc. Sau khi hóa giải: em thì thầm cảnh báo; quá 16 m là bóng tay con quỷ.
+    /// Annie (Mộc) — đốm sáng xanh lá nhỏ nhất (kịch bản v11, §6.2/7.1): ban đêm đậu trên xích đu ở mép sương. Người chơi bước vào nấc 2
+    /// của màn sương (8–16 m ngoài vòng đỏ) thì em đếm từ một tới mười để BÁO con quỷ đang tới; đếm xong mà chưa quay vào dưới 8 m,
+    /// hoặc đi quá 16 m, là con quỷ bắt. Rung chuông bạc (từ khi em ở giai đoạn 2): em reo "Giờ cơm rồi!" bay vụt về, sương mỏng đi,
+    /// con quỷ mất dấu 20 giây. Sau khi được giải trói: em thì thầm báo sớm hơn và đếm chậm lại.
     /// Ban ngày: vào nấc 2 thì sương đẩy người chơi về cổng (không chết).
     /// </summary>
     public class AnnieFogGame : MonoBehaviour, IInteractable
@@ -28,9 +29,13 @@ namespace Blackwood.Cycle
 
         [Tooltip("Chỗ đứng chờ trên bậc thềm Nhà Hale khi em đã sẵn sàng siêu thoát")]
         [SerializeField] private Transform porch;
+        [Tooltip("Chỗ đốm sáng đậu ban đêm (xích đu ở mép sương)")]
+        [SerializeField] private Transform rest;
+        [SerializeField] private Light wispLight;
 
         public string Key => childKey;
         public void SetPorch(Transform p) => porch = p;
+        public void SetWisp(Transform restPoint, Light light) { rest = restPoint; wispLight = light; }
         bool onPorch;
         FogBoundary fog; PlayerController player;
         int count; float countT, appeasedUntil, warnT, pauseUntil; bool counting, catching, pushing, running;
@@ -65,23 +70,28 @@ namespace Blackwood.Cycle
                 if (onPorch) { transform.SetPositionAndRotation(porch.position, porch.rotation); if (visualRoot != null) visualRoot.gameObject.SetActive(true); foreach (var col in GetComponents<Collider>()) col.enabled = false; }
                 else Show(false);
             }
-            if (onPorch) { if (animator != null) animator.SetFloat("Speed", 0f); return; }
+            if (onPorch) { if (animator != null) animator.SetFloat("Speed", 0f); Flicker(0.9f); return; }
             float dist = fog.CurrentDistance;
+            // Ban đêm đốm sáng đậu trên xích đu (khi không đếm)
+            bool perched = d.Clock.IsNight && !counting && !running && rest != null;
+            if (perched)
+            {
+                Show(true);
+                transform.position = Vector3.Lerp(transform.position, rest.position + new Vector3(Mathf.Sin(Time.time * 0.8f) * 0.15f, 0.35f + Mathf.Sin(Time.time * 1.7f) * 0.08f, 0f), Time.deltaTime * 2f);
+                Flicker(1f);
+            }
+            else if (counting) Flicker(1.6f);
 
             if (!d.Clock.IsNight)
             {
-                if (counting || visualRoot != null && visualRoot.gameObject.activeSelf && !running) StopCount();
+                if (counting || visualRoot != null && visualRoot.gameObject.activeSelf && !running) { StopCount(); Show(false); }
                 if (dist >= countFrom) StartCoroutine(PushBack());
                 return;
             }
 
-            if (c.Stage >= ChildStage.Helping)
-            {
-                // Em giúp: thì thầm cảnh báo khi người chơi đi vào sương; quá 16 m là bóng tay con quỷ
-                if (dist > 0.5f && Time.time > warnT) { warnT = Time.time + 18f; BlackwoodHUD.Subtitle(T.Get("cycle.annie_warn"), 3f); }
-                if (dist >= caughtFrom) StartCoroutine(Catch(true));
-                return;
-            }
+            bool helping = c.Stage >= ChildStage.Helping;
+            // Sau khi được giải trói: em thì thầm báo ngay khi người chơi đi vào sương
+            if (helping && dist > 0.5f && Time.time > warnT) { warnT = Time.time + 18f; BlackwoodHUD.Subtitle(T.Get("cycle.annie_warn"), 3f); }
 
             if (dist >= caughtFrom) { StartCoroutine(Catch(false)); return; }
             if (!counting)
@@ -95,9 +105,9 @@ namespace Blackwood.Cycle
             countT -= Time.deltaTime;
             if (countT <= 0f)
             {
-                count++; countT = countStep;
+                count++; countT = countStep * (helping ? 1.6f : 1f);
                 if (count > 10) { StartCoroutine(Catch(false)); return; }
-                BlackwoodHUD.Subtitle("Annie: " + T.Get("cycle.annie_count." + count), countStep);
+                BlackwoodHUD.Subtitle("Annie: " + T.Get("cycle.annie_count." + count), countT);
             }
         }
 
@@ -119,6 +129,7 @@ namespace Blackwood.Cycle
             var dir = (fwd.normalized + outward * 1.4f).normalized;
             var p = player.transform.position + dir * 5.5f + Vector3.up * 3f;
             if (Physics.Raycast(p, Vector3.down, out var h, 8f, ~0, QueryTriggerInteraction.Ignore)) p = h.point; else p.y -= 3f;
+            p.y += 1.15f; // đốm sáng lơ lửng ngang tầm một đứa trẻ
             transform.position = immediate ? p : Vector3.Lerp(transform.position, p, Time.deltaTime * 2f);
             var look = player.transform.position - transform.position; look.y = 0f;
             if (look.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(look);
@@ -130,9 +141,25 @@ namespace Blackwood.Cycle
             foreach (var col in GetComponents<Collider>()) col.enabled = on;
         }
 
+        void Flicker(float k)
+        {
+            if (wispLight == null) return;
+            wispLight.intensity = Mathf.Lerp(wispLight.intensity, 1.2f * k * (0.7f + 0.3f * Mathf.PerlinNoise(Time.time * 3f, 0.3f)), Time.deltaTime * 8f);
+        }
+
         IEnumerator Catch(bool demonHand)
         {
             catching = true; counting = false;
+            // v11: con quỷ là kẻ bắt — hiện ra ngay sau lưng
+            if (DemonAI.Instance != null)
+            {
+                Show(false);
+                if (FiveDaysDirector.Instance != null) FiveDaysDirector.Instance.LastCatcher = childKey;
+                DemonAI.Instance.Ambush();
+                yield return new WaitForSeconds(3f);
+                catching = false;
+                yield break;
+            }
             if (voiceSource != null && screamClip != null) voiceSource.PlayOneShot(screamClip);
             player.SetControlEnabled(false);
             GameEvents.RaisePlayerCaught();
@@ -168,9 +195,10 @@ namespace Blackwood.Cycle
             while (t < 3f && visualRoot != null)
             {
                 t += Time.deltaTime;
-                var dir = to - transform.position; dir.y = 0f;
-                if (dir.sqrMagnitude > 0.05f) { transform.rotation = Quaternion.LookRotation(dir); transform.position += dir.normalized * 3.2f * Time.deltaTime; }
+                var dir = to - transform.position;
+                if (dir.sqrMagnitude > 0.05f) transform.position += dir.normalized * 6f * Time.deltaTime; // bay vụt về hốc cây sồi
                 if (animator != null) animator.SetFloat("Speed", 3.2f / 0.6f);
+                Flicker(2.4f);
                 yield return null;
             }
             if (animator != null) animator.SetFloat("Speed", 0f);
@@ -212,6 +240,7 @@ namespace Blackwood.Cycle
                 BlackwoodHUD.Subtitle(StoryText.CounterEffect(sd), 4.5f);
                 appeasedUntil = Time.time + appeasedFor;
                 StartCoroutine(RunHome());
+                if (DemonAI.Instance != null) DemonAI.Instance.LoseTrack();
             }
             else
             {

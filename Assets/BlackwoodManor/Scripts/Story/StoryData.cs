@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Blackwood.Story
 {
-    // Dữ liệu kịch bản v10 ("Năm Ngày ở Blackwood") đọc từ Docs/Blackwood/story_data_v10.json,
+    // Dữ liệu kịch bản v11 ("Năm Ngày ở Blackwood", 2 quái + 5 hồn ma hiền) đọc từ Docs/Blackwood/story_data_v11.json,
     // file này sinh từ Tools/Story (nguồn duy nhất của kịch bản). Không sửa tay asset — sửa Tools/Story rồi nhập lại.
 
     [Serializable] public class StoryZone { public string key; public string name; }
@@ -29,6 +29,8 @@ namespace Blackwood.Story
         public string key, name, shortName, element, zone;
         public int age;
         public string trait, deathDate, death, savedFor, look, hunt;
+        [Tooltip("v11: cách đốm sáng của em xuất hiện")] public string appear;
+        [Tooltip("v11: màu đốm sáng theo hành")] public string wispColor;
         public List<StoryClue> clues = new List<StoryClue>();
         public string dream;
         public StoryRelic relic = new StoryRelic();
@@ -101,6 +103,16 @@ namespace Blackwood.Story
         public float kidSpeedBonus;
     }
 
+    [Serializable]
+    public class StoryMonster
+    {
+        public string key, name;
+        public List<string> zones = new List<string>();
+        public string senses, cannot, escape;
+        public List<string> counters = new List<string>();
+        public string habit, look, fate;
+    }
+
     [Serializable] public class StoryEndingToken { public string item, origin, how; }
 
     /// <summary>Toàn bộ dữ liệu kịch bản cho game (một asset: Data/Story/BW_StoryData.asset).</summary>
@@ -151,6 +163,10 @@ namespace Blackwood.Story
         public List<StoryPickupLine> pickupLines = new List<StoryPickupLine>();
         public List<StoryAchievement> achievements = new List<StoryAchievement>();
         public List<StoryLine> motif = new List<StoryLine>();
+        [Header("v11: hai quái")] public List<StoryMonster> monsters = new List<StoryMonster>();
+        public List<StoryLine> peakeLines = new List<StoryLine>();
+        public string peakeFreedWhen;
+        public StoryMonster Monster(string key) => monsters.Find(m => m.key == key);
 
         public StoryChild Child(string key) => children.Find(c => c.key == key);
         public string ZoneName(string key) { var z = zones.Find(x => x.key == key); return z != null ? z.name : key; }

@@ -29,10 +29,10 @@ MonoBehaviour:
   rushOnChime: 0
   rainSpeedFactor: 1
   counterEffect: 0
-  counterStun: 20
+  counterStun: 40
   counterConsumes: 
   resolveWhere: 0
-  resolveDelay: 12
+  resolveDelay: 30
   resolveNeedsRain: 0
   wishGivenOnResolve: 0
   bodyScale: 0.6

@@ -130,5 +130,19 @@ namespace Blackwood.Cycle
             if (previousChildStage >= ChildStage.Helping) raw += PreviousHelping;
             return 1f + Math.Min(Cap, raw);
         }
+
+        /// <summary>
+        /// v11: hệ số tốc độ của QUÁI (Bà Peake / con quỷ) khi đang ở khu của em này — cộng dồn theo việc người chơi làm trong khu,
+        /// +10% đêm 4–5, −15% nếu em đã được giải trói (giai đoạn 3 trở lên); trần +45%.
+        /// </summary>
+        public float MonsterMultiplier(int day, ChildStage stage, float difficultyBonus = 0f)
+        {
+            float raw = Accumulated + difficultyBonus;
+            if (day >= 4) raw += LateNights;
+            if (stage >= ChildStage.Helping) raw += Released;
+            return 1f + Math.Max(Released, Math.Min(Cap, raw));
+        }
+
+        public const float Released = -0.15f;
     }
 }

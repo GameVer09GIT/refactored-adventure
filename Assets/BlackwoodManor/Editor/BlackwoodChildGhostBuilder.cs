@@ -12,10 +12,10 @@ using GB = Blackwood.EditorTools.BlackwoodGreyboxBuilder;
 namespace Blackwood.EditorTools
 {
     /// <summary>
-    /// Dựng năm hồn ma trẻ con của chế độ Năm Ngày (kịch bản v10) cùng toàn bộ đạo cụ, manh mối, món khắc chế, kỷ vật, vật nguyện vọng,
-    /// lối tắt của Toby, cửa 5 dấu ấn + xích nắp hầm, Sảnh Tế với con quỷ (đêm cuối), trại Julian ở Nhà Hale, kho dụng cụ, giếng,
-    /// xích đu, trạm gác, đèn đường, mưa. Lưới các em: Tools/Blender/child_body.py → BW_Child_&lt;Tên&gt;.fbx (thiếu thì tạm dùng
-    /// thân civilian_girl phủ vật liệu ma). Đạo cụ: Tools/Blender/v10_props.py → BW10_*.fbx.
+    /// Dựng chế độ Năm Ngày (kịch bản v11): năm em là ĐỐM SÁNG hiền (không hình người) cùng toàn bộ đạo cụ, manh mối, vật gọi hồn,
+    /// kỷ vật, vật nguyện vọng; hai con quái (Bà Peake trong nhà + dưới đất — dùng lại BW_Housekeeper; con quỷ ngoài trời — DemonAI);
+    /// lối tắt của Toby, cửa 5 dấu ấn + xích nắp hầm, Sảnh Tế (đêm cuối), trại Julian ở Nhà Hale, kho dụng cụ, giếng, xích đu, trạm gác,
+    /// đèn đường, mưa. Đạo cụ: model Poly Haven (CC0, BlackwoodPolyHaven) khi có, còn lại Tools/Blender/v10_props.py → BW10_*.fbx.
     /// </summary>
     public static class BlackwoodChildGhostBuilder
     {
@@ -37,6 +37,7 @@ namespace Blackwood.EditorTools
         public static string Build(Transform root)
         {
             rep = new List<string>();
+            peakeGF.Clear(); peakeF2.Clear(); peakeUnder.Clear(); demonRoute.Clear(); kidsRoom = null; pathLamps = null;
             var g = new GameObject("BW_Children").transform;
             g.SetParent(root);
             props = new GameObject("BW_FiveDaysWorld").transform;
@@ -61,11 +62,13 @@ namespace Blackwood.EditorTools
             BuildHale();
             BuildFinalNight();
             BuildWorldFX();
+            BuildDemon(g);
             var dir = Object.FindFirstObjectByType<FiveDaysDirector>(FindObjectsInactive.Include);
             if (dir != null)
             {
                 var classic = ClassicOnly();
                 FiveDaysDirector.SetClassicOnly(dir, classic, new[] { props.gameObject });
+                BuildPeake(g, dir);
                 EditorUtility.SetDirty(dir);
                 rep.Add($"classicOnly {classic.Length}");
             }
@@ -125,101 +128,151 @@ namespace Blackwood.EditorTools
             return dst;
         }
 
-        struct Body { public GameObject root; public Transform visual, head; public Animator anim; }
+        struct Wisp { public GameObject root; public Transform visual; public Light light; public ParticleSystem motes; public Renderer core; }
 
-        /// <summary>Dựng thân em trên khung xương civilian_girl (lưới TRELLIS.2 nếu có, không thì thân gốc phủ vật liệu ma).</summary>
-        static Body MakeBody(Transform parent, string name, Color tint, float smooth, float scale)
+        /// <summary>Đốm sáng của một em (v11): lõi phát sáng nhỏ + quầng sáng mềm + hạt bụi sáng + đèn điểm màu theo hành.</summary>
+        static Wisp MakeWisp(Transform parent, string name, Color c, bool embers = false, float size = 1f)
         {
-            string fbxPath = Copy("BW_Child_" + name + ".fbx", ModelDir);
-            string texPath = Copy("T_CH_" + name + "_A.png", TexDir);
             BlackwoodDataBuilder.EnsureFolder(MatDir);
-            var b = new Body { root = new GameObject("BW_Child_" + name) };
-            b.root.transform.SetParent(parent);
-            b.visual = new GameObject("VisualRoot").transform; b.visual.SetParent(b.root.transform, false);
-            var girl = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/civilian_girl/Prefabs/civilian_girl.prefab"), b.visual);
-            girl.name = "Body_" + name;
-            PrefabUtility.UnpackPrefabInstance(girl, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            girl.transform.localPosition = Vector3.zero; girl.transform.localRotation = Quaternion.identity; girl.transform.localScale = Vector3.one;
-            foreach (var mb in girl.GetComponentsInChildren<MonoBehaviour>(true)) if (mb == null || !(mb is Animator)) Object.DestroyImmediate(mb);
-            foreach (var c in girl.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
-            var bone = new Dictionary<string, Transform>();
-            foreach (var t in girl.GetComponentsInChildren<Transform>(true)) if (!bone.ContainsKey(t.name)) bone[t.name] = t;
-            Transform pelvis = bone.TryGetValue("pelvis", out var pv) ? pv : girl.transform;
-
-            if (fbxPath != null)
-            {
-                foreach (var r in girl.GetComponentsInChildren<Renderer>(true)) Object.DestroyImmediate(r.gameObject);
-                var imp = (ModelImporter)AssetImporter.GetAtPath(fbxPath);
-                imp.animationType = ModelImporterAnimationType.Generic; imp.importAnimation = false;
-                imp.materialImportMode = ModelImporterMaterialImportMode.None; imp.isReadable = true;
-                imp.importBlendShapes = false; imp.importNormals = ModelImporterNormals.Import; imp.SaveAndReimport();
-                Texture2D tex = null;
-                if (texPath != null)
-                {
-                    var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
-                    ti.sRGBTexture = true; ti.maxTextureSize = 4096; ti.textureCompression = TextureImporterCompression.CompressedHQ; ti.anisoLevel = 4;
-                    ti.SaveAndReimport(); tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
-                }
-                var mat = Mat(MatDir + "/M_CH_" + name + ".mat", tex, tint, smooth);
-                // Gắn lưới từ FBX vào xương của bản civilian_girl (bindpose = khung xương trong FBX, cùng hệ gốc)
-                var inst = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath));
-                inst.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); inst.transform.localScale = Vector3.one;
-                try
-                {
-                    foreach (var src in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    {
-                        var sm = src.sharedMesh; var sb = src.bones; var sbind = sm.bindposes;
-                        if (sb.Length == 0) continue;
-                        var instInv = inst.transform.worldToLocalMatrix;
-                        Matrix4x4 Ld = instInv * sb[0].localToWorldMatrix * sbind[0];
-                        var nb = new Transform[sb.Length]; var nbind = new Matrix4x4[sb.Length]; int missing = 0;
-                        for (int i = 0; i < sb.Length; i++)
-                        {
-                            if (sb[i] == null || !bone.TryGetValue(sb[i].name, out var ob)) { missing++; ob = pelvis; }
-                            nb[i] = ob;
-                            nbind[i] = (sb[i] != null ? instInv * sb[i].localToWorldMatrix : Matrix4x4.identity).inverse * Ld;
-                        }
-                        var mesh = Object.Instantiate(sm); mesh.name = "CH_" + name; mesh.bindposes = nbind; mesh.RecalculateBounds();
-                        string mp = ModelDir + "/CH_" + name + ".asset";
-                        AssetDatabase.DeleteAsset(mp); AssetDatabase.CreateAsset(mesh, mp);
-                        var go = new GameObject("CH_" + name); go.transform.SetParent(girl.transform, false);
-                        var smr = go.AddComponent<SkinnedMeshRenderer>();
-                        smr.sharedMesh = mesh; smr.bones = nb; smr.rootBone = pelvis; smr.sharedMaterial = mat;
-                        smr.updateWhenOffscreen = false; smr.localBounds = new Bounds(Vector3.zero, new Vector3(3f, 3f, 3f)); smr.quality = SkinQuality.Bone4;
-                        rep.Add($"{name} {mesh.vertexCount}v" + (missing > 0 ? $" (thiếu {missing} xương)" : ""));
-                    }
-                }
-                finally { Object.DestroyImmediate(inst); }
-            }
-            else
-            {
-                // Chưa có lưới riêng: thân civilian_girl phủ vật liệu ma theo màu của em (tạm, đợi TRELLIS.2)
-                int k = 0;
-                foreach (var r in girl.GetComponentsInChildren<Renderer>(true))
-                {
-                    var mats = r.sharedMaterials;
-                    for (int i = 0; i < mats.Length; i++)
-                    {
-                        if (mats[i] == null) continue;
-                        string mp = MatDir + $"/M_CH_{name}_Temp{k++}.mat";
-                        var m = AssetDatabase.LoadAssetAtPath<Material>(mp);
-                        if (m == null) { m = new Material(mats[i]); AssetDatabase.CreateAsset(m, mp); } else m.CopyPropertiesFromMaterial(mats[i]);
-                        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * tint * 0.85f);
-                        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-                        BlackwoodMaterialUtil.Validate(m); EditorUtility.SetDirty(m);
-                        mats[i] = m;
-                    }
-                    r.sharedMaterials = mats;
-                }
-                rep.Add($"WARN {name}: chưa có BW_Child_{name}.fbx — tạm dùng thân civilian_girl");
-            }
-            girl.transform.localScale = Vector3.one * scale;
-            b.anim = girl.GetComponent<Animator>() ?? girl.AddComponent<Animator>();
-            b.anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/BlackwoodManor/Animation/BW_Housekeeper.controller");
-            b.anim.applyRootMotion = false; b.anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            b.head = bone.TryGetValue("head", out var hd) ? hd : girl.transform;
-            return b;
+            var w = new Wisp { root = new GameObject("BW_Wisp_" + name) };
+            w.root.transform.SetParent(parent);
+            w.visual = new GameObject("VisualRoot").transform; w.visual.SetParent(w.root.transform, false);
+            // lõi
+            var core = GameObject.CreatePrimitive(PrimitiveType.Sphere); core.name = "Core";
+            Object.DestroyImmediate(core.GetComponent<Collider>());
+            core.transform.SetParent(w.visual, false); core.transform.localScale = Vector3.one * 0.11f * size;
+            var cm = WispCoreMat(name, c);
+            var cr = core.GetComponent<MeshRenderer>(); cr.sharedMaterial = cm; cr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; cr.receiveShadows = false;
+            w.core = cr;
+            // quầng sáng + hạt
+            var glowMat = WispGlowMat();
+            w.motes = Motes(w.visual, "Motes", c, glowMat, embers, size);
+            Halo(w.visual, "Halo", c, glowMat, size);
+            // đèn
+            var lg = new GameObject("WispLight"); lg.transform.SetParent(w.visual, false);
+            var L = lg.AddComponent<Light>(); L.type = LightType.Point; L.color = Color.Lerp(c, Color.white, 0.15f); L.range = 4.2f * size; L.intensity = 1.4f; L.shadows = LightShadows.None;
+            w.light = L;
+            return w;
         }
+
+        static Material WispCoreMat(string name, Color c)
+        {
+            string path = MatDir + "/M_Wisp_" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); } else m.shader = sh;
+            m.SetColor("_BaseColor", Color.Lerp(c, Color.white, 0.2f)); m.SetFloat("_Smoothness", 0.2f); m.SetFloat("_Metallic", 0f);
+            BlackwoodMaterialUtil.Emissive(m, Color.Lerp(c, Color.white, 0.12f) * 3.2f); // đậm màu hành, không cháy trắng
+            BlackwoodMaterialUtil.Validate(m); EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Vật liệu hạt cộng sáng với chấm tròn mềm (texture sinh một lần).</summary>
+        static Material WispGlowMat()
+        {
+            string tp = TexDir + "/T_WispDot.png";
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(tp) == null)
+            {
+                BlackwoodDataBuilder.EnsureFolder(TexDir);
+                const int N = 128; var t = new Texture2D(N, N, TextureFormat.RGBA32, false);
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float d = new Vector2(x - N / 2f + 0.5f, y - N / 2f + 0.5f).magnitude / (N / 2f);
+                    float a = Mathf.Clamp01(1f - d); a = a * a * (3f - 2f * a); a *= a;
+                    t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+                t.Apply();
+                BlackwoodDataBuilder.WriteBytesIfChanged(tp, t.EncodeToPNG()); Object.DestroyImmediate(t);
+                AssetDatabase.ImportAsset(tp, ImportAssetOptions.ForceUpdate);
+                var ti = (TextureImporter)AssetImporter.GetAtPath(tp); ti.alphaIsTransparency = true; ti.mipmapEnabled = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport();
+            }
+            string path = MatDir + "/M_WispGlow.mat";
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); } else m.shader = sh;
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(tp)); m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 2f); // trong suốt, cộng sáng
+            m.SetFloat("_ZWrite", 0f); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            BlackwoodMaterialUtil.Validate(m); EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static ParticleSystem Motes(Transform parent, string n, Color c, Material mat, bool embers, float size)
+        {
+            var go = new GameObject(n); go.transform.SetParent(parent, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.playOnAwake = true; main.startLifetime = new ParticleSystem.MinMaxCurve(embers ? 1.0f : 1.4f, embers ? 1.8f : 2.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.02f, embers ? 0.25f : 0.08f); main.startSize = new ParticleSystem.MinMaxCurve(0.025f * size, 0.07f * size);
+            main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(c, Color.white, 0.4f), c); main.maxParticles = 120;
+            main.simulationSpace = ParticleSystemSimulationSpace.World; main.gravityModifier = embers ? -0.08f : -0.01f;
+            var em = ps.emission; em.rateOverTime = 14f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.07f * size;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                                                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            col.color = gr;
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.2f));
+            var noise = ps.noise; noise.enabled = true; noise.strength = embers ? 0.35f : 0.18f; noise.frequency = 0.8f; noise.scrollSpeed = 0.3f;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            return ps;
+        }
+
+        static void Halo(Transform parent, string n, Color c, Material mat, float size)
+        {
+            var go = new GameObject(n); go.transform.SetParent(parent, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.playOnAwake = true; main.startLifetime = 1.6f; main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.42f * size, 0.6f * size); main.maxParticles = 6;
+            var hc = c; hc.a = 0.42f; main.startColor = hc; main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            var em = ps.emission; em.rateOverTime = 3f;
+            var sh = ps.shape; sh.enabled = false;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                                                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.4f), new GradientAlphaKey(0f, 1f) });
+            col.color = gr;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        // =====================================================================
+        // Model Poly Haven (CC0): đặt đáy vật vào điểm cho trước, giữ nguyên xoay/tỉ lệ gốc của FBX (gốc thường có scale 100 / xoay −90°).
+        static GameObject PH(string id, Transform parent, Vector3 pos, float yaw, float scale = 1f, int collider = 0, string rename = null, string keepChild = null, bool centerXZ = true)
+        {
+            var src = BlackwoodPolyHaven.Model(id);
+            if (src == null) { rep.Add("WARN thiếu Poly Haven " + id); return null; }
+            var wrap = new GameObject(rename ?? "PH_" + id);
+            wrap.transform.SetParent(parent, true);
+            wrap.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            wrap.transform.localScale = Vector3.one * scale;
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src, wrap.transform);
+            inst.transform.localPosition = Vector3.zero;
+            if (!string.IsNullOrEmpty(keepChild))
+                foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) if (!r.name.Contains(keepChild)) r.enabled = false;
+            foreach (var t in wrap.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            var rs = inst.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
+            if (rs.Length > 0)
+            {
+                var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                inst.transform.position += new Vector3(centerXZ ? pos.x - b.center.x : 0f, pos.y - b.min.y, centerXZ ? pos.z - b.center.z : 0f);
+                if (collider > 0)
+                {
+                    b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                    var bc = wrap.AddComponent<BoxCollider>();
+                    bc.center = wrap.transform.InverseTransformPoint(b.center);
+                    var sz = Quaternion.Inverse(wrap.transform.rotation) * b.size;
+                    bc.size = new Vector3(Mathf.Abs(sz.x), Mathf.Abs(sz.y), Mathf.Abs(sz.z)) / Mathf.Max(0.0001f, scale);
+                    bc.isTrigger = collider == 2;
+                }
+            }
+            return wrap;
+        }
+
+        /// <summary>Model Poly Haven nếu có, không thì model Blender BW10_*.</summary>
+        static GameObject PHOr(string id, string fallback, Transform parent, Vector3 pos, float yaw, float scale, float fallbackScale = 1f, int collider = 0, string rename = null, string keepChild = null)
+            => BlackwoodPolyHaven.Model(id) != null ? PH(id, parent, pos, yaw, scale, collider, rename, keepChild) : Prop(fallback, parent, pos, yaw, fallbackScale, collider, rename);
 
         static AudioSource Src(Transform parent, string n, bool loop, AudioClip clip = null, float maxDist = 18f)
         {
@@ -242,26 +295,34 @@ namespace Blackwood.EditorTools
             return cfg;
         }
 
-        /// <summary>Hồn ma săn trên NavMesh (Ollie, Rosie, Toby, Henry).</summary>
-        static ChildGhostAI Hunter(Transform parent, string key, string name, Color tint, ChildGhostConfig cfg, ChildZone zone, Vector3[] wpRaw, int areaMask, Transform porchPt,
-                                   AudioClip loop, AudioClip sob)
+        /// <summary>Đốm sáng của một em (Ollie, Rosie, Toby, Henry): lượn quanh chỗ em ở, báo khi quái tới, hiện rõ khi dùng vật gọi hồn.</summary>
+        static ChildGhostAI SpawnWisp(Transform parent, string key, string name, Color c, ChildGhostConfig cfg, ChildZone zone, Vector3[] homePts, Transform porchPt,
+                                      ChildGhostAI.Hunter hunter, float hover, AudioClip loop, AudioClip sob, bool embers = false, float size = 1f)
         {
-            var b = MakeBody(parent, name, tint, 0.72f, cfg.bodyScale);
-            var agent = b.root.AddComponent<NavMeshAgent>();
-            agent.radius = 0.25f; agent.height = 1.3f; agent.baseOffset = 0f; agent.angularSpeed = 360f; agent.acceleration = 12f;
-            b.root.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
-            var cap = b.root.AddComponent<CapsuleCollider>(); cap.isTrigger = true; cap.center = new Vector3(0f, 0.65f, 0f); cap.height = 1.3f; cap.radius = 0.32f;
-            var loopSrc = Src(b.root.transform, "Loop", true, loop ?? BlackwoodAudioSynth.Load("sfx_scare_whispers"));
-            var voiceSrc = Src(b.root.transform, "Voice", false);
-            var wps = Waypoints(parent, name, wpRaw, areaMask);
-            b.root.transform.position = wps.Length > 0 ? wps[0].position : wpRaw[0];
-            var ai = b.root.AddComponent<ChildGhostAI>();
-            ai.Configure(key, cfg, wps, b.anim, b.head, b.visual, zone, porchPt, loopSrc, voiceSrc,
-                         BlackwoodAudioSynth.Load("sfx_jumpscare"), sob ?? BlackwoodAudioSynth.Load("sfx_radio_cry_loop"));
+            var w = MakeWisp(parent, name, c, embers, size);
+            var col = w.root.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 0.5f;
+            var loopSrc = Src(w.root.transform, "Loop", true, loop ?? BlackwoodAudioSynth.Load("sfx_scare_whispers"), 12f); loopSrc.transform.localPosition = Vector3.zero;
+            var voiceSrc = Src(w.root.transform, "Voice", false, null, 22f); voiceSrc.transform.localPosition = Vector3.zero;
+            var wpRoot = new GameObject("Home_" + name).transform; wpRoot.SetParent(parent);
+            var wps = new List<Transform>();
+            foreach (var p in homePts) { var t = new GameObject("H_" + wps.Count.ToString("00")).transform; t.SetParent(wpRoot); t.position = p; wps.Add(t); }
+            w.root.transform.position = homePts[0] + Vector3.up * hover;
+            var ai = w.root.AddComponent<ChildGhostAI>();
+            ai.Configure(key, cfg, wps.ToArray(), w.visual, w.light, w.motes, w.core, zone, porchPt, hunter, hover, c, loopSrc, voiceSrc,
+                         BlackwoodAudioSynth.Load("sfx_wisp_warn") ?? BlackwoodAudioSynth.Load("sfx_scare_knock"), sob ?? BlackwoodAudioSynth.Load("sfx_radio_cry_loop"));
             EditorUtility.SetDirty(ai);
-            rep.Add($"{name}: {wps.Length} waypoints");
+            rep.Add($"{name}: đốm sáng, {wps.Count} điểm quanh nhà");
             return ai;
         }
+
+        /// <summary>Luật v11 chung cho mọi em: vật gọi hồn làm hiện rõ 30 giây (Toby 40), không săn.</summary>
+        static void WispRules(ChildGhostConfig c, float reveal, float resolveDelay)
+        {
+            c.counterEffect = ChildGhostConfig.CounterEffect.Stun; c.counterStun = reveal; c.resolveDelay = resolveDelay; c.rushOnChime = false;
+        }
+
+        static readonly Color OllieC = new Color(0.25f, 0.55f, 1f), AnnieC = new Color(0.45f, 1f, 0.4f), RosieC = new Color(1f, 0.5f, 0.12f),
+                              TobyC = new Color(0.85f, 0.65f, 0.3f), HenryC = new Color(0.86f, 0.9f, 1f);
 
         static Transform[] Waypoints(Transform parent, string name, Vector3[] raw, int areaMask)
         {
@@ -376,11 +437,8 @@ namespace Blackwood.EditorTools
         // Ollie (Thủy) — tầng trệt dinh thự
         static void BuildOllie(Transform g, Transform porchPt)
         {
-            var cfg = Config("Ollie", null, c => { c.navRule = ChildGhostConfig.NavRule.GroundFloorOnly; c.counterEffect = ChildGhostConfig.CounterEffect.Stun; c.resolveWhere = ChildGhostConfig.ResolveWhere.AtGhost; c.counterConsumes = ""; c.resolveNeedsRain = false; c.wishGivenOnResolve = false; c.rushOnChime = false; });
+            var cfg = Config("Ollie", null, c => { c.navRule = ChildGhostConfig.NavRule.GroundFloorOnly; WispRules(c, 30f, 0f); c.resolveWhere = ChildGhostConfig.ResolveWhere.AtGhost; c.counterConsumes = ""; c.resolveNeedsRain = false; c.wishGivenOnResolve = false; });
             var zone = new ChildZone { include = new[] { new Bounds(new Vector3(87f, 12f, 17.6f), new Vector3(50f, 5f, 26.8f)) } };
-            var wps = new[] { new Vector3(72.7f, GF, 21.5f), new Vector3(76.5f, GF, 25f), new Vector3(72.7f, GF, 15.5f), new Vector3(72.7f, GF, 10.5f),
-                              new Vector3(80f, GF, 12f), new Vector3(86.7f, GF, 17.5f), new Vector3(86.7f, GF, 11f), new Vector3(96f, GF, 12f) };
-            Hunter(g, "ollie", "Ollie", new Color(0.86f, 0.9f, 1f), cfg, zone, wps, NoFloor2, porchPt, null, null);
 
             var p = Group("Props_Ollie");
             var paper = PropMat("M_PaperOld") ?? Flat("M_CH_Paper", new Color(0.78f, 0.73f, 0.6f), 0.05f);
@@ -392,9 +450,9 @@ namespace Blackwood.EditorTools
             Blocker(tank.transform, "Col_W", tankPos + new Vector3(-0.74f, 0.45f, 0), new Vector3(0.12f, 0.92f, 0.8f));
             Blocker(tank.transform, "Col_E", tankPos + new Vector3(0.74f, 0.45f, 0), new Vector3(0.12f, 0.92f, 0.8f));
             var lid = Prop("BW10_TankLid", tank.transform, tankPos + new Vector3(0.28f, 0.93f, 0.02f), 9f, 1f, 0, "Lid");
-            var boat = Prop("BW10_ToyBoat", tank.transform, tankPos + new Vector3(-0.42f, 0.625f, -0.08f), 25f, 1f, 0, "Ollie_Boat");
+            var boat = PHOr("ship_pinnace", "BW10_ToyBoat", tank.transform, tankPos + new Vector3(-0.42f, 0.625f, -0.08f), 25f, 0.0085f, 1f, 0, "Ollie_Boat");
             Spot(tank.transform, "Relic_Boat", boat.transform.position + Vector3.up * 0.1f, new Vector3(0.5f, 0.35f, 0.42f)).Add("ollie", StoryClueSpot.Kind.Relic, 0, boat);
-            var shellOnRim = Prop("BW10_SeaShell", tank.transform, tankPos + new Vector3(0.62f, 0.93f, -0.4f), 40f, 1f, 0, "Delivered_Shell");
+            var shellOnRim = PHOr("lambis_shell", "BW10_SeaShell", tank.transform, tankPos + new Vector3(0.62f, 0.93f, -0.4f), 40f, 1.1f, 1f, 0, "Delivered_Shell");
             Spot(tank.transform, "Clue_Scratches", lid.transform.position + Vector3.up * 0.08f, new Vector3(0.95f, 0.3f, 0.95f))
                 .Add("henry", StoryClueSpot.Kind.WishDeliver, 0, shellOnRim)   // vỏ ốc của Henry cho Ollie
                 .Add("ollie", StoryClueSpot.Kind.Clue, 1, null);
@@ -404,7 +462,7 @@ namespace Blackwood.EditorTools
             Spot(p, "Clue_Diary_1812", diaryPos + Vector3.up * 0.1f, new Vector3(0.5f, 0.3f, 0.5f)).Add("ollie", StoryClueSpot.Kind.Clue, 0, null);
             // ---- va li + túi đất mộ mẹ (Tiền Sảnh, cạnh tủ áo khoác)
             var casePos = FloorSpot(new Vector3(91.5f, GF, 7.9f), new Vector3(0.7f, 0.5f, 0.3f), GF);
-            Prop("BW10_Suitcase", p, casePos, 90f, 1f, 1, "Ollie_Suitcase");
+            PHOr("vintage_suitcase", "BW10_Suitcase", p, casePos, 90f, 0.85f, 1f, 1, "Ollie_Suitcase", "vintage_suitcase_02");
             Spot(p, "Clue_Suitcase", casePos + new Vector3(0, 0.5f, 0), new Vector3(0.75f, 0.45f, 0.5f)).Add("ollie", StoryClueSpot.Kind.Clue, 2, null);
             var sack = Prop("BW10_SoilSack", p, casePos + new Vector3(0.1f, 0f, 0.42f), 0f, 1f, 0, "Ollie_SoilSack");
             Spot(p, "Counter_Soil", sack.transform.position + Vector3.up * 0.1f, new Vector3(0.35f, 0.3f, 0.35f)).Add("ollie", StoryClueSpot.Kind.Counter, 0, sack);
@@ -419,6 +477,12 @@ namespace Blackwood.EditorTools
             var drawPos = FloorSpot(new Vector3(70.2f, GF, 22.0f), new Vector3(0.4f, 0.1f, 0.4f), GF, allowUnder: true);
             var drawing = BoxW(p, "Ollie_Drawing", drawPos + new Vector3(0, 0.004f, 0), new Vector3(0.3f, 0.004f, 0.22f), paper, false);
             Spot(p, "Wish_Drawing", drawPos + Vector3.up * 0.1f, new Vector3(0.5f, 0.3f, 0.5f)).Add("ollie", StoryClueSpot.Kind.WishItem, 0, drawing.gameObject);
+            // ---- đốm sáng xanh lam: hay đậu bên mép bể nước, lượn giữa Nhà Bếp và Phòng Ăn
+            var home = new[] { tankPos + new Vector3(0.2f, 0.95f, 0f), new Vector3(70.2f, GF, 21.0f), new Vector3(72.7f, GF, 18.5f), new Vector3(76.5f, GF, 24f), new Vector3(72.7f, GF, 13.5f) };
+            for (int i = 1; i < home.Length; i++) home[i] = Snap(home[i], 1f);
+            SpawnWisp(g, "ollie", "Ollie", OllieC, cfg, zone, home, porchPt, ChildGhostAI.Hunter.Peake, 0.9f, BlackwoodAudioSynth.Load("sfx_wisp_water_loop"), null);
+            peakeGF.AddRange(new[] { new Vector3(72.7f, GF, 21.5f), new Vector3(76.5f, GF, 25f), new Vector3(72.7f, GF, 15.5f), new Vector3(72.7f, GF, 10.5f),
+                                     new Vector3(80f, GF, 12f), new Vector3(86.7f, GF, 17.5f), new Vector3(86.7f, GF, 11f), new Vector3(96f, GF, 12f), new Vector3(102.7f, GF, 13.5f) });
             rep.Add($"Ollie: tank {tankPos:F1}, diary {diaryPos:F1}, suitcase {casePos:F1}, ledger {ledgerPos:F1} ({(inside != null ? "trong két" : "cạnh két")}), drawing {drawPos:F1}");
         }
 
@@ -426,9 +490,9 @@ namespace Blackwood.EditorTools
         // Annie (Mộc) — mép sương và màn sương
         static void BuildAnnie(Transform g, Transform porchPt)
         {
-            var b = MakeBody(g, "Annie", new Color(0.92f, 0.95f, 1f), 0.6f, 0.56f);
-            var col = b.root.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 4f; col.center = new Vector3(0, 0.8f, 0);
-            var voice = Src(b.root.transform, "Voice", false, null, 30f);
+            var b = MakeWisp(g, "Annie", AnnieC, false, 0.8f);
+            var col = b.root.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 4f;
+            var voice = Src(b.root.transform, "Voice", false, null, 30f); voice.transform.localPosition = Vector3.zero;
 
             var p = Group("Props_Annie");
             // ---- cây sồi già ở mép sương phía tây, ngoài nhà kính (cây cổ thụ khô của Flooded Grounds)
@@ -489,8 +553,18 @@ namespace Blackwood.EditorTools
             var gatePt = new GameObject("FogPushPoint").transform; gatePt.SetParent(p);
             gatePt.SetPositionAndRotation(Snap(gate + Vector3.forward * 3f, 2f), Quaternion.Euler(0f, 0f, 0f));
             var game = b.root.AddComponent<AnnieFogGame>();
-            game.Configure("annie", b.visual, b.anim, gatePt, oak, voice, BlackwoodAudioSynth.Load("ghost_scare_01"), BlackwoodAudioSynth.Load("sfx_jumpscare"));
+            game.Configure("annie", b.visual, null, gatePt, oak, voice, BlackwoodAudioSynth.Load("ghost_scare_01"), BlackwoodAudioSynth.Load("sfx_jumpscare"));
             game.SetPorch(porchPt);
+            var restPt = new GameObject("Annie_Perch").transform; restPt.SetParent(p); restPt.position = seat;
+            game.SetWisp(restPt, b.light);
+            // ---- mép sương: gốc cây chết, rễ cây, đá rêu quanh cây sồi và xích đu (không khối)
+            var edge = Group("FogEdge_Dressing");
+            PH("dead_tree_trunk_02", edge, Snap(trunk + Quaternion.Euler(0, -70f, 0) * toYard * 6.5f, 3f), 37f, 1f, 1, "Edge_DeadTrunk_A");
+            PH("dead_tree_trunk", edge, Snap(trunk + Quaternion.Euler(0, 120f, 0) * toYard * 5f, 3f), 113f, 1f, 1, "Edge_DeadTrunk_B");
+            PH("root_cluster_01", edge, Snap(trunk + Quaternion.Euler(0, 40f, 0) * toYard * 1.6f, 3f), 210f, 0.9f, 0, "Edge_Roots");
+            PH("rock_moss_set_01", edge, Snap(trunk + Quaternion.Euler(0, -150f, 0) * toYard * 8f, 3f), 15f, 0.6f, 1, "Edge_MossRocks");
+            PH("tree_stump_01", edge, Snap(swingPos + Quaternion.Euler(0, 90f, 0) * toYard * 3.2f, 3f), 60f, 1f, 1, "Edge_Stump");
+            PH("boulder_01", edge, Snap(fStart + new Vector3(2.5f, 0f, 1.5f), 3f), 20f, 0.9f, 1, "Edge_Boulder");
             EditorUtility.SetDirty(game);
             b.root.transform.position = trunk + toYard * -6f;
             rep.Add($"Annie: oak {trunk:F1}{(tree == null ? " (thiếu prefab cây)" : "")}, swing {swingPos:F1}, bell {bellPos:F1}{(guard != null ? " (trạm gác " + gp.ToString("F1") + ")" : " (thiếu prefab trạm gác)")}, prints {fStart:F1}");
@@ -503,8 +577,8 @@ namespace Blackwood.EditorTools
 
         static void BuildRosie(Transform g, Transform porchPt)
         {
-            var cfg = Config("Rosie", c => { c.sightLit = 30f; c.sightDark = 7f; c.patrolSpeed = 1.1f; c.huntSpeed = 3.2f; c.counterStun = 25f; c.rainSpeedFactor = 0.75f; },
-                c => { c.navRule = ChildGhostConfig.NavRule.Anywhere; c.counterEffect = ChildGhostConfig.CounterEffect.Vanish; c.resolveWhere = ChildGhostConfig.ResolveWhere.AtSpot; c.counterConsumes = CycleInventory.BottleFull; c.resolveNeedsRain = true; c.wishGivenOnResolve = false; c.rushOnChime = false; });
+            var cfg = Config("Rosie", c => { c.rainSpeedFactor = 0.75f; },
+                c => { c.navRule = ChildGhostConfig.NavRule.Anywhere; WispRules(c, 30f, 0f); c.resolveWhere = ChildGhostConfig.ResolveWhere.AtSpot; c.counterConsumes = CycleInventory.BottleFull; c.resolveNeedsRain = true; c.wishGivenOnResolve = false; });
             var play = new Bounds(new Vector3(75f, 12f, -27.5f), new Vector3(150f, 8f, 165f));
             var zone = new ChildZone
             {
@@ -515,26 +589,29 @@ namespace Blackwood.EditorTools
             wellPos = FloorSpot(new Vector3(62f, Ground, -16f), new Vector3(1.6f, 2.4f, 1.6f), Ground, false, 5f);
             shedPos = FloorSpot(new Vector3(hale.min.x - 6f, Ground, hale.max.z - 6f), new Vector3(3.6f, 2.8f, 2.8f), Ground, false, 8f);
             ashPos = FloorSpot(new Vector3(101f, Ground, -89f), new Vector3(2.4f, 1.6f, 2.2f), Ground, false, 6f);
-            var wps = new[] { wellPos + Vector3.right * 3f, new Vector3(60f, Ground, 2f), new Vector3(115f, Ground, 2f), gate + (Mansion.center - gate).normalized * 4f,
-                              new Vector3(hale.max.x + 4f, Ground, hale.center.z), ashPos + Vector3.forward * 3f, new Vector3(hale.min.x - 3f, Ground, hale.center.z), shedPos + Vector3.forward * 3f,
-                              (porch + wellPos) * 0.5f };
-            Hunter(g, "rosie", "Rosie", new Color(1f, 0.82f, 0.7f), cfg, zone, wps, NoFloor2, porchPt, BlackwoodAudioSynth.Load("hk_burn_hiss_loop"), null);
+            // Đường con quỷ đi tuần: sân, đường, cổng, quanh Nhà Hale, kho dụng cụ
+            demonRoute.Clear();
+            demonRoute.AddRange(new[] { wellPos + Vector3.right * 3f, new Vector3(60f, Ground, 2f), new Vector3(115f, Ground, 2f), gate + (Mansion.center - gate).normalized * 4f,
+                              gate - (Mansion.center - gate).normalized * 8f, new Vector3(hale.max.x + 4f, Ground, hale.center.z), ashPos + Vector3.forward * 3f,
+                              new Vector3(hale.min.x - 3f, Ground, hale.center.z), shedPos + Vector3.forward * 3f, (porch + wellPos) * 0.5f, new Vector3(40f, Ground, -30f), new Vector3(125f, Ground, -30f) });
+            rosieZone = zone;
 
             var p = Group("Props_Rosie");
             // ---- giếng giữa sân + thùng chai
             Prop("BW10_Well", p, wellPos, 20f, 1f, 0, "Rosie_Well");
+            PH("wooden_bucket_01", p, FloorSpot(wellPos + new Vector3(-1.1f, 0f, 0.5f), new Vector3(0.4f, 0.55f, 0.4f), Ground), 35f, 1f, 1, "Rosie_WellBucket");
             var wc = new GameObject("Col_Well"); wc.transform.SetParent(p); wc.transform.position = wellPos + Vector3.up * 0.44f;
             var cc = wc.AddComponent<CapsuleCollider>(); cc.radius = 0.64f; cc.height = 0.9f;
             Spot(p, "Well_Fill", wellPos + Vector3.up * 1.0f, new Vector3(1.0f, 0.4f, 1.0f)).Add("rosie", StoryClueSpot.Kind.Well, 0, null);
             Spot(p, "Clue_WellDrawing", wellPos + new Vector3(0f, 0.45f, -0.7f), new Vector3(0.7f, 0.6f, 0.2f)).Add("rosie", StoryClueSpot.Kind.Clue, 2, null);
             BoxW(p, "WellDrawing", wellPos + new Vector3(0f, 0.45f, -0.625f), new Vector3(0.4f, 0.3f, 0.004f), Flat("M_CH_Charcoal", new Color(0.05f, 0.05f, 0.05f), 0.1f), false);
             var cratePos = FloorSpot(wellPos + new Vector3(1.4f, 0, 0.8f), new Vector3(0.7f, 0.4f, 0.5f), Ground);
-            Prop("BW10_BottleCrate", p, cratePos, 15f, 1f, 1, "Rosie_BottleCrate");
+            PHOr("wooden_crate_01", "BW10_BottleCrate", p, cratePos, 15f, 0.85f, 1f, 1, "Rosie_BottleCrate");
             BottleSpot(p, "Bottle_1", cratePos + new Vector3(0f, 0.02f, 0f));
             BottleSpot(p, "Bottle_2", FloorSpot(new Vector3(70f, Ground, 3.5f), new Vector3(0.2f, 0.3f, 0.2f), Ground, false, 3f));
             // ---- kho dụng cụ (xà beng, can dầu, chăn len, trang nhật ký 20/12)
             float shedYaw = Quaternion.LookRotation(new Vector3(wellPos.x - shedPos.x, 0, wellPos.z - shedPos.z)).eulerAngles.y + 180f;
-            var shed = Prop("BW10_ToolShed", p, shedPos, shedYaw, 1f, 0, "ToolShed");
+            var shed = Prop("BW10_ToolShed", p, shedPos, shedYaw + 180f, 1f, 0, "ToolShed"); // cửa của model (Blender −Y) xuất ra +Z Unity → xoay 180° cho cửa nhìn về giếng
             var rot = Quaternion.Euler(0, shedYaw, 0);
             Vector3 S(float x, float y, float z) => shedPos + rot * new Vector3(x, y, z);
             Blocker(shed.transform, "Col_Back", S(0, 1.3f, 1.2f), new Vector3(3.2f, 2.6f, 0.1f), shedYaw);
@@ -544,7 +621,9 @@ namespace Blackwood.EditorTools
             Blocker(shed.transform, "Col_FrontR", S(1.15f, 1.3f, -1.2f), new Vector3(0.9f, 2.6f, 0.1f), shedYaw);
             var crow = Prop("BW_XaBeng", p, S(-1.0f, 0.55f, 0.95f), shedYaw, 1f, 0, "Shed_Crowbar");
             Spot(p, "Item_Crowbar", S(-1.0f, 0.62f, 0.95f), new Vector3(0.7f, 0.3f, 0.4f)).Add("", StoryClueSpot.Kind.Item, 0, crow, CycleInventory.Crowbar);
-            var oil = Prop("BW10_OilCan", p, S(0.6f, 0.06f, 0.9f), shedYaw, 1f, 0, "Shed_OilCan");
+            var oil = PHOr("metal_jerrycan", "BW10_OilCan", p, S(0.6f, 0.06f, 0.9f), shedYaw + 90f, 0.8f, 1f, 0, "Shed_OilCan");
+            PH("wooden_ladder", p, S(1.25f, 0.02f, -0.6f), shedYaw + 90f, 1.15f, 0, "Shed_Ladder");
+            PH("wicker_basket_01", p, S(-0.2f, 1.62f, 0.95f), shedYaw, 1f, 0, "Shed_Basket");
             Spot(p, "Item_Oil", S(0.6f, 0.2f, 0.9f), new Vector3(0.4f, 0.45f, 0.35f)).Add("", StoryClueSpot.Kind.Item, 0, oil, CycleInventory.Oil);
             var blanket = Prop("BW10_Blanket", p, S(0.3f, 1.72f, 0.95f), shedYaw, 1f, 0, "Shed_Blanket");
             Spot(p, "Wish_Blanket", S(0.3f, 1.82f, 0.95f), new Vector3(0.7f, 0.3f, 0.5f)).Add("rosie", StoryClueSpot.Kind.WishItem, 0, blanket);
@@ -563,7 +642,8 @@ namespace Blackwood.EditorTools
             var ribbon = Prop("BW10_Ribbon", p, Snap(ashPos + new Vector3(0.7f, 0f, -0.4f), 1f) + Vector3.up * 0.02f, 30f, 1f, 0, "Rosie_Ribbon");
             Spot(p, "Relic_Ribbon", ribbon.transform.position + Vector3.up * 0.1f, new Vector3(0.4f, 0.3f, 0.4f)).Add("rosie", StoryClueSpot.Kind.Relic, 0, ribbon);
             var lanternPos = Snap(ashPos + new Vector3(-1.4f, 0, 0.6f), 1f);
-            var lantern = Prop("BW10_BrokenLantern", p, lanternPos, 160f, 1f, 0, "Rosie_Lantern");
+            var lantern = PHOr("wooden_lantern_01", "BW10_BrokenLantern", p, lanternPos, 160f, 0.75f, 1f, 0, "Rosie_Lantern");
+            if (lantern.transform.childCount > 0) lantern.transform.GetChild(0).RotateAround(lanternPos, lantern.transform.right, 11f); // đèn vỡ, nghiêng
             var ribbonTied = Prop("BW10_Ribbon", lantern.transform, lanternPos + Vector3.up * 0.27f, 0f, 0.6f, 0, "Ribbon_Tied");
             var wreathOn = Prop("BW10_Wreath", lantern.transform, lanternPos + Vector3.up * 0.04f, 0f, 0.9f, 0, "Delivered_Wreath");
             Spot(p, "Spot_Lantern", lanternPos + Vector3.up * 0.18f, new Vector3(0.6f, 0.45f, 0.6f))
@@ -573,12 +653,18 @@ namespace Blackwood.EditorTools
             ashLanternLight = new GameObject("AshLanternGlow").AddComponent<Light>();
             ashLanternLight.transform.SetParent(lantern.transform, false); ashLanternLight.transform.localPosition = Vector3.up * 0.12f;
             ashLanternLight.type = LightType.Point; ashLanternLight.range = 3f; ashLanternLight.intensity = 0.5f; ashLanternLight.color = new Color(1f, 0.5f, 0.2f); ashLanternLight.shadows = LightShadows.None;
+            // cọc cháy + củi cháy dở quanh bãi tro
+            PH("dead_tree_trunk", p, Snap(ashPos + new Vector3(1.6f, 0f, 1.1f), 1.5f), 64f, 0.7f, 0, "Rosie_CharredLog");
+            PH("stone_fire_pit", p, Snap(ashPos + new Vector3(-0.2f, 0f, -0.1f), 1.5f), 0f, 1.25f, 0, "Rosie_PyreRing");
+            // ---- đốm sáng cam đậu trên chiếc đèn lồng vỡ, tàn lửa bay quanh
+            var home = new[] { lanternPos + Vector3.up * 0.55f, ashPos + Vector3.up * 0.3f, lanternPos + new Vector3(1.2f, 0.4f, 0.6f) };
+            SpawnWisp(g, "rosie", "Rosie", RosieC, cfg, zone, home, porchPt, ChildGhostAI.Hunter.Demon, 0.25f, BlackwoodAudioSynth.Load("hk_burn_hiss_loop"), null, true);
             rep.Add($"Rosie: well {wellPos:F1}, shed {shedPos:F1} yaw {shedYaw:F0}, ash {ashPos:F1}");
         }
 
         static void BottleSpot(Transform p, string name, Vector3 pos)
         {
-            var b = Prop("BW10_Bottle", p, pos, 0f, 1f, 0, name);
+            var b = PHOr("wine_bottles_01", "BW10_Bottle", p, pos, (name.Sum(ch => ch) * 47) % 360, 1f, 1f, 0, name, "glass_green");
             Spot(p, "Item_" + name, pos + Vector3.up * 0.13f, new Vector3(0.3f, 0.32f, 0.3f)).Add("", StoryClueSpot.Kind.Item, 0, b, CycleInventory.BottleEmpty);
         }
 
@@ -588,8 +674,8 @@ namespace Blackwood.EditorTools
 
         static void BuildToby(Transform g, Transform porchPt)
         {
-            var cfg = Config("Toby", c => { c.sightDark = 6f; c.sightLit = 10f; c.hearWalkRange = 6f; c.hearRunRange = 14f; c.patrolSpeed = 0.9f; c.huntSpeed = 3.0f; c.counterStun = 20f; c.resolveDelay = 12f; c.bodyScale = 0.6f; },
-                c => { c.navRule = ChildGhostConfig.NavRule.Anywhere; c.counterEffect = ChildGhostConfig.CounterEffect.Stun; c.resolveWhere = ChildGhostConfig.ResolveWhere.AtGhost; c.counterConsumes = ""; c.resolveNeedsRain = false; c.wishGivenOnResolve = false; c.rushOnChime = false; });
+            var cfg = Config("Toby", null,
+                c => { c.navRule = ChildGhostConfig.NavRule.Anywhere; WispRules(c, 40f, 30f); c.resolveWhere = ChildGhostConfig.ResolveWhere.AtGhost; c.counterConsumes = ""; c.resolveNeedsRain = false; c.wishGivenOnResolve = false; });
             var zone = UnderZone();
             // Điểm vào khu ngầm: chân cầu thang Nhà Hale (dốc chạm sàn ở x 81,3)
             // (sơ đồ chụp từ trên: cầu thang Nhà Hale đổ xuống ở x ≈ 82,7, z ≈ −77, mở vào hành lang rộng 5 m chạy về phía đông)
@@ -619,7 +705,7 @@ namespace Blackwood.EditorTools
             var mid = NavMesh.SamplePosition(new Vector3(98.4f, 1f, -103f), out var cotRoom, 3f, NavMesh.AllAreas) ? cotRoom.position : byDist.Count > 2 ? byDist[byDist.Count / 2] : arrive + Vector3.forward * 5f;
             var wps = byDist.Where((q, i) => i % Mathf.Max(1, byDist.Count / 9) == 0).Take(10).ToArray();
             if (wps.Length < 2) wps = new[] { arrive, mid, far };
-            Hunter(g, "toby", "Toby", new Color(0.85f, 0.75f, 0.62f), cfg, zone, wps, NavMesh.AllAreas, porchPt, BlackwoodAudioSynth.Load("sfx_scratch_loop"), null);
+            peakeUnder.Clear(); peakeUnder.AddRange(wps); peakeUnder.Add(mid);
 
             var p = Group("Props_Toby");
             // ---- ván chắn đầu đường hầm (cần xà beng) — ngay sau chân cầu thang, chắn lối vào khu ngầm
@@ -649,6 +735,13 @@ namespace Blackwood.EditorTools
             // ---- đoạn hầm sập (cuối khu): đất đá, bàn tay xương + viên bi, xẻng gãy, hình vẽ phấn, tấm ván bản đồ
             var farDir = far - (byDist.Count > 3 ? byDist[byDist.Count - 3] : mid); farDir.y = 0; if (farDir.sqrMagnitude < 0.01f) farDir = Vector3.forward; farDir.Normalize();
             var rubble = Prop("BW10_Rubble", p, far + farDir * 1.4f, Quaternion.LookRotation(farDir).eulerAngles.y, 1f, 1, "Toby_Collapse");
+            foreach (var r in rubble.GetComponentsInChildren<Renderer>()) r.enabled = false; // chỉ giữ va chạm; hình là đá thật bên dưới
+            var side = Quaternion.Euler(0, 90, 0) * farDir;
+            PH("rock_moss_set_01", p, Snap(far + farDir * 1.5f, 1f), Quaternion.LookRotation(farDir).eulerAngles.y, 0.42f, 0, "Toby_RockPile");
+            PH("dead_tree_trunk", p, Snap(far + farDir * 1.0f, 1f) + Vector3.up * 0.35f, Quaternion.LookRotation(side).eulerAngles.y + 12f, 0.75f, 0, "Toby_BrokenBeam");
+            PH("boulder_01", p, Snap(far + farDir * 1.9f + side * 1.1f, 1f), 33f, 0.75f, 1, "Toby_Boulder_A");
+            PH("boulder_01", p, Snap(far + farDir * 2.1f - side * 1.0f, 1f), 141f, 0.6f, 1, "Toby_Boulder_B");
+            PH("root_cluster_01", p, far + farDir * 1.2f + Vector3.up * 2.2f, 75f, 0.5f, 0, "Toby_CeilingRoots", null, true);
             var handPos = Snap(far + farDir * 0.4f + Quaternion.Euler(0, 90, 0) * farDir * 0.5f, 1f);
             Prop("BW10_BoneHand", p, handPos, 0f, 1f, 0, "Toby_BoneHand");
             var marble = Prop("BW10_Marble", p, handPos + Vector3.up * 0.13f + farDir * 0.03f, 0f, 1f, 0, "Toby_Marble");
@@ -677,6 +770,9 @@ namespace Blackwood.EditorTools
             back.transform.position = CellarOrigin + new Vector3(-6.5f, -10f + 0.8f, 6.05f); // trước đống đá Rubble_2009Tunnel
             var bkc = back.gameObject.AddComponent<BoxCollider>(); bkc.isTrigger = true; bkc.size = new Vector3(2.0f, 1.4f, 0.6f);
             back.Configure(entry, null, true);
+            // ---- đốm sáng vàng đất nằm sát mặt đất ở đoạn hầm sập
+            var home = new[] { Snap(far + farDir * 0.3f, 1f), Snap(far - farDir * 0.6f + side * 0.5f, 1f), Snap(far - farDir * 1.2f, 1f) };
+            SpawnWisp(g, "toby", "Toby", TobyC, cfg, zone, home, porchPt, ChildGhostAI.Hunter.Peake, 0.22f, BlackwoodAudioSynth.Load("sfx_scratch_loop"), null, false, 0.85f);
             rep.Add($"Toby: arrive {arrive:F1}, start {start:F1}, boards {boardsAt:F1}, mid {mid:F1}, collapse {far:F1}, vùng chính {pts.Count}/{all.Count} điểm ({ng} mảnh)");
         }
 
@@ -694,38 +790,45 @@ namespace Blackwood.EditorTools
 
         static void BuildHenry(Transform g, Transform porchPt)
         {
-            var cfg = Config("Henry", c => { c.bodyScale = 0.78f; c.patrolSpeed = 1.0f; c.huntSpeed = 3.4f; c.counterStun = 30f; c.hearWalkRange = 5f; },
-                c => { c.navRule = ChildGhostConfig.NavRule.Floor2Only; c.counterEffect = ChildGhostConfig.CounterEffect.Stun; c.resolveWhere = ChildGhostConfig.ResolveWhere.AtGhost; c.counterConsumes = ""; c.resolveNeedsRain = false; c.wishGivenOnResolve = true; c.rushOnChime = true; });
+            var cfg = Config("Henry", null,
+                c => { c.navRule = ChildGhostConfig.NavRule.Floor2Only; WispRules(c, 30f, 0f); c.resolveWhere = ChildGhostConfig.ResolveWhere.AtGhost; c.counterConsumes = ""; c.resolveNeedsRain = false; c.wishGivenOnResolve = true; });
             var zone = new ChildZone { include = new[] { new Bounds(new Vector3(88.7f, 19.5f, 17.5f), new Vector3(44.5f, 4f, 20.6f)) } };
-            var wps = new[] { new Vector3(80.7f, F2, 25.5f), new Vector3(100.7f, F2, 25.5f), new Vector3(100.7f, F2, 9.5f), new Vector3(80.7f, F2, 9.5f),
-                              new Vector3(72.7f, F2, 23.5f), new Vector3(72.7f, F2, 11.5f), new Vector3(108.7f, F2, 17.5f), new Vector3(106.7f, F2, 9.5f) };
-            Hunter(g, "henry", "Henry", new Color(0.9f, 0.9f, 0.95f), cfg, zone, wps, OnlyFloor2, porchPt, BlackwoodAudioSynth.Load("ghost_breath_loop"), null);
+            peakeF2.Clear();
+            peakeF2.AddRange(new[] { new Vector3(80.7f, F2, 25.5f), new Vector3(100.7f, F2, 25.5f), new Vector3(100.7f, F2, 9.5f), new Vector3(80.7f, F2, 9.5f),
+                              new Vector3(72.7f, F2, 23.5f), new Vector3(72.7f, F2, 11.5f), new Vector3(108.7f, F2, 17.5f), new Vector3(106.7f, F2, 9.5f) });
 
             var p = Group("Props_Henry");
             // ---- đồng hồ lớn ở hành lang tầng 2 (cạnh bắc, quay mặt vào giếng trời)
             clockPos = FloorSpot(new Vector3(90.7f, F2, 26.85f), new Vector3(0.65f, 2.3f, 0.5f), F2, false, 3f);
-            var clock = Prop("BW10_GrandClock", p, clockPos, 180f, 1f, 1, "GrandClock");
+            var clock = PHOr("vintage_grandfather_clock_01", "BW10_GrandClock", p, clockPos, 180f, 1f, 1f, 1, "GrandClock");
             var tick = Src(clock.transform, "Tick", true, BlackwoodAudioSynth.Load("sfx_clock_tick"), 14f); tick.volume = 0.5f;
             var bell = Src(clock.transform, "Chime", false, BlackwoodAudioSynth.Load("sfx_clock_chime") ?? BlackwoodAudioSynth.Load("sfx_stinger_detect"), 60f);
             bell.transform.localPosition = new Vector3(0, 2.1f, 0);
             clock.AddComponent<GrandClockChime>().Configure(null, tick, bell);
             var fwd = Quaternion.Euler(0, 180f, 0) * Vector3.forward;
-            var watch = Prop("BW10_PocketWatch", p, clockPos + Vector3.up * 1.0f + fwd * 0.24f, 180f, 1f, 0, "Henry_Watch");
-            watch.transform.rotation = Quaternion.Euler(-80f, 180f, 0f);
+            var watch = PHOr("vintage_pocket_watch", "BW10_PocketWatch", p, clockPos + Vector3.up * 1.0f + fwd * 0.26f, 180f, 1f, 1f, 0, "Henry_Watch");
             Spot(p, "Relic_Watch", clockPos + Vector3.up * 1.0f + fwd * 0.3f, new Vector3(0.5f, 0.45f, 0.3f)).Add("henry", StoryClueSpot.Kind.Relic, 0, watch);
             Prop("BW10_Gears", p, clockPos + Vector3.up * 0.55f + fwd * 0.1f, 180f, 1f, 0, "Henry_Gears");
             Spot(p, "Clue_Gears", clockPos + Vector3.up * 0.55f + fwd * 0.3f, new Vector3(0.5f, 0.5f, 0.3f)).Add("henry", StoryClueSpot.Kind.Clue, 1, null);
-            var mapAtClock = Prop("BW10_ChalkBoard", p, clockPos + fwd * 0.55f + Vector3.right * 0.55f, 200f, 0.9f, 0, "Delivered_ChalkMap");
+            var mapAtClock = Prop("BW10_ChalkBoard", p, clockPos + fwd * 0.55f + Vector3.right * 0.6f, 200f, 0.9f, 0, "Delivered_ChalkMap");
             Spot(p, "Spot_ClockBase", clockPos + fwd * 0.5f + Vector3.up * 0.25f, new Vector3(1.2f, 0.5f, 0.6f)).Add("toby", StoryClueSpot.Kind.WishDeliver, 0, mapAtClock);
             // ---- Phòng Trẻ Em: hộp nhạc (khắc chế Toby), hộp nến (khắc chế Henry), ghi chú sơ Agnes
             // tủ đầu giường cạnh giường Phòng Trẻ Em: hộp nhạc + hộp nến
             var standAt = FloorSpot(new Vector3(72.0f, F2, 26.6f), new Vector3(0.5f, 0.6f, 0.45f), F2, false, 1.2f);
-            BoxW(p, "Kids_Nightstand", standAt + Vector3.up * 0.28f, new Vector3(0.5f, 0.56f, 0.42f), PropMat("M_WoodDark") ?? Flat("M_CH_OldWood", new Color(0.27f, 0.19f, 0.12f), 0.2f), true);
-            var mbPos = standAt + new Vector3(-0.1f, 0.56f, 0f);
+            float standTop = 0.56f;
+            var stand = PH("painted_wooden_nightstand", p, standAt, 180f, 1f, 1, "Kids_Nightstand");
+            if (stand != null) standTop = 0.62f;
+            else BoxW(p, "Kids_Nightstand", standAt + Vector3.up * 0.28f, new Vector3(0.5f, 0.56f, 0.42f), PropMat("M_WoodDark") ?? Flat("M_CH_OldWood", new Color(0.27f, 0.19f, 0.12f), 0.2f), true);
+            var mbPos = standAt + new Vector3(-0.1f, standTop, 0f);
             var mb = Prop("BW10_MusicBox", p, mbPos, 160f, 1f, 0, "Toby_MusicBox");
             Spot(p, "Counter_MusicBox", mbPos + Vector3.up * 0.1f, new Vector3(0.35f, 0.3f, 0.35f)).Add("toby", StoryClueSpot.Kind.Counter, 0, mb);
-            var cbPos = standAt + new Vector3(0.14f, 0.56f, 0.05f);
-            var cb = Prop("BW10_CandleBox", p, cbPos, 180f, 1f, 0, "Henry_CandleBox");
+            var cbPos = standAt + new Vector3(0.14f, standTop, 0.05f);
+            var cb = PHOr("wooden_candlestick", "BW10_CandleBox", p, cbPos, 180f, 1f, 1f, 0, "Henry_CandleBox");
+            // Phòng Trẻ Em: ghế bập bênh, rương đồ chơi
+            PH("Rockingchair_01", p, FloorSpot(new Vector3(74.6f, F2, 25.4f), new Vector3(0.75f, 1f, 0.85f), F2, false, 1.6f), 215f, 1f, 1, "Kids_RockingChair");
+            PH("treasure_chest", p, FloorSpot(new Vector3(69.4f, F2, 24.8f), new Vector3(0.9f, 0.62f, 0.55f), F2, false, 1.6f), 90f, 0.8f, 1, "Kids_ToyChest");
+            // Phòng Gia Nhân: guồng quay sợi
+            PH("spinning_wheel_01", p, FloorSpot(new Vector3(71.5f, F2, 11.5f), new Vector3(0.6f, 1f, 1.05f), F2, false, 1.6f), 30f, 1f, 1, "Servant_SpinningWheel");
             Spot(p, "Counter_Candle", cbPos + Vector3.up * 0.08f, new Vector3(0.4f, 0.3f, 0.3f)).Add("henry", StoryClueSpot.Kind.Counter, 0, cb);
             var notePos = TopOrFloor(new Vector3(68.0f, F2, 21.0f), F2);
             BoxW(p, "Henry_AgnesNote", notePos + Vector3.up * 0.004f, new Vector3(0.16f, 0.004f, 0.22f), PropMat("M_PaperOld") ?? Flat("M_CH_Paper", new Color(0.78f, 0.73f, 0.6f), 0.05f), false);
@@ -738,6 +841,10 @@ namespace Blackwood.EditorTools
             var nbPos = TopOrFloor(new Vector3(108.9f, F2, 15.0f), F2);
             Prop("BW_Vademecum", p, nbPos, 75f, 0.85f, 0, "Henry_Notebook");
             Spot(p, "Clue_Notebook", nbPos + Vector3.up * 0.1f, new Vector3(0.45f, 0.3f, 0.45f)).Add("henry", StoryClueSpot.Kind.Clue, 3, null);
+            // ---- đốm sáng trắng bạc đứng trước đồng hồ lớn, sáng tối theo tiếng tích tắc
+            var home = new[] { clockPos + fwd * 0.75f, clockPos + fwd * 1.3f + Vector3.right * 0.8f, clockPos + fwd * 1.3f - Vector3.right * 0.8f };
+            SpawnWisp(g, "henry", "Henry", HenryC, cfg, zone, home, porchPt, ChildGhostAI.Hunter.Peake, 1.25f, BlackwoodAudioSynth.Load("ghost_breath_loop"), null);
+            kidsRoom = new GameObject("Peake_KidsRoomCheck").transform; kidsRoom.SetParent(p); kidsRoom.position = Snap(new Vector3(72.7f, F2, 23.5f), 1f);
             rep.Add($"Henry: clock {clockPos:F1}, musicbox {mbPos:F1}, candles {cbPos:F1}, note {notePos:F1}, diary {d2:F1}, notebook {nbPos:F1}");
         }
 
@@ -760,7 +867,8 @@ namespace Blackwood.EditorTools
             var camp = FloorSpot(probe, new Vector3(1.0f, 0.3f, 2.2f), Snap(probe, 0.5f).y, false, 6f);
             haleCamp = camp;
             Prop("BW10_SleepingBag", p, camp, 15f, 1f, 0, "Julian_SleepingBag");
-            var lantern = Prop("BW10_StormLantern", p, camp + new Vector3(0.7f, 0, 0.9f), 0f, 1f, 0, "Julian_StormLantern");
+            var lantern = PHOr("Lantern_01", "BW10_StormLantern", p, camp + new Vector3(0.7f, 0, 0.9f), 20f, 1.1f, 1f, 0, "Julian_StormLantern");
+            PH("vintage_oil_lamp", p, camp + new Vector3(1.05f, 0f, -0.2f), 0f, 0.55f, 0, "Julian_OilLamp");
             Spot(p, "Item_Lantern", camp + new Vector3(0.7f, 0.15f, 0.9f), new Vector3(0.35f, 0.4f, 0.35f)).Add("", StoryClueSpot.Kind.Item, 0, lantern, CycleInventory.Lantern);
             var paper = PropMat("M_PaperOld") ?? Flat("M_CH_Paper", new Color(0.78f, 0.73f, 0.6f), 0.05f);
             BoxW(p, "Julian_Note", camp + new Vector3(-0.6f, 0.004f, 0.6f), new Vector3(0.15f, 0.004f, 0.2f), paper, false);
@@ -811,7 +919,9 @@ namespace Blackwood.EditorTools
                 float a = 2f * Mathf.PI * k / 5f;
                 var cp = pedPos + new Vector3(Mathf.Cos(a) * 0.72f, 0.785f, Mathf.Sin(a) * 0.72f);
                 var c = new GameObject("Corner_" + k).transform; c.SetParent(ped.transform); c.position = cp; corners[k] = c;
-                var r = Prop(relicModels[k], c, cp, a * Mathf.Rad2Deg, relicModels[k] == "BW10_Marble" ? 2.5f : 1f, 0, "CornerRelic_" + k);
+                var r = k == 0 ? PHOr("ship_pinnace", "BW10_ToyBoat", c, cp, a * Mathf.Rad2Deg, 0.0085f, 1f, 0, "CornerRelic_" + k)
+                      : k == 4 ? PHOr("vintage_pocket_watch", "BW10_PocketWatch", c, cp, a * Mathf.Rad2Deg, 1.3f, 1f, 0, "CornerRelic_" + k)
+                      : Prop(relicModels[k], c, cp, a * Mathf.Rad2Deg, relicModels[k] == "BW10_Marble" ? 2.5f : 1f, 0, "CornerRelic_" + k);
                 var gl = new GameObject("Glow").AddComponent<Light>(); gl.transform.SetParent(r.transform, false); gl.transform.localPosition = Vector3.up * 0.15f;
                 gl.type = LightType.Point; gl.range = 1.4f; gl.intensity = 1.2f; gl.color = new Color(1f, 0.85f, 0.6f); gl.shadows = LightShadows.None;
                 cornerRelics[k] = r;
@@ -819,7 +929,7 @@ namespace Blackwood.EditorTools
             var demon = Prop("BW10_Demon", p, hallCenter + new Vector3(0, 0, -4f), 0f, 1f, 0, "Demon_Blackwood");
             var coatMat = PropMat("M_V10_DemonCoat");
             if (coatMat != null) { coatMat.SetColor("_BaseColor", new Color(0.035f, 0.03f, 0.035f)); coatMat.SetFloat("_Smoothness", 0.3f); BlackwoodMaterialUtil.Validate(coatMat); EditorUtility.SetDirty(coatMat); } // lễ phục đen tuyền
-            var dl = new GameObject("DemonAura").AddComponent<Light>(); dl.transform.SetParent(demon.transform, false); dl.transform.localPosition = new Vector3(0, 1.9f, 0.5f);
+            var dl = new GameObject("DemonAura").AddComponent<Light>(); dl.transform.SetParent(demon.transform, false); dl.transform.localPosition = new Vector3(0, 1.9f, -0.6f);
             dl.type = LightType.Point; dl.range = 4f; dl.intensity = 1.6f; dl.color = new Color(0.9f, 0.1f, 0.05f); dl.shadows = LightShadows.None;
             var relic = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "AnDong_Placeholder");
             var lord = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "LordBlackwood_Ghost");
@@ -830,6 +940,12 @@ namespace Blackwood.EditorTools
             rv.Configure(demon.transform, relic, lord != null ? lord.gameObject : null, corners, cornerRelics,
                          new Bounds(hallCenter + Vector3.up * 1.5f, new Vector3(10.5f, 3f, 10.5f)),
                          BlackwoodAudioSynth.Load("hk_scream"), BlackwoodAudioSynth.Load("sfx_shatter"), BlackwoodAudioSynth.Load("sfx_scare_whispers"));
+            var tmpl = MakeWisp(p, "FinalTemplate", Color.white);
+            tmpl.root.SetActive(false);
+            rv.SetWispTemplate(tmpl.root);
+            // nến đồng quanh Sảnh Tế
+            PH("brass_candleholders", p, pedPos + new Vector3(2.6f, 0f, 2.2f), 200f, 1f, 0, "Hall_Candles_A");
+            PH("brass_candleholders", p, pedPos + new Vector3(-2.6f, 0f, 2.2f), 160f, 1f, 0, "Hall_Candles_B");
             if (relic != null)
             {
                 var at = relic.gameObject.AddComponent<ArtifactTarget>(); at.Configure(rv);
@@ -876,6 +992,7 @@ namespace Blackwood.EditorTools
                 lamps.Add(L);
             }
             sys.gameObject.AddComponent<CycleWorldFX>().Configure(ps, lamps.ToArray(), ashLanternLight);
+            pathLamps = lamps;
             // đèn bão (theo camera người chơi, chỉ trong tầng hầm)
             var lampGo = new GameObject("StormLanternLight"); lampGo.transform.SetParent(sys);
             var ll = lampGo.AddComponent<Light>(); ll.type = LightType.Point; ll.range = 8f; ll.intensity = 1.6f; ll.color = new Color(1f, 0.72f, 0.4f); ll.shadows = LightShadows.Soft; ll.enabled = false;
@@ -885,7 +1002,7 @@ namespace Blackwood.EditorTools
             var entries = new List<ChildVoice.Entry>();
             foreach (var k in new[] { "ollie", "annie", "rosie", "toby", "henry" })
                 for (int i = 0; i < 5; i++) AddVoice(entries, $"kid_{k}_{i}");
-            for (int i = 0; i < 7; i++) AddVoice(entries, $"demon_{i}");
+            for (int i = 0; i < 8; i++) AddVoice(entries, $"demon_{i}");
             sys.gameObject.AddComponent<ChildVoice>().Configure(entries.ToArray());
             rep.Add($"voices {entries.Count}/32, lamps {lamps.Count}");
         }
@@ -894,6 +1011,77 @@ namespace Blackwood.EditorTools
         {
             var vi = BlackwoodAudioSynth.Load(name + "_vi"); var en = BlackwoodAudioSynth.Load(name + "_en");
             if (vi != null || en != null) list.Add(new ChildVoice.Entry { name = name, vi = vi, en = en });
+        }
+
+        // =====================================================================
+        // Hai con quái (v11)
+        static readonly List<Vector3> peakeGF = new List<Vector3>(), peakeF2 = new List<Vector3>(), peakeUnder = new List<Vector3>(), demonRoute = new List<Vector3>();
+        static Transform kidsRoom;
+        static List<Light> pathLamps;
+        static ChildZone rosieZone;
+
+        /// <summary>Bà Peake (BW_Housekeeper có sẵn): lãnh thổ hai tầng dinh thự + khu ngầm dưới Nhà Hale, điểm tuần tra cả ba khu.</summary>
+        static void BuildPeake(Transform g, FiveDaysDirector dir)
+        {
+            var root = new GameObject("Peake_FiveDaysWaypoints").transform; root.SetParent(g);
+            var list = new List<Transform>();
+            void AddPts(IEnumerable<Vector3> pts, string tag)
+            {
+                foreach (var q in pts)
+                {
+                    if (!NavMesh.SamplePosition(q, out var h, 2.5f, NavMesh.AllAreas)) continue;
+                    var t = new GameObject($"PK_{tag}_{list.Count:00}").transform; t.SetParent(root); t.position = h.position; list.Add(t);
+                }
+            }
+            // xen kẽ: trệt → lầu → trệt → hầm… để bà không ở mãi một tầng
+            AddPts(peakeGF.Take(4), "GF"); AddPts(peakeF2.Take(4), "F2"); AddPts(peakeUnder.Take(4), "UG");
+            AddPts(peakeGF.Skip(4), "GF"); AddPts(peakeF2.Skip(4), "F2"); AddPts(peakeUnder.Skip(4), "UG");
+            var under = UnderZone();
+            var zone = new ChildZone { include = new[] { Mansion, under.include[0] } };
+            var play = new Bounds(new Vector3(75f, 10f, -27.5f), new Vector3(150f, 60f, 165f));
+            FiveDaysDirector.SetMonsters(dir, zone, list.ToArray(), kidsRoom, play);
+            EditorUtility.SetDirty(dir);
+            var hk = Object.FindFirstObjectByType<HousekeeperAI>(FindObjectsInactive.Include);
+            rep.Add($"Peake: {list.Count} điểm tuần tra (trệt {peakeGF.Count}, lầu {peakeF2.Count}, hầm {peakeUnder.Count}){(hk == null ? " — WARN thiếu BW_Housekeeper" : "")}");
+        }
+
+        /// <summary>Con quỷ Blackwood ngoài trời: model BW10_Demon, NavMeshAgent, DemonAI; tránh nhà, tránh đèn Rosie, trốn được trong kho dụng cụ.</summary>
+        static void BuildDemon(Transform g)
+        {
+            var cfgPath = "Assets/BlackwoodManor/Data/Configs/BW_DemonConfig.asset";
+            var cfg = BlackwoodDataBuilder.LoadOrCreate<DemonConfig>(cfgPath);
+            EditorUtility.SetDirty(cfg);
+            var root = new GameObject("BW_Demon_Outdoor"); root.transform.SetParent(g);
+            var start = demonRoute.Count > 0 ? demonRoute[0] : new Vector3(60f, Ground, 2f);
+            root.transform.position = NavPoint(start, 4f);
+            var visual = new GameObject("VisualRoot").transform; visual.SetParent(root.transform, false);
+            var body = Prop("BW10_Demon", visual, root.transform.position, 0f, 1f, 0, "Demon_Body");
+            var coat = PropMat("M_V10_DemonCoat");
+            if (coat != null) { coat.SetColor("_BaseColor", new Color(0.035f, 0.03f, 0.035f)); coat.SetFloat("_Smoothness", 0.3f); BlackwoodMaterialUtil.Validate(coat); EditorUtility.SetDirty(coat); }
+            float h = 2.6f;
+            var rs = body.GetComponentsInChildren<Renderer>();
+            if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); h = bb.size.y; }
+            var head = new GameObject("Head").transform; head.SetParent(visual, false); head.localPosition = new Vector3(0f, h * 0.92f, 0.08f);
+            var auraGo = new GameObject("DemonAura"); auraGo.transform.SetParent(visual, false); auraGo.transform.localPosition = new Vector3(0f, h * 0.8f, -0.6f); // sau lưng: thân tối, viền đỏ
+            var aura = auraGo.AddComponent<Light>(); aura.type = LightType.Point; aura.range = 4.5f; aura.intensity = 0.9f; aura.color = new Color(0.85f, 0.1f, 0.05f); aura.shadows = LightShadows.None;
+            var agent = root.AddComponent<NavMeshAgent>(); agent.radius = 0.4f; agent.height = h; agent.angularSpeed = 240f; agent.acceleration = 6f; agent.stoppingDistance = 0.6f;
+            root.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            var cap = root.AddComponent<CapsuleCollider>(); cap.isTrigger = true; cap.center = new Vector3(0, h * 0.5f, 0); cap.height = h; cap.radius = 0.45f;
+            var loop = Src(root.transform, "ColdBreath", true, BlackwoodAudioSynth.Load("sfx_demon_breath_loop") ?? BlackwoodAudioSynth.Load("ghost_breath_loop"), 20f); loop.transform.localPosition = new Vector3(0, h * 0.9f, 0);
+            var voice = Src(root.transform, "Voice", false, null, 35f);
+            var wpRoot = new GameObject("Demon_Route").transform; wpRoot.SetParent(g);
+            var wps = new List<Transform>();
+            foreach (var q in demonRoute) { var t = new GameObject("DR_" + wps.Count.ToString("00")).transform; t.SetParent(wpRoot); t.position = NavPoint(q, 4f); wps.Add(t); }
+            // khối nhà nó không vào: dinh thự, Nhà Hale (dưới y 8 là khu ngầm — DemonAI tự loại)
+            var indoorBoxes = new[] { new Bounds(Mansion.center, Mansion.size + new Vector3(1f, 6f, 1f)), new Bounds(hale.center, hale.size + new Vector3(0.6f, 6f, 0.6f)) };
+            // chỗ trốn: trong kho dụng cụ
+            var hideBoxes = new[] { new Bounds(shedPos + Vector3.up * 1.2f, new Vector3(3.0f, 2.4f, 2.2f)) };
+            var ai = root.AddComponent<DemonAI>();
+            ai.Configure(cfg, wps.ToArray(), visual, head, indoorBoxes, hideBoxes, aura, loop, voice,
+                         BlackwoodAudioSynth.Load("sfx_twig_snap") ?? BlackwoodAudioSynth.Load("sfx_scare_creak"), BlackwoodAudioSynth.Load("hk_scream"), BlackwoodAudioSynth.Load("sfx_stinger_detect"));
+            if (pathLamps != null) ai.SetLamps(pathLamps);
+            EditorUtility.SetDirty(ai);
+            rep.Add($"Demon: {wps.Count} điểm tuần tra, cao {h:F1} m");
         }
 
         /// <summary>Nội dung chỉ thuộc chiến dịch cũ (tắt khi chơi Năm Ngày): đồ trong BW_Content trừ nhãn phòng và két sắt, điểm lưu, chữ ẩn.</summary>

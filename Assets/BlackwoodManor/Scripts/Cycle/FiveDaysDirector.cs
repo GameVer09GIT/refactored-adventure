@@ -31,6 +31,15 @@ namespace Blackwood.Cycle
         [SerializeField] private GameObject[] classicOnly = new GameObject[0];
         [Tooltip("Nội dung chỉ thuộc chế độ Năm Ngày (ngoài BW_Children) — tắt khi chơi chiến dịch cũ")]
         [SerializeField] private GameObject[] fiveDaysOnly = new GameObject[0];
+        [Header("Hai con quái (v11)")]
+        [Tooltip("Lãnh thổ Bà Peake: hai tầng dinh thự + hầm Nhà Hale/Đường Hầm Thợ Xây")]
+        [SerializeField] private ChildZone peakeTerritory = new ChildZone();
+        [Tooltip("Điểm tuần tra của Bà Peake ở chế độ Năm Ngày (cả hai tầng + dưới đất)")]
+        [SerializeField] private Transform[] peakeWaypoints = new Transform[0];
+        [Tooltip("Phòng Trẻ Em tầng 2 — mỗi lần đồng hồ lớn điểm chuông bà lên kiểm tra")]
+        [SerializeField] private Transform childrensRoom;
+        [Tooltip("Vùng chơi (ngoài vùng này là màn sương — khu của Annie)")]
+        [SerializeField] private Bounds playArea = new Bounds(new Vector3(75f, 10f, -27.5f), new Vector3(150f, 60f, 165f));
 
         public bool Active { get; private set; }
         public GameClock Clock { get; private set; }
@@ -47,6 +56,14 @@ namespace Blackwood.Cycle
         /// <summary>Đồng hồ lớn tầng 2 vừa điểm chuông (15 phút game một lần, chỉ ban đêm, tới khi Henry được hóa giải).</summary>
         public event Action Chimed;
         public static void SetClassicOnly(FiveDaysDirector d, GameObject[] classic, GameObject[] fiveDays) { d.classicOnly = classic; d.fiveDaysOnly = fiveDays; }
+        public static void SetMonsters(FiveDaysDirector d, ChildZone peakeZone, Transform[] peakeWps, Transform kidsRoom, Bounds play)
+        { d.peakeTerritory = peakeZone; d.peakeWaypoints = peakeWps; d.childrensRoom = kidsRoom; d.playArea = play; }
+        /// <summary>Phút game còn lại tới lần đồng hồ lớn điểm chuông kế tiếp.</summary>
+        public float MinutesToChime => Active ? ClockChime.Interval - Mathf.Repeat(Clock.Minute, ClockChime.Interval) : 99f;
+        /// <summary>Đêm cuối (cả 5 em sẵn sàng): Bà Peake thôi săn, con quỷ về Sảnh Tế.</summary>
+        /// <summary>Đã đọc trang đầu nhật ký Bà Peake (ở trại Julian).</summary>
+        public bool DiaryFirstPageRead => Items.Has(CycleInventory.DiaryFirst);
+        public bool FinalNightUnderway => Active && Children.Count > 0 && ReadyCount >= Children.Count;
         public int Deaths { get; private set; }
         public StoryData Story { get; private set; }
         public readonly Dictionary<string, ChildProgress> Children = new Dictionary<string, ChildProgress>();
@@ -101,8 +118,15 @@ namespace Blackwood.Cycle
             foreach (var door in FindObjectsByType<Interaction.DoorInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None)) door.Unlock();
             foreach (var safe in FindObjectsByType<Puzzles.SafeKeypad>(FindObjectsInactive.Include, FindObjectsSortMode.None)) safe.SetCode("1924");
 
-            // Chiến dịch cũ không chạy trong chế độ này: bà Peake + mục tiêu cũ
-            foreach (var hk in FindObjectsByType<AI.HousekeeperAI>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hk.gameObject.SetActive(false);
+            // v11: Bà Peake săn trong nhà + dưới đất, chỉ ban đêm (tới đêm cuối khi các em gọi tên bà)
+            foreach (var hk in FindObjectsByType<AI.HousekeeperAI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                hk.gameObject.SetActive(true);
+                var hkRef = hk;
+                hk.EnterFiveDays(peakeWaypoints, p => peakeTerritory.Contains(p), () => Clock.IsNight && !FinalNightUnderway && !busy, MonsterSpeed,
+                                 () => { var pc = FindFirstObjectByType<PlayerController>(); LastCatcher = pc != null ? ZoneKidAt(pc.transform.position) : null; });
+                Chimed += () => { if (childrensRoom != null) hkRef.Summon(childrensRoom.position); };
+            }
             // chỉ tắt component (GameObject của nó dùng chung với menu chính/HUD — tắt cả object sẽ làm menu không khởi động)
             foreach (var ot in FindObjectsByType<UI.ObjectiveTracker>(FindObjectsInactive.Include, FindObjectsSortMode.None)) ot.enabled = false;
 
@@ -225,9 +249,10 @@ namespace Blackwood.Cycle
             if (pc != null) pc.SetControlEnabled(false);
             yield return CutsceneKit.Fade(1f, 1.5f);
             // Không còn ai kéo người chơi về giường: con quỷ đứng cuối giường, năm em đứng quanh khóc (§11)
-            var line = Story.demonLines.Count > 0 ? Story.demonLines[Story.demonLines.Count - 1].text : "";
+            int li = Mathf.Min(6, Story.demonLines.Count - 1); // câu "Năm ngày. Giống hệt cậu ta." (câu 7 là câu về Bà Peake ở Sảnh Tế)
+            var line = li >= 0 ? Story.demonLines[li].text : "";
             yield return CutsceneKit.Line(T.Get("cycle.lost"), 4.5f, new Color(0.85f, 0.2f, 0.2f));
-            if (!string.IsNullOrEmpty(line)) yield return CutsceneKit.Line(T.Get("cycle.demon") + ": " + StoryText.Demon(Story, Story.demonLines.Count - 1), 4.5f, new Color(0.75f, 0.1f, 0.1f));
+            if (!string.IsNullOrEmpty(line)) yield return CutsceneKit.Line(T.Get("cycle.demon") + ": " + StoryText.Demon(Story, li), 4.5f, new Color(0.75f, 0.1f, 0.1f));
             SaveSystem.Delete();
             SaveSystem.PendingLoad = null;
             if (Narrative.EndingDirector.Instance != null) { Narrative.EndingDirector.Instance.Play(Narrative.EndingId.FiveDaysLost); yield break; }
@@ -257,7 +282,15 @@ namespace Blackwood.Cycle
             if (sc.lines.Count > 0) Say(sc.shortName + ": " + StoryText.Line(sc, i), 4f);
             ChildVoice.Play(c.Key, i);
             ChildStageChanged?.Invoke(c);
+            if (c.Stage == ChildStage.Calmed) AchievementService.Unlock("v11_called_name");
+            if (c.Stage == ChildStage.Helping) AchievementService.Unlock("v11_free_" + c.Key);
             if (c.Stage == ChildStage.Ready) BlackwoodHUD.Toast(string.Format(T.Get("cycle.seal_off"), ReadyCount, Children.Count));
+            if (c.Stage == ChildStage.Ready && ReadyCount >= Children.Count)
+            {
+                // Đêm cuối: các em gọi tên Bà Peake — bà ngừng săn
+                Say(T.Get("v11n.peake_called"), 4f);
+                if (Story.peakeLines.Count > 7) Say(T.Get("v11n.peake_name") + ": " + StoryText.Peake(Story, 7), 4f);
+            }
         }
 
         // ---------------------------------------------------------------- phụ đề xếp hàng (nhiều em đổi giai đoạn liền nhau không đè chữ)
@@ -282,6 +315,27 @@ namespace Blackwood.Cycle
                 yield return new WaitForSecondsRealtime(d + 0.3f);
             }
             saying = false;
+        }
+
+        // ---------------------------------------------------------------- khu của các em (v11: quái canh, tốc độ quái theo khu)
+        ChildGhostAI[] wisps;
+
+        /// <summary>Em có khu chứa điểm này (khu Annie = ngoài vùng chơi, trong màn sương). Null nếu ở khu an toàn.</summary>
+        public string ZoneKidAt(Vector3 p)
+        {
+            if (wisps == null || wisps.Length == 0) wisps = FindObjectsByType<ChildGhostAI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var w in wisps) if (w != null && w.Zone != null && w.Zone.Contains(p)) return w.Key;
+            if (!playArea.Contains(new Vector3(p.x, playArea.center.y, p.z))) return "annie";
+            return null;
+        }
+
+        /// <summary>Hệ số tốc độ của quái đang đứng ở điểm này (PHẦN 5.1): cộng dồn theo việc làm trong khu, +10% đêm 4–5, −15% ở khu em đã giải trói, trần +45%.</summary>
+        public float MonsterSpeed(Vector3 p)
+        {
+            if (!Active) return 1f;
+            var k = ZoneKidAt(p);
+            if (k != null && Rage.TryGetValue(k, out var r) && Children.TryGetValue(k, out var c)) return r.MonsterMultiplier(Clock.Day, c.Stage);
+            return Clock.Day >= 4 ? 1f + ZoneRage.LateNights : 1f;
         }
 
         /// <summary>Tốc độ hiện tại của một em (nhân với tốc độ gốc của AI).</summary>

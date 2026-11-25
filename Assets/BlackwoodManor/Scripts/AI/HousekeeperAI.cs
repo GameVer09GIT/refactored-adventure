@@ -95,6 +95,69 @@ namespace Blackwood.AI
 
         public void SetWaypoints(Transform[] w) => waypoints = w;
 
+        // =====================================================================
+        // Chế độ Năm Ngày (kịch bản v11): bà săn cả hai tầng dinh thự + hầm Nhà Hale/Đường Hầm Thợ Xây, chỉ ban đêm, không ra ngoài trời.
+        private bool fiveDays, dormant, flashUsedThisChase;
+        private System.Func<Vector3, bool> territory;
+        private System.Func<bool> awakeNow;
+        private System.Func<Vector3, float> speedAt;
+        private System.Action onCatch;
+        /// <summary>Đang ở chế độ Năm Ngày.</summary>
+        public bool FiveDaysMode => fiveDays;
+        /// <summary>Ban ngày bà "nghỉ" (không có mặt trong thế giới).</summary>
+        public bool Dormant => dormant;
+        private int NavMask => fiveDays ? NavMesh.AllAreas : floor2Mask;
+
+        /// <summary>Bật chế độ Năm Ngày: lãnh thổ, điều kiện có mặt (đêm), hệ số tốc độ theo khu, việc cần làm khi bắt được người chơi.</summary>
+        public void EnterFiveDays(Transform[] wps, System.Func<Vector3, bool> inTerritory, System.Func<bool> isAwake, System.Func<Vector3, float> speedMultiplier, System.Action caught)
+        {
+            fiveDays = true; territory = inTerritory; awakeNow = isAwake; speedAt = speedMultiplier; onCatch = caught;
+            if (wps != null && wps.Length > 0) waypoints = wps;
+            if (agent == null) agent = GetComponent<NavMeshAgent>();
+            if (agent.enabled) agent.areaMask = NavMesh.AllAreas;
+            if (brain != null) brain.SetWeakened(false);
+        }
+
+        /// <summary>Đồng hồ lớn điểm chuông: bà lên hành lang tầng 2 kiểm tra Phòng Trẻ Em.</summary>
+        public void Summon(Vector3 pos)
+        {
+            if (brain == null || dormant || killing) return;
+            if (brain.State == HousekeeperState.Hunt || brain.State == HousekeeperState.Kill || brain.State == HousekeeperState.Stunned) return;
+            SetInvestigate(pos); pendingNoise = true;
+        }
+
+        private float SpeedHere => fiveDays && speedAt != null ? speedAt(transform.position) : 1f;
+        private bool InTerritory(Vector3 p) => !fiveDays || territory == null || territory(p);
+
+        private void SetDormant(bool on)
+        {
+            if (dormant == on) return;
+            dormant = on;
+            foreach (var c in GetComponents<Collider>()) c.enabled = !on;
+            if (visualRoot != null) visualRoot.gameObject.SetActive(!on);
+            foreach (var s in GetComponentsInChildren<AudioSource>(true)) { if (on) s.Pause(); else s.UnPause(); }
+            if (on)
+            {
+                // Ra khỏi thế giới hẳn (hệ thống khác đo khoảng cách tới bà — nhạc căng, hiện tượng lạ)
+                agent.enabled = false;
+                transform.position = new Vector3(0f, -500f, 0f);
+                BeingLit = false;
+            }
+            else
+            {
+                agent.enabled = true;
+                agent.areaMask = NavMask;
+                // Xuất hiện ở điểm tuần tra xa người chơi nhất
+                int far = 0; float fd = -1f;
+                var pp = player != null ? player.transform.position : Vector3.zero;
+                for (int i = 0; i < waypoints.Length; i++) { float d = (waypoints[i].position - pp).sqrMagnitude; if (d > fd) { fd = d; far = i; } }
+                if (waypoints.Length > 0) agent.Warp(waypoints[far].position);
+                wpIndex = far;
+                brain.ResetToPatrol(); flashUsedThisChase = false;
+                exposure?.Reset(); lightSlow = 1f; blindUntil = 0f;
+            }
+        }
+
         /// <summary>Cảnh nền menu: đứng bất động sau cửa sổ tầng 2 nhìn ra sân.</summary>
         public void PoseAt(Vector3 pos, float yaw)
         {
@@ -141,7 +204,7 @@ namespace Blackwood.AI
             if (player != null) playerCam = player.playerCamera;
             int area = NavMesh.GetAreaFromName("Floor2");
             floor2Mask = area >= 0 ? 1 << area : NavMesh.AllAreas;
-            agent.areaMask = floor2Mask;
+            agent.areaMask = NavMask;
             agent.speed = config.patrolSpeed;
             agent.angularSpeed = 300f;
             agent.acceleration = 9f;
@@ -149,7 +212,7 @@ namespace Blackwood.AI
             agent.autoBraking = true;
             // Tự xoay người mượt (SmoothTurn) thay vì để agent bẻ góc tức thời
             agent.updateRotation = false;
-            if (GameManager.Instance != null && GameManager.Instance.Has(StoryFlag.Relic_Tho)) brain.SetWeakened(true);
+            if (!fiveDays && GameManager.Instance != null && GameManager.Instance.Has(StoryFlag.Relic_Tho)) brain.SetWeakened(true);
             SetupAudio();
             nextLullaby = Time.time + Random.Range(config.lullabyInterval.x, config.lullabyInterval.y);
             GoToWaypoint(0);
@@ -187,13 +250,19 @@ namespace Blackwood.AI
             if (brain == null || player == null) return;
             if (!CheatSettings.AIEnabled || !GameFlow.IsPlaying)
             {
-                agent.isStopped = true; UpdateAnim();
+                if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
+                UpdateAnim();
                 if (huntMusic != null) huntMusic.volume = 0f;
                 if (hissSource != null) hissSource.volume = 0f;
                 BeingLit = false;
                 return;
             }
             if (killing) return;
+            if (fiveDays)
+            {
+                SetDormant(awakeNow != null && !awakeNow());
+                if (dormant) { if (huntMusic != null) huntMusic.volume = 0f; return; }
+            }
 
             if (Time.time >= nextDetect)
             {
@@ -204,7 +273,7 @@ namespace Blackwood.AI
             p.heardNoise = pendingNoise;
             p.arrivedAtTarget = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.25f;
             pendingNoise = false;
-            UpdateLightExposure();
+            if (fiveDays) UpdateFlinch(); else UpdateLightExposure();
             brain.Tick(Time.deltaTime, p);
             if (p.seesPlayer) lastSeenPos = player.transform.position;
             Act();
@@ -221,6 +290,7 @@ namespace Blackwood.AI
             perception.seesPlayer = hide == null && CanSeePlayerNow();
             perception.flashlightOnFace = hide == null && FlashlightOnFace();
             perception.playerReachable = IsReachable(hide != null ? hide.OutPoint.position : player.transform.position);
+            if (fiveDays && !InTerritory(player.transform.position)) { perception.seesPlayer = false; perception.playerReachable = false; }
             var dp = player.transform.position - transform.position;
             perception.distanceToPlayer = Mathf.Abs(dp.y) < 1.6f ? new Vector2(dp.x, dp.z).magnitude : dp.magnitude;
             if (perception.flashlightOnFace) SetInvestigate(player.transform.position);
@@ -231,7 +301,7 @@ namespace Blackwood.AI
             switch (brain.State)
             {
                 case HousekeeperState.Patrol:
-                    agent.isStopped = false; agent.speed = config.patrolSpeed;
+                    agent.isStopped = false; agent.speed = config.patrolSpeed * SpeedHere;
                     if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f)
                     {
                         if (waitUntil < 0f) waitUntil = Time.time + Random.Range(config.patrolWait.x, config.patrolWait.y);
@@ -240,7 +310,7 @@ namespace Blackwood.AI
                     break;
 
                 case HousekeeperState.Suspicious:
-                    agent.isStopped = false; agent.speed = config.suspiciousSpeed * lightSlow;
+                    agent.isStopped = false; agent.speed = config.suspiciousSpeed * lightSlow * SpeedHere;
                     if (hasInvestigate) { SetDest(investigatePos); hasInvestigate = false; lookAroundT = 0f; }
                     if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f)
                     {
@@ -251,7 +321,7 @@ namespace Blackwood.AI
 
                 case HousekeeperState.Hunt:
                     float run = player.runSpeed;
-                    agent.speed = run * (brain.Weakened ? config.weakenedHuntMultiplier : config.huntSpeedMultiplier) * Difficulty.HuntSpeed * lightSlow;
+                    agent.speed = run * (brain.Weakened ? config.weakenedHuntMultiplier : config.huntSpeedMultiplier) * Difficulty.HuntSpeed * lightSlow * SpeedHere;
                     if (brain.Hesitating)
                     {
                         agent.isStopped = true;
@@ -261,7 +331,8 @@ namespace Blackwood.AI
                     else
                     {
                         agent.isStopped = false;
-                        SetDest(player.transform.position);
+                        // Năm Ngày: người chơi ra ngoài trời / vào Nhà Hale thì bà dừng ở ngưỡng cửa
+                        if (InTerritory(player.transform.position)) SetDest(player.transform.position);
                     }
                     break;
 
@@ -353,6 +424,24 @@ namespace Blackwood.AI
             exposureDifficulty = Difficulty.Level;
             exposure = new LightExposure(config.lightFillTime * Difficulty.LightFillTime, config.lightDecayTime,
                                          config.lightImmuneTime * Difficulty.LightImmuneTime);
+        }
+
+        /// <summary>Năm Ngày: rọi thẳng đèn pin vào mặt khi bị đuổi → bà khựng 3 giây (tốn pin), mỗi lần bị đuổi chỉ một lần.</summary>
+        private void UpdateFlinch()
+        {
+            var st = brain.State;
+            if (st == HousekeeperState.Patrol) flashUsedThisChase = false;
+            BeingLit = st != HousekeeperState.Stunned && st != HousekeeperState.Kill && HidingSpot.Current == null && BeamOnFace(config.lightStunRange, config.lightStunHalfAngle);
+            if (BeingLit && st == HousekeeperState.Hunt && !flashUsedThisChase)
+            {
+                flashUsedThisChase = true;
+                brain.OnFlashed();
+                if (BatteryPool.Instance != null) BatteryPool.Instance.Drain(CellType.D, config.lightBatteryDrainPerSecond * 2f);
+                Blackwood.Horror.HorrorPostFX.Instance?.Flash(0.18f);
+                var shriek = blindShriekClip != null ? blindShriekClip : screamClip;
+                if (voiceSource != null && shriek != null) voiceSource.PlayOneShot(shriek, 1f);
+            }
+            if (hissSource != null) hissSource.volume = 0f;
         }
 
         private void UpdateLightExposure()
@@ -470,7 +559,8 @@ namespace Blackwood.AI
 
         private bool IsReachable(Vector3 pos)
         {
-            if (!NavMesh.SamplePosition(pos, out var hit, 1.2f, floor2Mask)) return false;
+            if (!InTerritory(pos)) return false;
+            if (!NavMesh.SamplePosition(pos, out var hit, 1.2f, NavMask)) return false;
             return Mathf.Abs(hit.position.y - pos.y) < 1.4f;
         }
 
@@ -493,7 +583,8 @@ namespace Blackwood.AI
 
         private void SetInvestigate(Vector3 p)
         {
-            if (NavMesh.SamplePosition(p, out var h, 3f, floor2Mask)) { investigatePos = h.position; hasInvestigate = true; }
+            if (!InTerritory(p)) return;
+            if (NavMesh.SamplePosition(p, out var h, 3f, NavMask)) { investigatePos = h.position; hasInvestigate = true; }
         }
 
         // =====================================================================
@@ -520,7 +611,16 @@ namespace Blackwood.AI
         private void SetDest(Vector3 p)
         {
             if (!agent.isOnNavMesh) return;
-            if (NavMesh.SamplePosition(p, out var h, 2.5f, floor2Mask)) agent.SetDestination(h.position);
+            if (!NavMesh.SamplePosition(p, out var h, 2.5f, NavMask)) return;
+            if (fiveDays && brain != null && brain.State == HousekeeperState.Patrol && player != null)
+            {
+                // Dinh thự và hầm Nhà Hale không nối NavMesh: bà đi đường hầm thi công dưới bếp → khuất mắt người chơi thì dịch chuyển
+                var path = new NavMeshPath();
+                bool ok = NavMesh.CalculatePath(transform.position, h.position, NavMask, path) && path.status == NavMeshPathStatus.PathComplete;
+                if (!ok && !perception.seesPlayer && Vector3.Distance(player.transform.position, transform.position) > 12f
+                    && Vector3.Distance(player.transform.position, h.position) > 12f) { agent.Warp(h.position); return; }
+            }
+            agent.SetDestination(h.position);
         }
 
         private void FaceTowards(Vector3 target, float speed)
@@ -564,6 +664,7 @@ namespace Blackwood.AI
                 yield return null;
             }
             yield return new WaitForSeconds(0.25f);
+            if (fiveDays) onCatch?.Invoke();
             if (DeathScreenManager.Instance != null) DeathScreenManager.Instance.TriggerJumpscareSequence();
         }
 
@@ -571,6 +672,7 @@ namespace Blackwood.AI
         {
             killing = false;
             if (brain == null) return;
+            if (fiveDays && (dormant || !agent.enabled)) { brain.ResetToPatrol(); return; }
             // Về tuần tra ở điểm xa chỗ hồi sinh nhất (SpawnPoint do CheckpointManager dời theo checkpoint)
             if (waypoints != null && waypoints.Length > 0 && player != null)
             {
@@ -630,7 +732,7 @@ namespace Blackwood.AI
         public void Capture(SaveData data) { }
         public void Restore(SaveData data)
         {
-            if (brain != null && GameManager.Instance != null) brain.SetWeakened(GameManager.Instance.Has(StoryFlag.Relic_Tho));
+            if (brain != null && !fiveDays && GameManager.Instance != null) brain.SetWeakened(GameManager.Instance.Has(StoryFlag.Relic_Tho));
         }
 
         private void OnDrawGizmosSelected()

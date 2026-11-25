@@ -42,7 +42,9 @@ namespace Blackwood.Tests
             Assert.AreEqual(7, d.zones.Count);
             Assert.AreEqual(7, d.peakeDiary.Count);
             Assert.AreEqual(7, d.julianTapes.Count);
-            Assert.AreEqual(7, d.demonLines.Count);
+            Assert.AreEqual(8, d.demonLines.Count);
+            Assert.AreEqual(2, d.monsters.Count);
+            Assert.AreEqual(8, d.peakeLines.Count);
             var ollie = d.Child("ollie");
             Assert.AreEqual("Con thuyền gỗ nhỏ", ollie.relic.name);
             Assert.AreEqual("Thổ", ollie.counter.element);
@@ -90,7 +92,7 @@ namespace Blackwood.Tests
             var asset = AssetDatabase.LoadAssetAtPath<StoryData>(BlackwoodStoryImporter.AssetPath);
             Assert.IsNotNull(asset, "chưa nhập: chạy menu Blackwood/Build/Story Data (kịch bản v10)");
             var hash = BlackwoodStoryImporter.Hash(File.ReadAllBytes(BlackwoodStoryImporter.JsonFullPath));
-            Assert.AreEqual(hash, asset.jsonHash, "story_data_v10.json đã đổi nhưng asset chưa nhập lại");
+            Assert.AreEqual(hash, asset.jsonHash, "story_data_v11.json đã đổi nhưng asset chưa nhập lại");
             Assert.AreEqual(5, asset.children.Count);
         }
 

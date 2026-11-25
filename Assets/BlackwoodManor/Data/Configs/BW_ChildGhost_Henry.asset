@@ -26,7 +26,7 @@ MonoBehaviour:
   killRange: 1.2
   hidingInspectTime: 5
   navRule: 1
-  rushOnChime: 1
+  rushOnChime: 0
   rainSpeedFactor: 1
   counterEffect: 0
   counterStun: 30

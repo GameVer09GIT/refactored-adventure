@@ -399,3 +399,57 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - EditMode 96/96 (thêm 5 test `CycleWorldTests`).
   - Chơi thử tự động mới `Blackwood/Test/Auto Playthrough - Five Days`: Kết Siêu Thoát 72/72 bước, Kết Tân Chủ Nhân 71/71 bước, 0 lần chết, 0 lỗi game.
   - Chiến dịch cũ: Alex 48/48, Evelyn 47/47.
+
+## Kịch bản v11 — hai con quái, năm em là đốm sáng, model Poly Haven (2026-11-25)
+- **Dữ liệu**: `Tools/Story/kb11_data.py` / `kb11_checks.py` (153/153) / `kb11_export.py` → `Docs/Blackwood/story_data_v11.json` → `BW_StoryData` (schema `blackwood-story/11`: thêm `monsters`, `peakeLines`, `peakeFreedWhen`, `appear`/`wispColor` cho từng em). `StoryChecks` 106/106.
+- **Bà Peake** (`HousekeeperAI`, chế độ Năm Ngày qua `EnterFiveDays`):
+  - Săn hai tầng dinh thự + hầm Nhà Hale/Đường Hầm Thợ Xây, chỉ ban đêm; ban ngày rút khỏi thế giới.
+  - Không ra ngoài trời, không vào Nhà Hale.
+  - Mỗi lần đồng hồ lớn điểm chuông, bà lên kiểm tra Phòng Trẻ Em.
+  - Rọi đèn pin vào mặt làm bà khựng 3 giây, mỗi lần bị đuổi chỉ được một lần.
+  - Giữa dinh thự và hầm bà "đi đường hầm" (dịch chuyển khi người chơi không thấy).
+  - Đêm cuối các em gọi tên bà, bà thôi săn và chắn cửa Sảnh Tế.
+  - Chiến dịch cũ không đổi.
+- **Con quỷ ngoài trời** (`DemonAI` + bộ não thuần `DemonBrain`, thông số `BW_DemonConfig`):
+  - Bị ánh đèn pin thu hút; thấy cả quầng sáng phía trên người chơi, nên hàng rào thấp và xe không che được.
+  - Trong sương luôn biết người chơi ở đâu, đi nhanh hơn; mưa to thì chậm.
+  - Không vào dinh thự hay Nhà Hale, không bước vào vùng đèn Rosie thắp.
+  - Trốn được trong kho dụng cụ khi tắt đèn; chuông bạc làm nó mất dấu 20 giây.
+  - Annie đếm xong thì con quỷ hiện ra sau lưng và bắt.
+- **Năm em = đốm sáng** (`ChildGhostAI` viết lại, không còn thân người):
+  - Mỗi em một lõi phát sáng màu theo hành, quầng mềm, hạt bụi sáng (Rosie có tàn lửa) và đèn điểm.
+  - Các em lượn quanh chỗ mình đã chết và bay tới báo khi quái tới gần.
+  - Ollie tắt ngấm khi nghe tiếng chìa khóa; Henry nhấp nháy nhanh trước khi chuông điểm.
+  - Vật gọi hồn làm em hiện rõ 30 giây (Toby 40 giây, phải ngồi hết bài hát 30 giây); kỷ vật tan vào đốm sáng.
+  - Trận cuối, năm đốm sáng giữ chân con quỷ.
+- **Tốc độ quái theo khu**: `ZoneRage.MonsterMultiplier` (cộng dồn theo việc làm trong khu, đêm 4–5 +10%, khu em đã giải trói −15%, trần +45%), `FiveDaysDirector.MonsterSpeed/ZoneKidAt`.
+- **Model Poly Haven (CC0)**:
+  - `Tools/PolyHaven/ph_fetch.py` tải 34 model; `ph_optimize.py` giảm lưới 9 model nặng.
+  - `BlackwoodPolyHaven` (menu `2c. Import Poly Haven Models`, `2d. Preview`) tạo vật liệu URP Lit đầy đủ: màu, normal, mask kim loại/AO/độ nhẵn sinh từ ARM; kính trong suốt, lửa phát sáng.
+  - Đưa vào game:
+    - Đồng hồ lớn, thuyền gỗ, đồng hồ bỏ túi, vỏ ốc, va li.
+    - Can dầu, chai, thùng, xô giếng.
+    - Đèn bão, đèn lồng Rosie, đèn dầu ở trại Julian.
+    - Phòng Trẻ Em: tủ đầu giường, ghế bập bênh, rương đồ chơi; guồng quay sợi ở Phòng Gia Nhân.
+    - Bãi tro: vòng đá + khúc gỗ cháy.
+    - Đoạn hầm sập bằng đá thật + xà gỗ gãy.
+    - Mép sương: gốc cây chết, rễ, đá rêu, tảng đá.
+    - Nến đồng ở Sảnh Tế.
+- **Đạo cụ Blender làm lại cho hết "khối"**:
+  - Kho dụng cụ: ván dọc từng tấm, mái tôn gợn sóng, cửa chữ Z mở ra ngoài, kệ có giá đỡ, móc treo.
+  - Giếng: đá xếp so le từng viên, mái lợp ván.
+  - `finish()` đặt gốc model về giữa đáy.
+- **Âm thanh tổng hợp mới**: `sfx_wisp_warn` (tiếng gõ ly), `sfx_wisp_water_loop`, `sfx_demon_breath_loop`, `sfx_twig_snap` (menu `Audio v11`).
+- **Chữ** (`BlackwoodContentV11`, song ngữ): lời báo của các em, lời kể khi dùng vật gọi hồn (bản đốm sáng), 8 câu của Bà Peake, kết thúc v11 (dấu tay trên kính xe, Bà Peake ở cửa nếu đọc đủ nhật ký), 8 thành tựu mới.
+- **Công cụ**:
+  - `BlackwoodQuietShot`: chụp kiểm tra trong scene, không Play, không hiện cửa sổ.
+  - Converter kiểm tra file probe bị khóa bằng cách thử ghi đè thật (trước đây hộp thoại "Opening file failed" làm treo).
+- **Kiểm chứng**:
+  - EditMode 102/102 (thêm 6 test `MonsterTests`).
+  - Chơi thử Năm Ngày: Kết Siêu Thoát 76/76, Kết Tân Chủ Nhân 75/75, có bước kiểm tra Bà Peake đi tuần và con quỷ thấy đèn pin.
+  - Chiến dịch cũ Evelyn 47/47.
+  - 0 lỗi Console, 0 lần chết.
+- **Còn lại**:
+  - Xích đu / giếng / bộ hầm ngục trên Sketchfab cần đăng nhập.
+  - Giọng 5 em cần chọn mẫu ElevenLabs.
+  - Băng của Julian chưa có ở chế độ Năm Ngày, nên dấu tay Julian trong kết thúc chưa hiện.

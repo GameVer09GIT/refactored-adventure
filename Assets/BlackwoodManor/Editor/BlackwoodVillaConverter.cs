@@ -380,8 +380,17 @@ namespace Blackwood.EditorTools
         {
             for (int i = 0; i < 20; i++)
             {
-                try { using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } return true; }
+                // Phải thử cắt file thật (FileMode.Create): file đang bị ánh xạ bộ nhớ (lỗi 1224) vẫn mở ReadWrite được
+                // nhưng không cắt/ghi đè được — chính lúc Unity bake đè lên thì bật hộp thoại treo converter.
+                byte[] keep = null;
+                try
+                {
+                    keep = File.ReadAllBytes(path);
+                    using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None)) fs.Write(keep, 0, keep.Length);
+                    return true;
+                }
                 catch (IOException) { System.Threading.Thread.Sleep(150); }
+                catch (System.UnauthorizedAccessException) { return false; }
             }
             return false;
         }
