@@ -45544,6 +45544,21 @@ MonoBehaviour:
   - name: kid_toby_2
     vi: {fileID: 8300000, guid: 0cfcb3f2744c9594194f85bfec441f92, type: 3}
     en: {fileID: 0}
+  - name: kid_toby_3
+    vi: {fileID: 8300000, guid: 1163bc631e24a484eb50c213d626b065, type: 3}
+    en: {fileID: 0}
+  - name: kid_toby_4
+    vi: {fileID: 8300000, guid: 92dca4fcc29ed07409f4134eec9eb75b, type: 3}
+    en: {fileID: 0}
+  - name: kid_henry_0
+    vi: {fileID: 8300000, guid: 2803bbd11ec8131448a4f541e5ce793d, type: 3}
+    en: {fileID: 0}
+  - name: kid_henry_1
+    vi: {fileID: 8300000, guid: 27a2500d1f875c748a79df6c7c7aa26b, type: 3}
+    en: {fileID: 0}
+  - name: kid_henry_2
+    vi: {fileID: 8300000, guid: 5355bd3ba5a27784da6edb2a71c784a3, type: 3}
+    en: {fileID: 0}
   - name: demon_2
     vi: {fileID: 8300000, guid: 0beb25705382ba34f910d40ad0c0266b, type: 3}
     en: {fileID: 8300000, guid: 901714bb88daeff42b1d727583f82b6d, type: 3}
