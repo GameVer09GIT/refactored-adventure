@@ -49,6 +49,7 @@ namespace Blackwood.EditorTools
             ("v11n.demon_lost", "Tiếng cành gãy xa dần. Nó đã mất dấu bạn.", "The snapping branches fade away. It has lost you."),
             ("v11n.peake_called", "Năm đốm sáng cùng gọi: “Bà Peake, không ai bị bỏ lại.”", "Five little lights call out together: “Mrs. Peake, no one gets left behind.”"),
             ("v11n.peake_name", "Bà Peake", "Mrs. Peake"),
+            ("v10.demon.7", "Bà ta muốn cứu chúng. Giờ bà ta canh chúng cho ta.", "She wanted to save them. Now she guards them for me."),
             ("v11n.peake_blocks", "Sau lưng bạn, Bà Peake đứng chắn cửa Sảnh Tế. Lần này bà không lùi bước.", "Behind you, Mrs. Peake bars the Ritual Hall door. This time she does not step aside."),
             // ---- lời Bà Peake (tiếng Anh; tiếng Việt lấy từ StoryData)
             ("v11.peake.0", "Giờ đi ngủ rồi. Ai còn thức?", "It's bedtime. Who's still awake?"),

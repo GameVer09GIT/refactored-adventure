@@ -1035,13 +1035,10 @@ namespace Blackwood.EditorTools
             var zone = UnderZone();
             sys.gameObject.AddComponent<StormLanternLight>().Configure(zone, ll);
             // giọng các em + con quỷ (ElevenLabs, nếu có)
-            var entries = new List<ChildVoice.Entry>();
-            foreach (var k in new[] { "ollie", "annie", "rosie", "toby", "henry" })
-                for (int i = 0; i < 5; i++) AddVoice(entries, $"kid_{k}_{i}");
-            for (int i = 0; i < 8; i++) AddVoice(entries, $"demon_{i}");
-            for (int i = 0; i < 7; i++) AddVoice(entries, $"julian_tape_{i}");
+            var entries = VoiceEntries();
             sys.gameObject.AddComponent<ChildVoice>().Configure(entries.ToArray());
-            rep.Add($"voices {entries.Count}/48, lamps {lamps.Count}");
+            sys.gameObject.AddComponent<PeakeVoice>();
+            rep.Add($"voices {entries.Count}/56, lamps {lamps.Count}");
         }
 
         static List<ChildVoice.Entry> VoiceEntries()
@@ -1051,6 +1048,7 @@ namespace Blackwood.EditorTools
                 for (int i = 0; i < 5; i++) AddVoice(entries, $"kid_{k}_{i}");
             for (int i = 0; i < 8; i++) AddVoice(entries, $"demon_{i}");
             for (int i = 0; i < 7; i++) AddVoice(entries, $"julian_tape_{i}");
+            for (int i = 0; i < 8; i++) AddVoice(entries, $"peake_{i}");
             return entries;
         }
 
@@ -1065,10 +1063,20 @@ namespace Blackwood.EditorTools
             if (cv == null) return "Không thấy ChildVoice";
             var e = VoiceEntries();
             cv.Configure(e.ToArray());
+            if (cv.GetComponent<PeakeVoice>() == null) cv.gameObject.AddComponent<PeakeVoice>();
+            // Giọng Lord Blackwood của chiến dịch cũ (như converter): câu 1–4 + bản Alex 2a–4a
+            var ritual = Object.FindFirstObjectByType<Blackwood.Sequences.RitualSequence>(FindObjectsInactive.Include);
+            if (ritual != null)
+            {
+                AudioClip[] V(string lang) => new[] { "1", "2", "3", "4", "2a", "3a", "4a" }
+                    .Select(k => BlackwoodAudioSynth.Load("lord_" + k + "_" + lang) ?? (lang == "en" && k == "4a" ? BlackwoodAudioSynth.Load("lord_4_en") : null)).ToArray();
+                ritual.ConfigureVoice(V("vi"), V("en"));
+                EditorUtility.SetDirty(ritual);
+            }
             EditorUtility.SetDirty(cv);
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(cv.gameObject.scene);
             UnityEditor.SceneManagement.EditorSceneManager.SaveScene(cv.gameObject.scene);
-            return $"Voices: {e.Count}/48 ({string.Join(", ", e.Select(x => x.name + (x.vi != null ? "·vi" : "") + (x.en != null ? "·en" : "")))})";
+            return $"Voices: {e.Count}/56 ({string.Join(", ", e.Select(x => x.name + (x.vi != null ? "·vi" : "") + (x.en != null ? "·en" : "")))})";
         }
 
         static void AddVoice(List<ChildVoice.Entry> list, string name)

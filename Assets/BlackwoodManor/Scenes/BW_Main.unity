@@ -45443,6 +45443,7 @@ GameObject:
   - component: {fileID: 318330122}
   - component: {fileID: 318330121}
   - component: {fileID: 318330120}
+  - component: {fileID: 318330123}
   m_Layer: 0
   m_Name: CycleSystems
   m_TagString: Untagged
@@ -45601,6 +45602,9 @@ MonoBehaviour:
   - name: julian_tape_6
     vi: {fileID: 8300000, guid: c85b7ff2f7641f44d999a1381bed5769, type: 3}
     en: {fileID: 8300000, guid: a14b398c60a620745b0ab1cdeddad9c5, type: 3}
+  - name: peake_0
+    vi: {fileID: 8300000, guid: 3ef0ce3782eec9b40bd09222855edf0c, type: 3}
+    en: {fileID: 0}
 --- !u!114 &318330121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45640,6 +45644,20 @@ MonoBehaviour:
   - {fileID: 1553563858}
   - {fileID: 2040138}
   ashLantern: {fileID: 1276507834}
+--- !u!114 &318330123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318330118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ae25035f0423a4a95fb2b7343da040, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Cycle.PeakeVoice
+  subtitleRange: 16
+  patrolGap: {x: 35, y: 70}
 --- !u!1001 &318571042
 PrefabInstance:
   m_ObjectHideFlags: 0

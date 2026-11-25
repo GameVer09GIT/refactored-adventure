@@ -124,6 +124,7 @@ namespace Blackwood.AI
             if (brain == null || dormant || killing) return;
             if (brain.State == HousekeeperState.Hunt || brain.State == HousekeeperState.Kill || brain.State == HousekeeperState.Stunned) return;
             SetInvestigate(pos); pendingNoise = true;
+            Summoned?.Invoke();
         }
 
         private float SpeedHere => fiveDays && speedAt != null ? speedAt(transform.position) : 1f;
@@ -376,8 +377,16 @@ namespace Blackwood.AI
             }
         }
 
+        /// <summary>Đổi trạng thái (cho lời thoại Bà Peake ở chế độ Năm Ngày).</summary>
+        public event System.Action<HousekeeperState, HousekeeperState> StateChanged;
+        /// <summary>Bị rọi đèn pin vào mặt đến khựng (Năm Ngày).</summary>
+        public event System.Action Flinched;
+        /// <summary>Bị đồng hồ lớn gọi lên tầng 2 (Năm Ngày).</summary>
+        public event System.Action Summoned;
+
         private void OnStateChanged(HousekeeperState from, HousekeeperState to)
         {
+            StateChanged?.Invoke(from, to);
             if (from == HousekeeperState.Stunned && visualRoot != null) visualRoot.localRotation = Quaternion.identity;
             if (from == HousekeeperState.Inspect && BreathHold.Instance != null && BreathHold.Instance.Active && to != HousekeeperState.Kill) BreathHold.Instance.End();
             breathStarted = false;
@@ -436,6 +445,7 @@ namespace Blackwood.AI
             {
                 flashUsedThisChase = true;
                 brain.OnFlashed();
+                Flinched?.Invoke();
                 if (BatteryPool.Instance != null) BatteryPool.Instance.Drain(CellType.D, config.lightBatteryDrainPerSecond * 2f);
                 Blackwood.Horror.HorrorPostFX.Instance?.Flash(0.18f);
                 var shriek = blindShriekClip != null ? blindShriekClip : screamClip;

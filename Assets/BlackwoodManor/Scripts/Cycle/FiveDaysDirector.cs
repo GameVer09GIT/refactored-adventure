@@ -147,6 +147,7 @@ namespace Blackwood.Cycle
             Clock.Advance(Time.deltaTime, events);
             Handle(events);
             if (Clock.IsNight && ClockChime.Crossed(before, Clock.Minute) && Child("henry") is ChildProgress h && h.Stage < ChildStage.Helping) Chimed?.Invoke();
+            JulianMimic();
             Horror.StormDirector.RainBoost = Mathf.MoveTowards(Horror.StormDirector.RainBoost, IsRaining ? 1.8f : 1f, Time.deltaTime * 0.1f);
             dayTarget = Clock.IsNight ? 0f : (Clock.Phase == DayPhase.Dusk ? Mathf.InverseLerp(840f, 600f, Clock.Minute) : 1f);
             if (!Mathf.Approximately(dayK, dayTarget)) { dayK = Mathf.MoveTowards(dayK, dayTarget, Time.deltaTime / 6f); ApplyLighting(dayK); }
@@ -232,6 +233,12 @@ namespace Blackwood.Cycle
             // Giấc mơ của em vừa bắt mình (chỉ lần đầu)
             var catcher = !string.IsNullOrEmpty(LastCatcher) ? Story.Child(LastCatcher) : null;
             if (catcher != null && dreamsSeen.Add(catcher.key)) yield return CutsceneKit.Line(catcher.dream, 5f, new Color(0.75f, 0.8f, 0.9f));
+            // Từ lần chết thứ 5: con quỷ thì thầm trong giấc mơ (một lần)
+            if (Deaths == 5 && Story.demonLines.Count > 0)
+            {
+                float len = ChildVoice.PlayDemon(0);
+                yield return CutsceneKit.Line(T.Get("cycle.demon") + ": " + StoryText.Demon(Story, 0), Mathf.Max(4.5f, len + 0.5f), new Color(0.75f, 0.1f, 0.1f));
+            }
             yield return CutsceneKit.Line(T.Get("cycle.woke"), 3.2f);
             Handle(events);
             LastCatcher = null;
@@ -291,7 +298,7 @@ namespace Blackwood.Cycle
             {
                 // Đêm cuối: các em gọi tên Bà Peake — bà ngừng săn
                 Say(T.Get("v11n.peake_called"), 4f);
-                if (Story.peakeLines.Count > 7) Say(T.Get("v11n.peake_name") + ": " + StoryText.Peake(Story, 7), 4f);
+                if (Story.peakeLines.Count > 7) { Say(T.Get("v11n.peake_name") + ": " + StoryText.Peake(Story, 7), 4f); PeakeVoice.FinalNight(); }
             }
         }
 
@@ -317,6 +324,18 @@ namespace Blackwood.Cycle
                 yield return new WaitForSecondsRealtime(d + 0.3f);
             }
             saying = false;
+        }
+
+        // ---------------------------------------------------------------- con quỷ nhại giọng Julian (từ đêm 3, trong sương)
+        int mimicNight = -1; Horror.FogBoundary fogB;
+        void JulianMimic()
+        {
+            if (!Clock.IsNight || Clock.Day < 3 || mimicNight == Clock.Day || Story.demonLines.Count < 2) return;
+            if (fogB == null) fogB = FindFirstObjectByType<Horror.FogBoundary>();
+            if (fogB == null || fogB.CurrentDistance < 1f) return;
+            mimicNight = Clock.Day;
+            ChildVoice.PlayDemon(1);
+            Say("???: " + StoryText.Demon(Story, 1), 3.5f);
         }
 
         // ---------------------------------------------------------------- khu của các em (v11: quái canh, tốc độ quái theo khu)
