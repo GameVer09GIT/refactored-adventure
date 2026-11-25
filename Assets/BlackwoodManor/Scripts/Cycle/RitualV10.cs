@@ -55,6 +55,41 @@ namespace Blackwood.Cycle
 
         public bool CanSmash => phase == Phase.Smash;
 
+        // ---------------------------------------------------------------- co-op
+        public static RitualV10 Instance { get; private set; }
+        void Awake() => Instance = this;
+        int coopPick = -1;
+
+        /// <summary>Co-op: chủ phòng bắt đầu nghi lễ cho cả hai — ai đang ở ngoài Sảnh Tế được đưa tới lối vào.</summary>
+        public void CoopBegin()
+        {
+            var d = FiveDaysDirector.Instance;
+            if (d == null || !d.Active || phase != Phase.Idle) return;
+            var p = FindFirstObjectByType<PlayerController>();
+            if (p != null && !hall.Contains(p.transform.position) && UnityEngine.AI.NavMesh.SamplePosition(transform.position, out var h, 3f, UnityEngine.AI.NavMesh.AllAreas))
+            {
+                var cc = p.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                p.transform.position = h.position;
+                if (cc != null) cc.enabled = true;
+            }
+            coopPick = -1;
+            StartCoroutine(Talk());
+        }
+
+        /// <summary>Co-op: lựa chọn của chủ phòng (0 từ chối, 1 nhận lời).</summary>
+        public void CoopPick(int p) => coopPick = p;
+
+        /// <summary>Co-op: một trong hai đã đập vỡ Cổ Vật.</summary>
+        public void CoopSmash()
+        {
+            if (phase == Phase.Done) return;
+            phase = Phase.Done;
+            if (pc == null) pc = FindFirstObjectByType<PlayerController>();
+            StopAllCoroutines();
+            StartCoroutine(SmashRoutine());
+        }
+
         private void OnEnable() => DeathScreenManager.OnPlayerRespawned += OnRespawned;
         private void OnDisable() => DeathScreenManager.OnPlayerRespawned -= OnRespawned;
 
@@ -78,6 +113,7 @@ namespace Blackwood.Cycle
             var d = FiveDaysDirector.Instance;
             if (d == null || !d.Active || phase != Phase.Idle || other.GetComponentInParent<PlayerController>() == null) return;
             if (d.ReadyCount < d.Children.Count || !GameFlow.IsPlaying) return;
+            if (Net.CoopSession.Active) { Net.CoopWorldSync.Instance?.RequestRitual(); return; }
             StartCoroutine(Talk());
         }
 
@@ -120,11 +156,25 @@ namespace Blackwood.Cycle
             HorrorPostFX.CinematicFocus = false;
 
             int pick = -1;
-            ShowChoices(c => pick = c);
-            while (pick < 0) yield return null;
-            if (choiceUI != null) Destroy(choiceUI);
-            ModalUI.Close(this);
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            if (Net.CoopSession.IsClient)
+            {
+                // co-op: chủ phòng chọn cho cả hai
+                var wait = CutsceneKit.Line(T.Get("coop.ritual_wait"), 999f);
+                var waitRoutine = StartCoroutine(wait);
+                while (coopPick < 0) yield return null;
+                StopCoroutine(waitRoutine);
+                foreach (var l in FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None)) if (l.name == "CutLine" && l.text == T.Get("coop.ritual_wait")) Destroy(l.gameObject);
+                pick = coopPick;
+            }
+            else
+            {
+                ShowChoices(c => pick = c);
+                while (pick < 0) yield return null;
+                if (choiceUI != null) Destroy(choiceUI);
+                ModalUI.Close(this);
+                Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+                if (Net.CoopSession.IsHost) Net.CoopWorldSync.Instance?.SendRitualPick(pick);
+            }
 
             if (pick == 1)
             {
@@ -225,6 +275,7 @@ namespace Blackwood.Cycle
         public void Smash()
         {
             if (phase != Phase.Smash) return;
+            if (Net.CoopSession.Active) { Net.CoopWorldSync.Instance?.RequestSmash(); return; }
             phase = Phase.Done;
             StartCoroutine(SmashRoutine());
         }
@@ -261,6 +312,7 @@ namespace Blackwood.Cycle
                 }
             }
             if (d.Clock.Day <= 4) AchievementService.Unlock("v11_four_nights");
+            if (Net.CoopSession.Active) AchievementService.Unlock("v11_together");
             if (d.Deaths == 0) AchievementService.Unlock("v11_sane");
             if (d.Nightmare) AchievementService.Unlock("v11_nightmare");
             // Thắng: vòng lặp khép lại (xóa ghi chú ván trước) và mở chế độ Ác Mộng

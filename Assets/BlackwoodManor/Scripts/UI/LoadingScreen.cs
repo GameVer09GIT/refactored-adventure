@@ -33,7 +33,9 @@ namespace Blackwood.UI
 
         private void Build()
         {
-            var canvas = UIFactory.Canvas("Canvas", 200);
+            // Không đặt tên "Canvas": menu chính / CutsceneKit tìm thanh đồ cũ của map bằng GameObject.Find("Canvas")
+            // và sẽ tắt nhầm màn tải (thanh đồ cũ còn hiện sau lưng menu khi quay về từ trong ván)
+            var canvas = UIFactory.Canvas("BW_LoadingCanvas", 200);
             canvas.transform.SetParent(transform, false);
             var bg = UIFactory.Panel("Bg", canvas.transform, Color.black, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             group = bg.gameObject.AddComponent<CanvasGroup>();

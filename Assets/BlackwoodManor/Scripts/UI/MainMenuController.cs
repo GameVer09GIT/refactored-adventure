@@ -474,6 +474,20 @@ namespace Blackwood.UI
                 Net.CoopSession.BeginHost(Net.CoopSession.DefaultPort);
                 Destroy(root.gameObject); ShowCharacterSelect();
             }, 36, 62);
+            // tiếp tục ván co-op đã lưu (file riêng của chủ phòng)
+            Net.CoopSession.BeginHost(Net.CoopSession.DefaultPort);
+            var coopSave = SaveSystem.Read();
+            Net.CoopSession.Clear();
+            if (coopSave != null && coopSave.ModeValue == GameMode.FiveDays)
+                UIKit.MenuButton(col, T.Get("coop.continue"), () =>
+                {
+                    Net.CoopSession.BeginHost(Net.CoopSession.DefaultPort);
+                    GameFlow.PendingCharacter = coopSave.CharacterValue;
+                    GameFlow.PendingMode = GameMode.FiveDays;
+                    GameFlow.PendingNightmare = coopSave.nightmare;
+                    Destroy(root.gameObject);
+                    StartCoroutine(Continue());
+                }, 36, 62);
             var ip = IpField(col);
             UIKit.MenuButton(col, T.Get("coop.join"), () =>
             {

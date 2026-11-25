@@ -585,3 +585,30 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Vòng khép kín khi thua; thành tựu "Cùng nhau".
   - Lời thoại / tiếng của Bà Peake chỉ phát ở máy đang điều khiển bà.
   - Quái chỉ săn người được giao: người kia đứng cạnh cũng không bị đuổi cho tới khi quái rảnh và đổi máy.
+
+## v11 — co-op 2 người, đợt 3: ngủ, đêm cuối, kết thúc, tiếp tục phòng (2026-11-26)
+- **Ngủ để lưu**: bấm giường ở co-op thì hỏi chủ phòng. Chỉ ngủ khi cả hai cùng ở trong 4 m quanh giường, nếu không thì báo "Cả hai phải cùng ở cạnh giường…".
+  - Chủ phòng chuyển buổi và lưu file co-op; máy khách tối màn hình rồi theo đồng hồ chủ phòng.
+  - Ánh sáng đổi ngay khi đồng hồ nhảy qua ngày/đêm (`ApplyNetClock`).
+- **Đêm cuối (`RitualV10`)**: một người bước vào Sảnh Tế thì báo chủ phòng, chủ phòng bắt đầu nghi lễ cho cả hai (`CoopBegin`); ai ở ngoài được đưa tới lối vào.
+  - Chỉ chủ phòng chọn từ chối/nhận lời; máy khách hiện "Chủ phòng đang chọn…" rồi làm theo.
+  - Trận cuối chạy riêng trên mỗi máy. Ai đập vỡ Cổ Vật trước thì cả hai cùng vào cảnh kết Siêu Thoát (`CoopSmash`).
+  - Bị con quỷ bắt thì tỉnh ở giường như mọi đêm.
+- **Thua**: hết ngày thứ năm ở máy chủ thì máy khách cũng thua (v11: "một người ở lại tới hết ngày thứ năm thì cả hai cùng thua").
+  - Mỗi máy ghi ván thua vào ghi chú vòng lặp rồi xem kết "Hết Năm Ngày". Co-op không tự tua lại ván mới.
+  - Chủ phòng thoát vì ván đã kết thúc thì máy khách vẫn xem hết màn kết, không bị đá về menu.
+- **Tiếp tục phòng cũ**: bảng Co-op có thêm nút này khi có file `khoahon_save_coop.json`. Chủ phòng nạp lại ván với nhân vật đã lưu; người vào sau nhận tiến độ qua đồng bộ trạng thái chung.
+- **Lời Bà Peake ở máy kia**: máy đang điều khiển bà phát câu thoại thì máy kia phát lại cùng câu (`PeakeVoice.Spoke` → `NetMonster.PeakeLineRpc`). Câu lẩm bẩm đi tuần chỉ phát ở máy điều khiển.
+- **Thành tựu "Cùng nhau"** (`v11_together`): phá lời nguyền ở co-op.
+- **Sửa lỗi có từ trước** (gặp lúc thử): từ trong ván về menu, thanh đồ cũ và thanh thể lực vẫn hiện sau lưng menu.
+  - Nguyên nhân: màn tải đặt tên canvas là "Canvas", nên menu `GameObject.Find("Canvas")` tắt nhầm màn tải thay vì thanh đồ cũ. Đã đổi tên thành `BW_LoadingCanvas`.
+  - Còn lại: nền menu sau khi về từ trong ván vẫn tối hơn lúc mới khởi động.
+- **Kiểm chứng hai người** (Multiplayer Play Mode):
+  - Máy khách ngủ một mình bị từ chối. Chủ phòng tới cạnh giường thì cả hai sang 21:00 và file co-op được ghi; ô lưu chơi đơn không đổi.
+  - Chủ phòng mở nghi lễ → cả hai được đưa vào Sảnh Tế; máy khách chờ rồi nhận lựa chọn "từ chối" và vào trận cuối.
+  - Đập Cổ Vật → cả hai máy cùng vào cảnh kết, "Cùng nhau" mở.
+  - Đặt đồng hồ cuối ngày 5 → cả hai cùng vào kết thua, ghi chú vòng lặp `loops=1`.
+  - Nút "Tiếp tục phòng cũ" hiện khi có file lưu co-op.
+  - File lưu co-op tạo ra trong lúc thử đã được xóa; PlayerPrefs đã khôi phục.
+- EditMode 113/113; chơi thử chơi đơn Năm Ngày Siêu Thoát (Evelyn) 86/86 và Tân Chủ Nhân (Alex) 78/78, 0 lỗi Console.
+- **Co-op còn để sau**: lớp Steam (cần App ID); co-op không tự tua lại ván khi thua; quái chỉ săn người được giao; trận cuối mỗi máy một con quỷ riêng.

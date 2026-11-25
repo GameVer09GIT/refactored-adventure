@@ -50,7 +50,7 @@ namespace Blackwood.DebugTools
                     UI.LoadingScreen.Load();
                     Write("join requested");
                 }
-                if (GameFlow.IsPlaying)
+                if (GameFlow.State != FlowState.Menu && GameFlow.State != FlowState.Boot)
                 {
                     var pc = FindFirstObjectByType<PlayerController>();
                     if (pc != null) pc.mouseSensitivity = 0f;
@@ -68,7 +68,8 @@ namespace Blackwood.DebugTools
                           $"peakeRemote={(AI.HousekeeperAI.Instance != null && AI.HousekeeperAI.Instance.RemoteControlled)} " +
                           $"peake@{(AI.HousekeeperAI.Instance != null ? AI.HousekeeperAI.Instance.transform.position.ToString("F1") : "-")} " +
                           $"demonRemote={(DemonAI.Instance != null && DemonAI.Instance.RemoteControlled)} " +
-                          $"me@{(pc != null ? pc.transform.position.ToString("F1") : "-")} step={step}");
+                          $"me@{(pc != null ? pc.transform.position.ToString("F1") : "-")} step={step} flow={GameFlow.State} " +
+                          $"ending={(Narrative.EndingDirector.Instance != null && Narrative.EndingDirector.Instance.Running)}");
                 }
                 yield return new WaitForSecondsRealtime(1f);
             }
@@ -95,21 +96,30 @@ namespace Blackwood.DebugTools
             step = "pickup";
             var d = FiveDaysDirector.Instance;
             if (d != null) d.Items.Add(CycleInventory.Crowbar);
-            yield return new WaitForSecondsRealtime(4f);
-            // vào dinh thự (lãnh thổ Bà Peake) → máy chủ giao Bà Peake cho máy này
-            step = "enter_mansion";
-            if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(84f, 11f, 14f), out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+            yield return new WaitForSecondsRealtime(3f);
+            // đợt 3: ngủ một mình cạnh giường → chủ phòng từ chối
+            step = "sleep_alone";
+            var bed = d != null ? d.BedSpawn : null;
+            if (bed != null)
             {
                 if (cc != null) cc.enabled = false;
-                pc.transform.position = hit.position;
+                pc.transform.position = bed.position;
                 if (cc != null) cc.enabled = true;
             }
+            d?.Sleep();
+            yield return new WaitForSecondsRealtime(4f);
+            // chờ chủ phòng tới cạnh giường rồi ngủ cùng
+            step = "wait_host_bed";
+            for (float t = 0f; t < 90f; t += 0.5f)
+            {
+                var r = NetAvatar.Remote;
+                if (r != null && bed != null && Vector3.Distance(r.transform.position, bed.position) < 4f) break;
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            step = "sleep_both";
+            d?.Sleep();
             yield return new WaitForSecondsRealtime(8f);
-            // chết: tỉnh lại trên giường, báo chủ phòng
-            step = "die";
-            if (DeathScreenManager.Instance != null) DeathScreenManager.Instance.TriggerJumpscareSequence();
-            yield return new WaitForSecondsRealtime(14f);
-            step = "after_death";
+            step = "idle";
         }
 
         static void Write(string s)

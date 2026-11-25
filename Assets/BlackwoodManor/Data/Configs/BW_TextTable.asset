@@ -2771,3 +2771,20 @@ MonoBehaviour:
     text: "C\u1EA3 hai \u0111\xE3 ng\xE3 xu\u1ED1ng trong \u0111\xEAm nay. Th\u1EDDi
       gian tr\xF4i \u0111i\u2026"
     en: "You both fell tonight. Time slips away\u2026"
+  - key: coop.sleep_need_both
+    text: "C\u1EA3 hai ph\u1EA3i c\xF9ng \u1EDF c\u1EA1nh gi\u01B0\u1EDDng m\u1EDBi
+      ng\u1EE7 \u0111\u01B0\u1EE3c."
+    en: You both need to be by the bed to sleep.
+  - key: coop.ritual_wait
+    text: "Ch\u1EE7 ph\xF2ng \u0111ang ch\u1ECDn\u2026"
+    en: "The host is choosing\u2026"
+  - key: coop.continue
+    text: "Ti\u1EBFp t\u1EE5c ph\xF2ng c\u0169"
+    en: Continue hosted game
+  - key: ach.v11_together.title
+    text: "C\xF9ng nhau"
+    en: Together
+  - key: ach.v11_together.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n N\u0103m Ng\xE0y \u1EDF ch\u1EBF \u0111\u1ED9
+      co-op."
+    en: Break the Five Days curse in co-op.

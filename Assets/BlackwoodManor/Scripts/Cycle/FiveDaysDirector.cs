@@ -238,7 +238,44 @@ namespace Blackwood.Cycle
         public void Sleep()
         {
             if (!Active || busy) return;
+            // co-op: hỏi chủ phòng — chỉ ngủ khi cả hai cùng ở cạnh giường
+            if (Net.CoopSession.Active) { Net.CoopWorldSync.Instance?.RequestSleep(); return; }
             StartCoroutine(SleepRoutine());
+        }
+
+        public bool NearBed(Vector3 p, float range) => bedSpawn != null && Vector3.Distance(p, bedSpawn.position) <= range;
+
+        /// <summary>Co-op: cả hai cùng ngủ. Máy chủ chuyển buổi và lưu; máy khách chỉ tối màn hình, đồng hồ theo máy chủ.</summary>
+        public void CoopSleep(bool authority)
+        {
+            if (!Active || busy) return;
+            StartCoroutine(CoopSleepRoutine(authority));
+        }
+
+        IEnumerator CoopSleepRoutine(bool authority)
+        {
+            busy = true;
+            var pc = FindFirstObjectByType<PlayerController>();
+            if (pc != null) pc.SetControlEnabled(false);
+            yield return CutsceneKit.Fade(1f, 1.2f);
+            if (authority)
+            {
+                events.Clear();
+                Clock.Sleep(events);
+                dayK = dayTarget = Clock.IsNight ? 0f : 1f;
+                ApplyLighting(dayK);
+                yield return CutsceneKit.Wait(0.8f);
+                Handle(events);
+                if (!Clock.IsLost) GameManager.Instance?.SaveNow(false);
+            }
+            else yield return CutsceneKit.Wait(1.6f); // chờ đồng hồ máy chủ tới
+            if (!Clock.IsLost)
+            {
+                BlackwoodHUD.Toast(T.Get("cycle.slept"));
+                yield return CutsceneKit.Fade(0f, 1.2f);
+                if (pc != null) pc.SetControlEnabled(true);
+            }
+            busy = false;
         }
 
         IEnumerator SleepRoutine()
@@ -389,7 +426,13 @@ namespace Blackwood.Cycle
             if (!string.IsNullOrEmpty(line)) yield return CutsceneKit.Line(T.Get("cycle.demon") + ": " + StoryText.Demon(Story, li), 4.5f, new Color(0.75f, 0.1f, 0.1f));
             SaveSystem.Delete();
             SaveSystem.PendingLoad = null;
-            if (!Nightmare)
+            if (!Nightmare && Net.CoopSession.Active)
+            {
+                // Co-op: cả hai cùng thua; mỗi máy vẫn ghi nhớ ván này (ghi chú của chính mình cho ván sau) rồi xem kết thua
+                Loop.RecordLoss(Children.Values);
+                LoopMemoryStore.Save(Loop);
+            }
+            else if (!Nightmare)
             {
                 // Chế độ Thường: giấc mơ tua lại từ lúc tới cổng, những gì đã biết ở lại trong ngôi nhà
                 Loop.RecordLoss(Children.Values);
@@ -412,9 +455,13 @@ namespace Blackwood.Cycle
         public void ApplyNetClock(int day, float minute, bool lost)
         {
             if (!Active || Clock == null) return;
-            bool dayChanged = Clock.Day != day;
+            bool dayChanged = Clock.Day != day, wasLost = Clock.IsLost, wasNight = Clock.IsNight;
             Clock.Set(day, minute, lost);
             if (dayChanged) { RefreshCalendar(); ShowClock(); }
+            // đồng hồ nhảy qua đêm/ngày (máy chủ ngủ, mất đêm): đổi ánh sáng ngay
+            if (wasNight != Clock.IsNight) { dayK = dayTarget = Clock.IsNight ? 0f : 1f; ApplyLighting(dayK); }
+            // hết năm ngày ở máy chủ → máy này cũng thua (v11: một người ở lại tới hết ngày thứ năm thì cả hai cùng thua)
+            if (lost && !wasLost) StartCoroutine(LoseRoutine());
         }
         /// <summary>Cắt cảnh kết: bật ánh sáng ban ngày ngay (Update không chạy khi game không ở trạng thái Playing).</summary>
         public void ForceDaylight() { dayK = dayTarget = 1f; ApplyLighting(1f); }

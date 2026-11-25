@@ -31,13 +31,20 @@ namespace Blackwood.Net
         {
             name = "BW_NetMonster_" + K;
             ApplyAuthority();
+            if (K == Kind.Peake) PeakeVoice.Spoke += OnPeakeSpoke;
         }
+
+        void OnPeakeSpoke(int line) { if (IsSpawned && IsOwner) PeakeLineRpc(line); }
+
+        [Rpc(SendTo.NotMe)]
+        void PeakeLineRpc(int line) => PeakeVoice.Instance?.PlayRemote(line);
 
         public override void OnGainedOwnership() => ApplyAuthority();
         public override void OnLostOwnership() => ApplyAuthority();
 
         public override void OnNetworkDespawn()
         {
+            PeakeVoice.Spoke -= OnPeakeSpoke;
             // rời phòng: AI chạy lại bình thường trên máy này
             if (K == Kind.Peake) Peake?.SetRemoteControlled(false); else Demon?.SetRemoteControlled(false);
         }

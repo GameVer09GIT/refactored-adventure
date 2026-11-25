@@ -127,6 +127,51 @@ namespace Blackwood.Net
             baseline = pushed;
         }
 
+        // ---------------------------------------------------------------- ngủ (cả hai cạnh giường)
+        public const float BedRange = 4f;
+        public void RequestSleep() { if (IsSpawned) RequestSleepRpc(); }
+
+        [Rpc(SendTo.Server)]
+        void RequestSleepRpc(RpcParams rpc = default)
+        {
+            var d = FiveDaysDirector.Instance;
+            if (d == null || !d.Active) return;
+            var me = FindFirstObjectByType<PlayerController>();
+            var other = NetAvatar.Remote;
+            bool hostNear = me != null && d.NearBed(me.transform.position, BedRange);
+            bool guestNear = other == null || d.NearBed(other.transform.position, BedRange);
+            if (hostNear && guestNear) SleepRpc();
+            else SleepRefusedRpc(RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void SleepRpc() => FiveDaysDirector.Instance?.CoopSleep(IsServer);
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void SleepRefusedRpc(RpcParams rpc) => BlackwoodHUD.Toast(T.Get("coop.sleep_need_both"));
+
+        // ---------------------------------------------------------------- đêm cuối
+        public void RequestRitual() { if (IsSpawned) RequestRitualRpc(); }
+
+        [Rpc(SendTo.Server)]
+        void RequestRitualRpc() => RitualBeginRpc();
+
+        [Rpc(SendTo.Everyone)]
+        void RitualBeginRpc() => RitualV10.Instance?.CoopBegin();
+
+        public void SendRitualPick(int pick) { if (IsSpawned && IsServer) RitualPickRpc(pick); }
+
+        [Rpc(SendTo.NotServer)]
+        void RitualPickRpc(int pick) => RitualV10.Instance?.CoopPick(pick);
+
+        public void RequestSmash() { if (IsSpawned) RequestSmashRpc(); }
+
+        [Rpc(SendTo.Server)]
+        void RequestSmashRpc() => SmashRpc();
+
+        [Rpc(SendTo.Everyone)]
+        void SmashRpc() => RitualV10.Instance?.CoopSmash();
+
         // ---------------------------------------------------------------- luật chết
         /// <summary>Người chơi máy này vừa bị giết (đã tỉnh ở giường).</summary>
         public void ReportDeath() { if (IsSpawned) ReportDeathRpc(); }

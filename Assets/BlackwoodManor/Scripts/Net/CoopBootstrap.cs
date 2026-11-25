@@ -116,6 +116,8 @@ namespace Blackwood.Net
         {
             if (nm == null) return;
             if (nm.IsServer) { Debug.Log($"[Coop] Client {id} left"); return; }
+            // chủ phòng thoát vì ván đã kết thúc: để màn kết thúc của máy này chạy hết
+            if (Narrative.EndingDirector.Instance != null && Narrative.EndingDirector.Instance.Running) { Shutdown(); return; }
             // máy khách mất kết nối (bị từ chối / máy chủ thoát): báo lý do rồi về menu
             string reason = nm.DisconnectReason;
             Fail(string.IsNullOrEmpty(reason) ? "coop.lost_host" : reason);
