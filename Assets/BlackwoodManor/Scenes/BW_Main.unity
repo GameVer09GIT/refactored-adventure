@@ -45541,6 +45541,9 @@ MonoBehaviour:
   - name: kid_toby_1
     vi: {fileID: 8300000, guid: 9e95408b3a1060e48ad4adb7e1ed02a5, type: 3}
     en: {fileID: 0}
+  - name: kid_toby_2
+    vi: {fileID: 8300000, guid: 0cfcb3f2744c9594194f85bfec441f92, type: 3}
+    en: {fileID: 0}
   - name: demon_2
     vi: {fileID: 8300000, guid: 0beb25705382ba34f910d40ad0c0266b, type: 3}
     en: {fileID: 8300000, guid: 901714bb88daeff42b1d727583f82b6d, type: 3}
