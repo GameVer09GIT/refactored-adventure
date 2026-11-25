@@ -464,4 +464,8 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
 - **Model Poly Haven thêm**: máy cassette của Julian, ghế băng gỗ trước Nhà Hale, rìu trong kho. Builder tự chạy `BlackwoodPolyHaven.ImportAll()` trước khi đặt đạo cụ.
 - **Lời các em bản tiếng Anh** cập nhật theo v11 (ghi đè bản v10).
 - **Kiểm chứng**: chơi thử Năm Ngày 83/83 (có 7 bước nghe băng; cảnh Julian và thành tựu đã chạy), 0 lỗi Console.
-- **Giọng 5 em**: đã chọn giọng trẻ con trong thư viện ElevenLabs (Ollie: Piku, Annie: Kiran, Rosie: Sunny, Toby: Teddy Twinkle, Henry: VALF). Lượt tạo đầu bị máy chủ miễn phí báo bận nên chưa tạo file.
+- **Giọng 5 em — đủ 50/50 câu** (25 tiếng Việt + 25 tiếng Anh):
+  - ElevenLabs `eleven_v4`, giọng trẻ con trong thư viện: Ollie — Piku, Annie — Kiran, Rosie — Sunny, Toby — Teddy Twinkle, Henry — VALF. Mỗi câu có chỉ dẫn cảm xúc riêng (thì thầm, run rẩy, mừng rỡ…).
+  - File gốc ở `Audio/EL/Raw/kid_<em>_<i>_<vi|en>.mp3`, đã qua `ImportElevenLabs` (cắt lặng, độ to −16 dB).
+  - Gắn vào scene bằng menu mới `Blackwood/Build/Refresh Voices (Five Days)` (không cần dựng lại BW_Main).
+  - Dùng khoảng 2.700 credit; tài khoản còn khoảng 1.000.

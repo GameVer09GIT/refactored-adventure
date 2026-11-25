@@ -45555,16 +45555,16 @@ MonoBehaviour:
     en: {fileID: 8300000, guid: 9a473487bd1512d43bd9a75712e396c1, type: 3}
   - name: kid_henry_1
     vi: {fileID: 8300000, guid: 27a2500d1f875c748a79df6c7c7aa26b, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 2f9b6732bdafaad42b0035eeb545c72c, type: 3}
   - name: kid_henry_2
     vi: {fileID: 8300000, guid: 5355bd3ba5a27784da6edb2a71c784a3, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: ad868e4373bc00240abe21ef960c4b7a, type: 3}
   - name: kid_henry_3
     vi: {fileID: 8300000, guid: 9e3f90b9e03e286468ad23fe0b9c704e, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 9f49bdcbe7b89dc40bb20b5fb8b52f1d, type: 3}
   - name: kid_henry_4
     vi: {fileID: 8300000, guid: e6e9547fa31169b47af071924b999148, type: 3}
-    en: {fileID: 0}
+    en: {fileID: 8300000, guid: 35065642d449eec4cb84ffe8d5ab9243, type: 3}
   - name: demon_2
     vi: {fileID: 8300000, guid: 0beb25705382ba34f910d40ad0c0266b, type: 3}
     en: {fileID: 8300000, guid: 901714bb88daeff42b1d727583f82b6d, type: 3}
