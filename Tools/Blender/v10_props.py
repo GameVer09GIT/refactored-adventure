@@ -243,16 +243,57 @@ def soil_sack(m):
 
 
 # ===================================================================== Annie — xích đu, búp bê, chuông, vòng hoa
+def rope_strands(name, top, bottom, mt, r=0.011, twist=9.0, seg=40):
+    """Dây thừng 3 sợi xoắn từ điểm top xuống bottom (đường cong có độ dày, đổi thành lưới)."""
+    objs = []
+    L = (Vector(top) - Vector(bottom)).length
+    for k in range(3):
+        cu = bpy.data.curves.new(name + "_c", "CURVE"); cu.dimensions = "3D"
+        sp = cu.splines.new("POLY"); sp.points.add(seg)
+        for i in range(seg + 1):
+            t = i / seg
+            base = Vector(top).lerp(Vector(bottom), t)
+            a = t * twist * 2 * math.pi + k * 2 * math.pi / 3
+            sp.points[i].co = (base.x + math.cos(a) * r, base.y + math.sin(a) * r, base.z, 1)
+        cu.bevel_depth = r * 0.78; cu.bevel_resolution = 1
+        o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
+        bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+        bpy.ops.object.convert(target="MESH")
+        objs.append(put(bpy.context.active_object, mt))
+    return objs
+
+
 def swing(m):
-    """Xích đu gỗ cũ treo trên khung chữ A: hai dây thừng, ván ngồi mòn."""
-    w = m["wood_dark"]
-    for x in (-0.95, 0.95):
-        for y in (-0.5, 0.5):
-            put(add("cyl", "Leg", (x, y * 0.5, 1.15), (0.05, 0.05, 1.2), (y * 0.4, 0, 0), vertices=10), w)
-    cyl("Beam", (0, 0, 2.28), 0.065, 2.1, w, rot=(0, math.pi / 2, 0), v=12)
+    """Xích đu trại trẻ 1924: khung chữ A bằng gỗ đẽo (chân xiên, giằng ngang, thanh chống chéo), xà ngang tròn,
+    móc sắt, hai dây thừng 3 sợi xoắn quấn quanh xà, ván ngồi dày mòn cạnh có nút thắt bên dưới."""
+    rnd = random.Random(1219)
+    w, oak = m["wood_dark"], m["oak"]
+    H, spread, half = 2.3, 0.62, 1.05
+    lean = math.atan2(spread, H)
+    Lleg = math.hypot(spread, H) + 0.08
+    for x in (-half, half):
+        for sy in (-1, 1):
+            o = box("Leg", (x, sy * spread / 2, H / 2), (0.055, 0.055, Lleg / 2), w, 0.012, rot=(sy * lean, 0, rnd.uniform(-0.03, 0.03)))
+            jitter(o, 0.006, rnd.randint(0, 999))
+        box("Brace", (x, 0, 0.75), (0.04, spread * 0.68, 0.035), w, 0.008)
+        box("Cap", (x, 0, H + 0.02), (0.09, 0.09, 0.05), w, 0.01)
+        cyl("Peg", (x, 0, H + 0.02), 0.018, 0.22, oak, rot=(0, math.pi / 2, 0), v=8)
+    beam = cyl("Beam", (0, 0, H + 0.06), 0.075, 2 * half + 0.34, oak, rot=(0, math.pi / 2, 0), v=16)
+    jitter(beam, 0.005, 7)
+    for x in (-half + 0.18, half - 0.18):  # thanh chống chéo giữa chân và xà
+        for sx in (-1, 1) if False else (1,):
+            box("Knee", (x + (0.16 if x < 0 else -0.16), 0, H - 0.18), (0.18, 0.03, 0.03), w, 0.006, rot=(0, 0.75 if x < 0 else -0.75, 0))
+    seat_z = 0.6
     for x in (-0.3, 0.3):
-        cyl("Rope", (x, 0, 1.45), 0.012, 1.65, m["rope"], v=8)
-    box("Seat", (0, 0, 0.6), (0.36, 0.11, 0.022), m["oak"], 0.006)
+        put(add("torus", "EyeBolt", (x, 0, H - 0.015), (1, 1, 1), (math.pi / 2, 0, 0), major_radius=0.03, minor_radius=0.007), m["iron"])
+        for k in range(4):
+            put(add("torus", "RopeWrap", (x - 0.03 + k * 0.02, 0, H + 0.06), (1, 1, 1), (0, math.pi / 2, 0), major_radius=0.085, minor_radius=0.009), m["rope"])
+        rope_strands("Rope", (x, 0, H - 0.04), (x, 0, seat_z + 0.03), m["rope"])
+        put(add("sphere", "Knot", (x, 0, seat_z - 0.045), (0.024, 0.024, 0.02), segments=10, ring_count=6), m["rope"])
+    seat = box("Seat", (0, 0, seat_z), (0.38, 0.12, 0.028), oak, 0.014)
+    jitter(seat, 0.003, 3)
+    for x in (-0.3, 0.3):
+        cyl("SeatHole", (x, 0, seat_z), 0.016, 0.06, m["rope"], v=8)
     finish("BW10_Swing", 30)
 
 

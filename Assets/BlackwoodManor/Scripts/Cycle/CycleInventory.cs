@@ -12,6 +12,9 @@ namespace Blackwood.Cycle
     {
         public const string Crowbar = "crowbar", Lantern = "lantern", Oil = "oil", BottleEmpty = "bottle_empty", BottleFull = "bottle_full",
                             BoardsOpen = "boards_open", DiaryFirst = "diary_first";
+        /// <summary>Cờ "đã nghe cuộn băng thứ i của Julian" (7 cuộn).</summary>
+        public static string Tape(int i) => "tape_" + i;
+        public const int TapeCount = 7;
         /// <summary>Số tối đa mang theo (kịch bản §10): 2 can dầu, 3 chai.</summary>
         public static int Max(string key) => key == Oil ? 2 : key == BottleEmpty || key == BottleFull ? 3 : 1;
 

@@ -453,3 +453,15 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Xích đu / giếng / bộ hầm ngục trên Sketchfab cần đăng nhập.
   - Giọng 5 em cần chọn mẫu ElevenLabs.
   - Băng của Julian chưa có ở chế độ Năm Ngày, nên dấu tay Julian trong kết thúc chưa hiện.
+
+## v11 bổ sung — băng Julian, xích đu, giọng các em (2026-11-25)
+- **7 cuộn băng của Julian** ở chế độ Năm Ngày (`StoryClueSpot.Kind.Tape`, cờ `tape_0..6` trong `CycleInventory`, `FiveDaysDirector.TapesHeard`):
+  - Đặt đúng 7 chỗ theo kịch bản: trại Nhà Hale, tủ chén Phòng Ăn, xích đu mép sương, kệ kho dụng cụ, Thư Viện, hầm Nhà Hale, xà lim cạnh thi thể Julian.
+  - Lời băng song ngữ viết đầy đủ (`v11.tape.*`).
+  - Nghe đủ 7 cuộn và giải trói đủ 5 em thì kết thúc có cảnh dấu tay người lớn của Julian. Thêm thành tựu "Anh ấy cũng được về" và "Bảy cuộn băng".
+  - Giọng băng nạp qua `ChildVoice.PlayTape` (`julian_tape_<i>_<vi|en>` nếu có file).
+- **Xích đu làm lại trong Blender**: khung chữ A gỗ đẽo có giằng và thanh chống, xà tròn, móc sắt, dây thừng 3 sợi xoắn quấn quanh xà, ván ngồi dày có nút thắt.
+- **Model Poly Haven thêm**: máy cassette của Julian, ghế băng gỗ trước Nhà Hale, rìu trong kho. Builder tự chạy `BlackwoodPolyHaven.ImportAll()` trước khi đặt đạo cụ.
+- **Lời các em bản tiếng Anh** cập nhật theo v11 (ghi đè bản v10).
+- **Kiểm chứng**: chơi thử Năm Ngày 83/83 (có 7 bước nghe băng; cảnh Julian và thành tựu đã chạy), 0 lỗi Console.
+- **Giọng 5 em**: đã chọn giọng trẻ con trong thư viện ElevenLabs (Ollie: Piku, Annie: Kiran, Rosie: Sunny, Toby: Teddy Twinkle, Henry: VALF). Lượt tạo đầu bị máy chủ miễn phí báo bận nên chưa tạo file.

@@ -61,6 +61,8 @@ namespace Blackwood.Cycle
         /// <summary>Phút game còn lại tới lần đồng hồ lớn điểm chuông kế tiếp.</summary>
         public float MinutesToChime => Active ? ClockChime.Interval - Mathf.Repeat(Clock.Minute, ClockChime.Interval) : 99f;
         /// <summary>Đêm cuối (cả 5 em sẵn sàng): Bà Peake thôi săn, con quỷ về Sảnh Tế.</summary>
+        /// <summary>Số cuộn băng của Julian đã nghe (0..7).</summary>
+        public int TapesHeard { get { int n = 0; for (int i = 0; i < CycleInventory.TapeCount; i++) if (Items.Has(CycleInventory.Tape(i))) n++; return n; } }
         /// <summary>Đã đọc trang đầu nhật ký Bà Peake (ở trại Julian).</summary>
         public bool DiaryFirstPageRead => Items.Has(CycleInventory.DiaryFirst);
         public bool FinalNightUnderway => Active && Children.Count > 0 && ReadyCount >= Children.Count;

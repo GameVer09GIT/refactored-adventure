@@ -246,6 +246,12 @@ namespace Blackwood.Cycle
             yield return CutsceneKit.Line((ollie != null ? ollie.shortName : "Ollie") + ": " + T.Get("cycle.shell_line"), 5f, new Color(0.7f, 0.85f, 1f));
             for (int i = 1; i <= 4; i++)
             {
+                if (i == 4 && d.TapesHeard >= CycleInventory.TapeCount)
+                {
+                    // Julian được giải thoát: đủ 5 em và đủ 7 cuộn băng
+                    yield return CutsceneKit.Line(T.Get("v11.free.julian"), 4.5f, new Color(0.85f, 0.9f, 0.95f));
+                    AchievementService.Unlock("v11_julian_free");
+                }
                 if (i == 4)
                 {
                     // Bà Peake được tha nếu đã đọc đủ nhật ký của bà (trang đầu + năm trang theo ngày mất của các em)

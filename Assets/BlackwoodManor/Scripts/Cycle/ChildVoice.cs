@@ -39,6 +39,9 @@ namespace Blackwood.Cycle
 
         public static float PlayDemon(int line) => PlayNamed($"demon_{line}");
 
+        /// <summary>v11: cuộn băng thứ <paramref name="i"/> của Julian ("julian_tape_&lt;i&gt;_&lt;vi|en&gt;").</summary>
+        public static float PlayTape(int i) => PlayNamed($"julian_tape_{i}");
+
         static float PlayNamed(string name)
         {
             var c = Clip(name);

@@ -122,6 +122,13 @@ namespace Blackwood.EditorTools
             // ---------------- kỷ vật (ban ngày)
             foreach (var r in new[] { ("ollie", "Relic_Boat"), ("annie", "Spot_Hollow"), ("rosie", "Relic_Ribbon"), ("toby", "Relic_Marble"), ("henry", "Relic_Watch") })
                 UseStep("Kỷ vật " + r.Item1, r.Item2, () => Kid(r.Item1).HasRelic ? null : "chưa có kỷ vật");
+            // ---------------- bảy cuộn băng của Julian (chỉ kịch bản thắng: đủ băng thì có cảnh dấu tay Julian)
+            if (!accept)
+                for (int t = 1; t <= 7; t++)
+                {
+                    int tt = t;
+                    UseStep("Băng Julian " + tt, "Tape_" + tt, () => FD.TapesHeard >= tt ? null : "mới nghe " + FD.TapesHeard + " cuộn");
+                }
             Add("Ảnh: đồng hồ lớn, bể nước, cây sồi", () => { StandNear(Find("GrandClock")); }, After(0.6f), () => { Shot(tag + "_02_clock"); return null; });
             Add("Ảnh: cây sồi + xích đu", () => StandNear(Find("Annie_Swing")), After(0.6f), () => { Shot(tag + "_03_oak"); return null; });
 

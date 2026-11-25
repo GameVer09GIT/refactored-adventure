@@ -26,6 +26,8 @@ namespace Blackwood.Cycle
             Note,
             /// <summary>Trang nhật ký bà Peake số <see cref="Action.index"/>.</summary>
             DiaryPage,
+            /// <summary>v11: cuộn băng của Julian số <see cref="Action.index"/> (0..6) — nghe đủ 7 cuộn thì Julian cũng được về.</summary>
+            Tape,
         }
 
         [Serializable]
@@ -132,6 +134,7 @@ namespace Blackwood.Cycle
                 case Kind.Barrier: return T.Get("cycle.boards_pry");
                 case Kind.Note: return string.Format(T.Get("prompt.read"), T.Get(a.item + ".title"));
                 case Kind.DiaryPage: return string.Format(T.Get("prompt.read"), StoryText.DiaryTitle(d.Story, a.index));
+                case Kind.Tape: return string.Format(T.Get("v11.tape.prompt"), StoryText.TapeTitle(d.Story, a.index));
             }
             return "";
         }
@@ -198,7 +201,7 @@ namespace Blackwood.Cycle
                 case Kind.Item: return d.Items.Count(a.item) < CycleInventory.Max(a.item);
                 case Kind.Well: return d.Items.Has(CycleInventory.BottleEmpty) && d.Items.Count(CycleInventory.BottleFull) < CycleInventory.Max(CycleInventory.BottleFull);
                 case Kind.Barrier: return d.Items.Has(CycleInventory.Crowbar) && !d.Items.Has(CycleInventory.BoardsOpen);
-                case Kind.Note: case Kind.DiaryPage: return true;
+                case Kind.Note: case Kind.DiaryPage: case Kind.Tape: return true;
             }
             return false;
         }
@@ -275,6 +278,15 @@ namespace Blackwood.Cycle
                 case Kind.Note:
                     Open(T.Get(a.item + ".title"), T.Get(a.item + ".body"), ChronoYear.Present);
                     break;
+                case Kind.Tape:
+                {
+                    bool first = d.Items.Add(CycleInventory.Tape(a.index));
+                    Open(StoryText.TapeTitle(d.Story, a.index), StoryText.TapeBody(d.Story, a.index), ChronoYear.Present);
+                    ChildVoice.PlayTape(a.index);
+                    if (first) BlackwoodHUD.Toast(string.Format(T.Get("v11.tape.count"), d.TapesHeard, CycleInventory.TapeCount));
+                    if (first && d.TapesHeard >= CycleInventory.TapeCount) AchievementService.Unlock("v11_all_tapes");
+                    break;
+                }
                 case Kind.DiaryPage:
                     Open(StoryText.DiaryTitle(d.Story, a.index), StoryText.DiaryText(d.Story, a.index), ChronoYear.Y1924);
                     d.Items.Add(CycleInventory.DiaryFirst);

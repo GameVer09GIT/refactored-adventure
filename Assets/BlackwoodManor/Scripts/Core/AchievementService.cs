@@ -20,7 +20,7 @@ namespace Blackwood.Core
             "end_release", "end_master", "end_coward", "both_characters", "no_death",
             "safe_cracked", "found_julian", "first_flash", "all_relics", "cellar_open", "archivist", "first_blind",
             "v10_no_one_left", "v10_new_master",
-            "v11_called_name", "v11_free_ollie", "v11_free_annie", "v11_free_rosie", "v11_free_toby", "v11_free_henry", "v11_peake_free", "v11_four_nights",
+            "v11_called_name", "v11_free_ollie", "v11_free_annie", "v11_free_rosie", "v11_free_toby", "v11_free_henry", "v11_peake_free", "v11_four_nights", "v11_julian_free", "v11_all_tapes",
         };
 
         public static IAchievementBackend Backend;

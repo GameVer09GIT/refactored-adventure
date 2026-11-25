@@ -42,6 +42,7 @@ namespace Blackwood.EditorTools
             g.SetParent(root);
             props = new GameObject("BW_FiveDaysWorld").transform;
             props.SetParent(root);
+            rep.Add(BlackwoodPolyHaven.ImportAll().Split((char)10)[0]); // model Poly Haven mới tải về cần vật liệu trước khi đặt
             Physics.SyncTransforms();
             Survey();
 
@@ -61,6 +62,7 @@ namespace Blackwood.EditorTools
             BuildHenry(g, porchPts[4]);
             BuildHale();
             BuildFinalNight();
+            BuildTapes();
             BuildWorldFX();
             BuildDemon(g);
             var dir = Object.FindFirstObjectByType<FiveDaysDirector>(FindObjectsInactive.Include);
@@ -523,6 +525,7 @@ namespace Blackwood.EditorTools
             // ---- xích đu cạnh cây sồi (thư sơ Agnes + vòng hoa dại)
             var swingPos = FloorSpot(trunk + toYard * 4.5f + Quaternion.Euler(0, 90, 0) * toYard * 2f, new Vector3(2.4f, 2.3f, 1.2f), Snap(trunk, 2f).y, false, 4f);
             float swingYaw = Quaternion.LookRotation(toYard).eulerAngles.y;
+            swingSpot = swingPos; swingRight = Quaternion.Euler(0, swingYaw, 0) * Vector3.right;
             Prop("BW10_Swing", p, swingPos, swingYaw, 1f, 0, "Annie_Swing");
             var seat = swingPos + Vector3.up * 0.62f;
             var wreath = Prop("BW10_Wreath", p, seat, 0f, 1f, 0, "Annie_Wreath");
@@ -611,6 +614,7 @@ namespace Blackwood.EditorTools
             BottleSpot(p, "Bottle_2", FloorSpot(new Vector3(70f, Ground, 3.5f), new Vector3(0.2f, 0.3f, 0.2f), Ground, false, 3f));
             // ---- kho dụng cụ (xà beng, can dầu, chăn len, trang nhật ký 20/12)
             float shedYaw = Quaternion.LookRotation(new Vector3(wellPos.x - shedPos.x, 0, wellPos.z - shedPos.z)).eulerAngles.y + 180f;
+            shedYawS = shedYaw;
             var shed = Prop("BW10_ToolShed", p, shedPos, shedYaw + 180f, 1f, 0, "ToolShed"); // cửa của model (Blender −Y) xuất ra +Z Unity → xoay 180° cho cửa nhìn về giếng
             var rot = Quaternion.Euler(0, shedYaw, 0);
             Vector3 S(float x, float y, float z) => shedPos + rot * new Vector3(x, y, z);
@@ -960,6 +964,38 @@ namespace Blackwood.EditorTools
         internal static readonly List<GameObject> classicExtra = new List<GameObject>();
 
         // =====================================================================
+        // v11: bảy cuộn băng của Julian (nghe đủ 7 + giải trói đủ 5 em → Julian cũng được về)
+        static Vector3 swingSpot, swingRight; static float shedYawS;
+
+        static void BuildTapes()
+        {
+            var p = Group("Julian_Tapes");
+            var body = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "XacQuan");
+            var shedRot = Quaternion.Euler(0, shedYawS, 0);
+            var spots = new Vector3[]
+            {
+                FloorSpot(haleCamp + new Vector3(0.5f, 0f, -0.55f), new Vector3(0.2f, 0.1f, 0.2f), haleCamp.y, false, 1f),     // 1 trại Nhà Hale
+                TopOrFloor(new Vector3(78.0f, GF, 25.4f), GF),                                                                 // 2 tủ chén Phòng Ăn
+                FloorSpot(swingSpot + swingRight * 1.3f, new Vector3(0.2f, 0.1f, 0.2f), swingSpot.y, false, 1.5f),             // 3 xích đu mép sương
+                shedPos + shedRot * new Vector3(0.9f, 1.13f, 0.95f),                                                           // 4 kho dụng cụ (kệ giữa)
+                TopOrFloor(new Vector3(108.9f, F2, 13.2f), F2),                                                                // 5 Thư Viện tầng 2
+                FloorSpot(new Vector3(81.8f, 1f, -78.3f), new Vector3(0.2f, 0.1f, 0.2f), 1f, false, 1.2f),                     // 6 hầm Nhà Hale
+                body != null ? Snap(body.position + body.right * 0.6f, 1.5f) : CellarOrigin + new Vector3(-9f, -10f, 6f),        // 7 xà lim hầm tế
+            };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var q = spots[i] + Vector3.up * 0.01f;
+                Prop("BW_Cassette", p, q, 25f + i * 47f, 1f, 0, "Julian_Tape_" + (i + 1));
+                Spot(p, "Tape_" + (i + 1), q + Vector3.up * 0.08f, new Vector3(0.4f, 0.25f, 0.4f)).Add("", StoryClueSpot.Kind.Tape, i, null);
+            }
+            // máy cassette của Julian cạnh cuộn băng 1, ghế băng gỗ cạnh bậc thềm Nhà Hale, rìu trong kho
+            PH("cassette_player", p, spots[0] + new Vector3(0.32f, 0.01f, 0.12f), 200f, 1f, 0, "Julian_CassettePlayer");
+            PH("painted_wooden_bench", p, FloorSpot(porch + new Vector3(4.2f, 0f, 1.6f), new Vector3(1.6f, 0.9f, 0.6f), porch.y, false, 2.5f), 180f, 1f, 1, "Hale_PorchBench");
+            PH("hatchet", p, shedPos + shedRot * new Vector3(-1.05f, 0.07f, 0.2f), shedYawS + 70f, 1f, 0, "Shed_Hatchet");
+            rep.Add($"Tapes: 7 cuộn ({(body != null ? "có" : "WARN thiếu")} thi thể Julian), " + string.Join(" ", spots.Select(v => v.ToString("F0"))));
+        }
+
+        // =====================================================================
         // Thế giới: mưa nửa đêm, đèn dọc đường (Rosie giúp), đèn bão, giọng nói
         static void BuildWorldFX()
         {
@@ -1003,8 +1039,9 @@ namespace Blackwood.EditorTools
             foreach (var k in new[] { "ollie", "annie", "rosie", "toby", "henry" })
                 for (int i = 0; i < 5; i++) AddVoice(entries, $"kid_{k}_{i}");
             for (int i = 0; i < 8; i++) AddVoice(entries, $"demon_{i}");
+            for (int i = 0; i < 7; i++) AddVoice(entries, $"julian_tape_{i}");
             sys.gameObject.AddComponent<ChildVoice>().Configure(entries.ToArray());
-            rep.Add($"voices {entries.Count}/32, lamps {lamps.Count}");
+            rep.Add($"voices {entries.Count}/48, lamps {lamps.Count}");
         }
 
         static void AddVoice(List<ChildVoice.Entry> list, string name)

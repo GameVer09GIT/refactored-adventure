@@ -39,6 +39,9 @@ namespace Blackwood.Cycle
         }
         /// <summary>Lời Bà Peake (v11; tiếng Anh ở khóa "v11.peake.&lt;i&gt;").</summary>
         public static string Peake(StoryData d, int i) => d == null || i < 0 || i >= d.peakeLines.Count ? "" : Pick($"v11.peake.{i}", d.peakeLines[i].text);
+        /// <summary>Cuộn băng Julian: tiêu đề từ StoryData (song ngữ khóa "v11.tape.i.title"), lời băng ở "v11.tape.i.body".</summary>
+        public static string TapeTitle(StoryData d, int i) => d == null || i < 0 || i >= d.julianTapes.Count ? "" : Pick($"v11.tape.{i}.title", d.julianTapes[i].title);
+        public static string TapeBody(StoryData d, int i) => Narr($"v11.tape.{i}.body", d != null && i >= 0 && i < d.julianTapes.Count ? d.julianTapes[i].text : "");
         public static string Name(StoryChild c) => c?.shortName ?? "";
         public static string Demon(StoryData d, int i) => d == null || i < 0 || i >= d.demonLines.Count ? "" : Pick($"v10.demon.{i}", d.demonLines[i].text);
         public static string DiaryTitle(StoryData d, int i) => Pick($"v10.diary.{i}.title", d.peakeDiary[i].title);
