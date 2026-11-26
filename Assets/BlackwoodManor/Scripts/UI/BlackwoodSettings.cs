@@ -24,6 +24,8 @@ namespace Blackwood.UI
         public static int SubtitleSize = 0; // 0 thường, 1 lớn, 2 rất lớn
         public static int DifficultyLevel = 1; // 0 dễ, 1 thường, 2 ác mộng
         public static bool DustMotesOn = true;
+        /// <summary>Micro (v11): mặc định tắt — người chơi phải tự bật (coi như đồng ý).</summary>
+        public static bool MicNoise, VoiceChat, AllowMimic;
         public static readonly float[] SubtitleScales = { 1f, 1.25f, 1.5f };
 
         public static readonly int[] FpsCaps = { 30, 60, 120, 144, -1 };
@@ -86,6 +88,9 @@ namespace Blackwood.UI
             SubtitleSize = Mathf.Clamp(PlayerPrefs.GetInt("kh_subsize", 0), 0, 2);
             DifficultyLevel = Mathf.Clamp(PlayerPrefs.GetInt("kh_difficulty", 1), 0, 2);
             DustMotesOn = PlayerPrefs.GetInt("kh_dust", 1) == 1;
+            MicNoise = PlayerPrefs.GetInt("kh_mic_noise", 0) == 1;
+            VoiceChat = PlayerPrefs.GetInt("kh_voicechat", 0) == 1;
+            AllowMimic = PlayerPrefs.GetInt("kh_mimic", 0) == 1;
         }
 
         public static void Save()
@@ -100,6 +105,7 @@ namespace Blackwood.UI
             PlayerPrefs.SetFloat("kh_sens", Sensitivity); PlayerPrefs.SetInt("kh_bright_set", BrightnessCalibrated ? 1 : 0);
             PlayerPrefs.SetInt("kh_vfog", VolumetricFog ? 1 : 0); PlayerPrefs.SetInt("kh_shake", CameraShakeOn ? 1 : 0); PlayerPrefs.SetInt("kh_subsize", SubtitleSize);
             PlayerPrefs.SetInt("kh_difficulty", DifficultyLevel); PlayerPrefs.SetInt("kh_dust", DustMotesOn ? 1 : 0);
+            PlayerPrefs.SetInt("kh_mic_noise", MicNoise ? 1 : 0); PlayerPrefs.SetInt("kh_voicechat", VoiceChat ? 1 : 0); PlayerPrefs.SetInt("kh_mimic", AllowMimic ? 1 : 0);
             PlayerPrefs.Save();
         }
 
@@ -109,6 +115,7 @@ namespace Blackwood.UI
             Fov = 72f; Brightness = 0f; FilmGrain = true; MotionBlur = true; ShowFps = false; Subtitles = true;
             Master = 0.9f; Music = 0.8f; Sfx = 1f; Ambience = 0.85f; Voice = 1f; Sensitivity = 15f;
             VolumetricFog = true; CameraShakeOn = true; SubtitleSize = 0; DifficultyLevel = 1; DustMotesOn = true;
+            MicNoise = false; VoiceChat = false; AllowMimic = false;
         }
 
         /// <summary>Áp dụng cài đặt âm thanh/hiển thị nhẹ (gọi liên tục khi kéo slider).</summary>

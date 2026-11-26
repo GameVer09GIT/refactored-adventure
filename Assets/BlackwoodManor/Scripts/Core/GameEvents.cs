@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Blackwood.Core
 {
-    public enum NoiseType { Footstep, Run, PropFall, Safe, Altar, Other }
+    public enum NoiseType { Footstep, Run, PropFall, Safe, Altar, Other, Voice }
 
     /// <summary>
     /// Sự kiện toàn cục (static C# events). Các hệ thống đăng ký trong OnEnable và hủy trong OnDisable.

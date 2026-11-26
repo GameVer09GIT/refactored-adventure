@@ -1786,6 +1786,7 @@ GameObject:
   - component: {fileID: 5298877887241033636}
   - component: {fileID: 6900702826573441526}
   - component: {fileID: 4922610211522654577}
+  - component: {fileID: 696335464598248632}
   - component: {fileID: 9186156393068949649}
   m_Layer: 0
   m_Name: BW_NetAvatar
@@ -1823,7 +1824,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 4260413574
+  GlobalObjectIdHash: 47504908
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -1884,6 +1885,19 @@ MonoBehaviour:
   SwitchTransformSpaceWhenParented: 0
   Interpolate: 1
   SlerpPosition: 0
+--- !u!114 &696335464598248632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3385050595048564352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3c41952ced7f324ab83b9c04d38bcf6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Net.NetVoice
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &9186156393068949649
 MonoBehaviour:
   m_ObjectHideFlags: 0

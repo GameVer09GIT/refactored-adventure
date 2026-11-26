@@ -150,6 +150,7 @@ namespace Blackwood.Net
                 nm = null;
             }
             CoopSession.Role = CoopRole.None;
+            Voice.MicInput.Partner.Clear(); // câu nói của đồng đội không giữ lại sau phiên
         }
 
         void OnDestroy()

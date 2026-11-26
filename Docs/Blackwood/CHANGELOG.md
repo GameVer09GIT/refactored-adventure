@@ -612,3 +612,30 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - File lưu co-op tạo ra trong lúc thử đã được xóa; PlayerPrefs đã khôi phục.
 - EditMode 113/113; chơi thử chơi đơn Năm Ngày Siêu Thoát (Evelyn) 86/86 và Tân Chủ Nhân (Alex) 78/78, 0 lỗi Console.
 - **Co-op còn để sau**: lớp Steam (cần App ID); co-op không tự tua lại ván khi thua; quái chỉ săn người được giao; trận cuối mỗi máy một con quỷ riêng.
+
+## v11 — micro: phản ứng tiếng động, voice chat co-op, con quỷ nhại giọng (2026-11-26)
+- Người dùng chọn 3 tính năng, bỏ "nghe lén từ khóa" vì cần mô hình nhận dạng tiếng Việt.
+- Cả ba **mặc định tắt**; người chơi tự bật trong Cài đặt > Âm thanh > Micro. Bên dưới có chữ nói rõ âm thanh đi đâu.
+- **Micro phản ứng tiếng động** (`Voice/MicInput`, logic thuần `MicLevel`):
+  - Chỉ mở micro khi có tính năng micro đang bật và đang chơi, hoặc khi bảng Cài đặt cần hiện mức micro.
+  - Đo độ to theo dBFS. Thì thầm (dưới −36 dB) thì an toàn; nói to tới la hét (−12 dB) phát tiếng động bán kính 6 → 24 m; đang trốn thì ×1,5. Loại tiếng động mới `NoiseType.Voice` (thêm ở cuối enum).
+  - Ở co-op, tiếng động giọng nói được chuyển sang máy kia (`CoopWorldSync.RelayNoise`), vì quái có thể đang do máy kia điều khiển.
+- **Voice chat theo khoảng cách** (`Net/NetVoice`, gắn trên `BW_NetAvatar`):
+  - Chỉ gửi khi đang nói (lọc theo độ to, giữ thêm 0,35 s). Nén μ-law 20 ms/gói (`VoiceCodec`, 16 KB/s), gửi gói không đảm bảo.
+  - Máy kia phát 3D tại đầu nhân vật, nghe được trong khoảng 28 m, qua bộ đệm chống giật `VoiceJitterBuffer`.
+  - Ai tắt voice chat thì không gửi và không nghe.
+- **Con quỷ nhại giọng đồng đội** (`MimicBank`, `MimicPlayer`): chỉ khi người nói bật "Con quỷ nhại giọng mình".
+  - Máy nghe gom tối đa 6 câu dài 0,8–4 s, chỉ trong bộ nhớ, xóa khi rời phòng.
+  - Đêm thứ 3 trở đi, khi người chơi ở trong sương (chỗ trước đây phát giọng Julian làm sẵn), con quỷ ghép khúc câu của đồng đội, làm méo (bão hòa, rung biên độ, chậm giọng, lọc trầm, vọng) rồi phát từ màn sương. Hướng phát ngược với chỗ đồng đội thật đang đứng, kèm phụ đề "???: (giọng … vọng ra từ màn sương…)".
+  - Kho rỗng hoặc chơi đơn thì vẫn dùng giọng Julian.
+- **Cài đặt**: ba dòng bật/tắt, thanh mức micro có vạch ngưỡng thì thầm (`UI/MicMeter`), chữ quyền riêng tư song ngữ. Khóa PlayerPrefs `kh_mic_noise`, `kh_voicechat`, `kh_mimic`.
+- **Kiểm chứng**:
+  - EditMode 117/117 (thêm 4 test `VoiceTests`).
+  - Thử hai người bằng micro giả lập: máy khách "nói" 3 câu bằng tín hiệu tiêm vào `MicInput.Inject`; trong lúc thử micro thật không mở (`MicInput.SimulatedOnly`).
+    - Máy chủ nhận 228 gói và phát hết bộ đệm.
+    - Kho nhại gom được 3 câu.
+    - Máy chủ nhận 12 tiếng động giọng nói chuyển sang (bán kính 15 m).
+    - Con quỷ phát giọng Alex đã làm méo từ cách 16 m, có phụ đề.
+  - Đã chụp ảnh tab Âm thanh.
+  - Chưa thử với micro thật và giọng người thật.
+- Chơi thử chơi đơn Năm Ngày (Evelyn) vẫn 86/86, 0 lỗi Console.

@@ -69,7 +69,8 @@ namespace Blackwood.DebugTools
                           $"peake@{(AI.HousekeeperAI.Instance != null ? AI.HousekeeperAI.Instance.transform.position.ToString("F1") : "-")} " +
                           $"demonRemote={(DemonAI.Instance != null && DemonAI.Instance.RemoteControlled)} " +
                           $"me@{(pc != null ? pc.transform.position.ToString("F1") : "-")} step={step} flow={GameFlow.State} " +
-                          $"ending={(Narrative.EndingDirector.Instance != null && Narrative.EndingDirector.Instance.Running)}");
+                          $"ending={(Narrative.EndingDirector.Instance != null && Narrative.EndingDirector.Instance.Running)} " +
+                          $"micNoise={(Voice.MicInput.Instance != null ? Voice.MicInput.Instance.NoiseEvents : -1)}");
                 }
                 yield return new WaitForSecondsRealtime(1f);
             }
@@ -78,6 +79,10 @@ namespace Blackwood.DebugTools
         /// <summary>Sau khi vào phòng: bật đèn pin, đi chậm tới trước rồi quay lại (để máy chủ thấy hoạt cảnh đi và quầng đèn).</summary>
         IEnumerator Demo(PlayerController pc)
         {
+            // micro giả lập (không mở micro thật): bật voice chat + cho phép nhại, rồi "nói" vài câu bằng tín hiệu
+            Voice.MicInput.SimulatedOnly = true;
+            UI.BlackwoodSettings.VoiceChat = true; UI.BlackwoodSettings.AllowMimic = true;
+            StartCoroutine(Speak());
             yield return new WaitForSecondsRealtime(4f);
             if (pc == null) yield break;
             var f = pc.GetComponentInChildren<Inventory.FlashlightItem>(true);
@@ -120,6 +125,29 @@ namespace Blackwood.DebugTools
             d?.Sleep();
             yield return new WaitForSecondsRealtime(8f);
             step = "idle";
+        }
+
+        /// <summary>Ba "câu nói" giả: 1,5 giây âm có lên xuống như giọng, cách nhau 0,8 giây im lặng.</summary>
+        IEnumerator Speak()
+        {
+            yield return new WaitForSecondsRealtime(2f);
+            var buf = new float[320]; int t = 0;
+            for (int sentence = 0; sentence < 3; sentence++)
+            {
+                step = "speak_" + sentence;
+                for (float e = 0f; e < 1.5f; e += 0.02f)
+                {
+                    for (int i = 0; i < buf.Length; i++, t++)
+                    {
+                        float f = 180f + 60f * Mathf.Sin(t / 4000f);
+                        buf[i] = 0.25f * Mathf.Sin(2f * Mathf.PI * f * t / 16000f) * (0.6f + 0.4f * Mathf.Sin(t / 900f));
+                    }
+                    Voice.MicInput.Instance?.Inject(buf, buf.Length);
+                    yield return new WaitForSecondsRealtime(0.02f);
+                }
+                yield return new WaitForSecondsRealtime(0.8f);
+            }
+            step = "spoken";
         }
 
         static void Write(string s)

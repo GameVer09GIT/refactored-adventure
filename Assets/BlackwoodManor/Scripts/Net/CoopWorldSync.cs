@@ -172,6 +172,13 @@ namespace Blackwood.Net
         [Rpc(SendTo.Everyone)]
         void SmashRpc() => RitualV10.Instance?.CoopSmash();
 
+        // ---------------------------------------------------------------- tiếng động giọng nói (micro)
+        /// <summary>Giọng to ở máy này → máy kia cũng phát tiếng động (quái có thể đang do máy kia điều khiển).</summary>
+        public void RelayNoise(Vector3 pos, float radius) { if (IsSpawned) RelayNoiseRpc(pos, radius); }
+
+        [Rpc(SendTo.NotMe)]
+        void RelayNoiseRpc(Vector3 pos, float radius) => GameEvents.RaiseNoise(pos, radius, NoiseType.Voice);
+
         // ---------------------------------------------------------------- luật chết
         /// <summary>Người chơi máy này vừa bị giết (đã tỉnh ở giường).</summary>
         public void ReportDeath() { if (IsSpawned) ReportDeathRpc(); }

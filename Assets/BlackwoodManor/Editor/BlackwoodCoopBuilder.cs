@@ -131,6 +131,7 @@ namespace Blackwood.EditorTools
             nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;
             nt.SyncRotAngleX = nt.SyncRotAngleZ = false;
             nt.Interpolate = true;
+            rootGo.AddComponent<NetVoice>(); // voice chat theo khoảng cách
             var av = rootGo.AddComponent<NetAvatar>();
             av.Configure(vis, look, anim, beam);
 

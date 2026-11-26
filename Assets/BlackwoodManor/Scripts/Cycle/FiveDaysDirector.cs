@@ -531,8 +531,26 @@ namespace Blackwood.Cycle
             if (fogB == null) fogB = FindFirstObjectByType<Horror.FogBoundary>();
             if (fogB == null || fogB.CurrentDistance < 1f) return;
             mimicNight = Clock.Day;
+            // co-op + đồng đội cho phép: con quỷ nhại chính giọng đồng đội từ màn sương; không thì giọng Julian làm sẵn
+            if (Net.CoopSession.Active && Voice.MicInput.Partner.Count > 0 && PlayPartnerMimic()) return;
             ChildVoice.PlayDemon(1);
             Say("???: " + StoryText.Demon(Story, 1), 3.5f);
+        }
+
+        /// <summary>Phát giọng đồng đội đã bị làm méo từ trong sương, phía ngược với chỗ đồng đội thật đang đứng.</summary>
+        public bool PlayPartnerMimic()
+        {
+            var pc = FindFirstObjectByType<PlayerController>();
+            if (pc == null) return false;
+            var partner = Net.NetAvatar.Remote;
+            var away = partner != null ? pc.transform.position - partner.transform.position : -pc.transform.forward;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = -pc.transform.forward;
+            var at = pc.transform.position + away.normalized * 16f + Vector3.up * 1.4f;
+            if (Voice.MimicPlayer.Play(at) <= 0f) return false;
+            string who = partner != null ? Net.NetAvatar.CharacterName(partner.CharacterValue) : "?";
+            Say(string.Format(T.Get("v11.mimic.partner"), who), 3.5f);
+            return true;
         }
 
         // ---------------------------------------------------------------- khu của các em (v11: quái canh, tốc độ quái theo khu)
