@@ -708,6 +708,7 @@ namespace Blackwood.EditorTools
             if (map != null) Visit(map.transform);
             RestoreUnderground();
             ReplaceHedgeLumps();
+            RemoveGroundLamps();
             log.Add($"Play area trimmed: removed {removed} objects ({tris / 1000}k tris, {lights} lights) outside x[{VisibleArea.xMin},{VisibleArea.xMax}] z[{VisibleArea.yMin},{VisibleArea.yMax}]");
         }
 
@@ -902,6 +903,25 @@ namespace Blackwood.EditorTools
                 flat.AddComponent<BoxCollider>().size = new Vector3(sb2.max.x - 81.3f + 0.4f, 0.2f, width); flat.isStatic = true;
             }
             log.Add($"Hale stairwell opened: stair2 ramp {(st2 != null ? "ok" : "MISSING")}; wall {(wallFound ? "replaced by header" : "NOT FOUND")}; floor tile {b.min:F1}-{b.max:F1} split around x[{hole.xMin},{hole.xMax}] z[{hole.yMin},{hole.yMax}]");
+        }
+
+        /// <summary>
+        /// Map gốc có vài cây đèn bàn chao vải (Prop_Lamp_*) đặt thẳng trên mặt đất ngoài trời — nhìn như rơi vãi. Gỡ những cây có đáy
+        /// sát mặt đất (sàn biệt thự cao hơn ~0,9 m nên đèn trên bàn/sàn trong nhà không bị đụng tới).
+        /// </summary>
+        static void RemoveGroundLamps()
+        {
+            const float GroundY = 10f; // mặt đất ngoài trời của map (BW_GroundCollider)
+            var map = GameObject.Find("Map");
+            if (map == null) return;
+            int n = 0;
+            foreach (var t in map.GetComponentsInChildren<Transform>(true).Where(t => t != null && t.name.StartsWith("Prop_Lamp_")).ToArray())
+            {
+                if (t == null || !PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject) && PrefabUtility.IsPartOfPrefabInstance(t.gameObject)) continue;
+                if (!WorldBounds(t, out var b) || b.min.y > GroundY + 0.35f) continue;
+                Object.DestroyImmediate(t.gameObject); n++;
+            }
+            log.Add($"Ground table lamps removed: {n}");
         }
 
         /// <summary>

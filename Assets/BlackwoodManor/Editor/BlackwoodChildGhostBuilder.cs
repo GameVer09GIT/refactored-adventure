@@ -1039,16 +1039,29 @@ namespace Blackwood.EditorTools
             var unlit = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if (unlit != null) { rainMat.shader = unlit; rainMat.SetColor("_BaseColor", new Color(0.75f, 0.8f, 0.9f, 0.3f)); rainMat.SetFloat("_Surface", 1f); }
             pr.sharedMaterial = rainMat;
-            // đèn đường giữa dinh thự và Nhà Hale (Rosie thắp sau khi được hóa giải)
-            var lampPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/Flooded_Grounds/Prefabs/Props/Prop_Lamp_A.prefab");
+            // đèn đường giữa dinh thự và Nhà Hale (Rosie thắp sau khi được hóa giải): cột gỗ + tay đòn treo đèn lồng, tay đòn chìa về phía lối đi
             var lamps = new List<Light>();
             var a = new Vector3(80.7f, Ground, 5.5f); var bpt = porch;
+            var wood = PropMat("M_WoodDark") ?? Flat("M_CH_OldWood", new Color(0.27f, 0.19f, 0.12f), 0.2f);
+            var dir = (bpt - a); dir.y = 0f; dir.Normalize();
+            var side = Vector3.Cross(Vector3.up, dir);
             for (int i = 0; i < 5; i++)
             {
-                var q = Vector3.Lerp(a, bpt, (i + 0.5f) / 5f) + Vector3.Cross(Vector3.up, (bpt - a).normalized) * (i % 2 == 0 ? 2.2f : -2.2f);
-                q = Snap(q, 2f);
-                if (lampPrefab != null) { var li = (GameObject)PrefabUtility.InstantiatePrefab(lampPrefab, sys); li.transform.position = q; li.name = "PathLamp_" + i; foreach (var t in li.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = false; }
-                var L = new GameObject("PathLampLight_" + i).AddComponent<Light>(); L.transform.SetParent(sys); L.transform.position = q + Vector3.up * 2.6f;
+                float s = i % 2 == 0 ? 1f : -1f;
+                var q = Vector3.Lerp(a, bpt, (i + 0.5f) / 5f) + side * 2.6f * s;
+                q.y = Ground; // mặt đất ngoài trời (không bám lên bậc nền nhà)
+                var toPath = -side * s;
+                var post = new GameObject("PathLamp_" + i).transform; post.SetParent(sys, false);
+                post.SetPositionAndRotation(q, Quaternion.LookRotation(toPath, Vector3.up));
+                const float H = 2.5f, Arm = 0.6f;
+                BoxW(post, "Post", q + Vector3.up * (H * 0.5f), new Vector3(0.13f, H, 0.13f), wood, true).rotation = post.rotation;
+                BoxW(post, "Foot", q + Vector3.up * 0.12f, new Vector3(0.26f, 0.24f, 0.26f), wood, false).rotation = post.rotation;
+                BoxW(post, "Arm", q + Vector3.up * (H - 0.12f) + toPath * (Arm * 0.5f), new Vector3(0.08f, 0.08f, Arm + 0.06f), wood, false).rotation = post.rotation;
+                BoxW(post, "Brace", q + Vector3.up * (H - 0.36f) + toPath * 0.19f, new Vector3(0.05f, 0.05f, 0.54f), wood, false).rotation = post.rotation * Quaternion.Euler(-45f, 0f, 0f);
+                var hook = q + Vector3.up * (H - 0.16f) + toPath * (Arm - 0.06f);
+                var lan = PHOr("wooden_lantern_01", "BW10_BrokenLantern", post, hook + Vector3.down * 0.5f, i * 37f, 0.85f, 1f, 0, "Lantern");
+                var lightAt = lan != null ? hook + Vector3.down * 0.3f : q + Vector3.up * 2.2f;
+                var L = new GameObject("PathLampLight_" + i).AddComponent<Light>(); L.transform.SetParent(sys); L.transform.position = lightAt;
                 L.type = LightType.Point; L.range = 9f; L.intensity = 0f; L.color = new Color(1f, 0.62f, 0.32f); L.shadows = LightShadows.None; L.enabled = false;
                 lamps.Add(L);
             }

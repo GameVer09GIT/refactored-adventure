@@ -639,3 +639,8 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
   - Đã chụp ảnh tab Âm thanh.
   - Chưa thử với micro thật và giọng người thật.
 - Chơi thử chơi đơn Năm Ngày (Evelyn) vẫn 86/86, 0 lỗi Console.
+
+## Sửa map — đèn nằm dưới đất (2026-11-26)
+- 5 đèn đường của Rosie (giữa dinh thự và Nhà Hale) trước đây dùng đèn bàn chao vải `Prop_Lamp_A` đặt thẳng xuống đất. Nay là cột gỗ 2,5 m có tay đòn chìa về phía lối đi, treo đèn lồng `wooden_lantern_01` (Poly Haven). Đèn điểm đặt trong đèn lồng (`BlackwoodChildGhostBuilder.BuildWorldFX`).
+- Converter gỡ các đèn bàn gốc của map nằm ngoài trời sát mặt đất (`RemoveGroundLamps`). Đèn trên bàn/sàn trong biệt thự giữ nguyên.
+- Đã dựng lại BW_Main và chụp ảnh kiểm tra 3 góc.
