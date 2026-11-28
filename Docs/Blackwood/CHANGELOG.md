@@ -644,3 +644,8 @@ Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
 - 5 đèn đường của Rosie (giữa dinh thự và Nhà Hale) trước đây dùng đèn bàn chao vải `Prop_Lamp_A` đặt thẳng xuống đất. Nay là cột gỗ 2,5 m có tay đòn chìa về phía lối đi, treo đèn lồng `wooden_lantern_01` (Poly Haven). Đèn điểm đặt trong đèn lồng (`BlackwoodChildGhostBuilder.BuildWorldFX`).
 - Converter gỡ các đèn bàn gốc của map nằm ngoài trời sát mặt đất (`RemoveGroundLamps`). Đèn trên bàn/sàn trong biệt thự giữ nguyên.
 - Đã dựng lại BW_Main và chụp ảnh kiểm tra 3 góc.
+
+## Sửa nền menu tối sau khi về từ ván (2026-11-28)
+- Nguyên nhân: `GameFlow.PendingMode` vẫn là `FiveDays` khi nạp lại scene để hiện menu → `FiveDaysDirector` bật ánh sáng đêm sau lưng menu.
+- `GameManager.Awake`: khi nạp scene để hiện menu (`PendingStart == None`, không có save chờ nạp) thì `Mode = Classic`. `PendingMode` giữ nguyên để menu nhớ lựa chọn cũ.
+- Kiểm chứng: Play, giả lập về menu từ ván Năm Ngày → `Mode = Classic`, director tắt, ảnh menu đúng như lần mở đầu, 0 lỗi Console.

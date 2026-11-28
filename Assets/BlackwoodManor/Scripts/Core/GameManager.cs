@@ -75,7 +75,10 @@ namespace Blackwood.Core
             if (SaveSystem.PendingLoad != null) GameFlow.PendingCharacter = SaveSystem.PendingLoad.CharacterValue;
             Character = GameFlow.PendingCharacter;
             if (SaveSystem.PendingLoad != null) GameFlow.PendingMode = SaveSystem.PendingLoad.ModeValue;
-            Mode = GameFlow.PendingMode;
+            // Nạp scene để hiện menu chính (về từ trong ván): thế giới phía sau menu luôn là chế độ Thường. Nếu không, FiveDaysDirector
+            // tưởng đang chơi Năm Ngày và bật ánh sáng đêm → nền menu tối. GameFlow.PendingMode giữ nguyên để menu nhớ lựa chọn cũ.
+            bool toMenu = GameFlow.PendingStart == StartMode.None && SaveSystem.PendingLoad == null;
+            Mode = toMenu ? GameMode.Classic : GameFlow.PendingMode;
             ModalUI.Reset();
             Flags.Changed += OnFlagChanged;
         }
