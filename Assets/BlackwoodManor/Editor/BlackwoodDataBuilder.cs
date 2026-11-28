@@ -29,6 +29,7 @@ namespace Blackwood.EditorTools
             public ItemData recorder, filmCamera, crowbar, flashlight, phone, nightVision;
             public CharacterProfile evelyn, alex;
             public Material[] mats;
+            public Blackwood.Story.StoryData story;
         }
 
         [MenuItem("Blackwood/Build/1. Data Assets")]
@@ -44,6 +45,8 @@ namespace Blackwood.EditorTools
             r.text = LoadOrCreate<TextTable>(DataDir + "/Configs/BW_TextTable.asset");
             FillText(r.text);
             EditorUtility.SetDirty(r.text);
+            Debug.Log(BlackwoodStoryImporter.Import()); // dữ liệu kịch bản v10 (Data/Story/BW_StoryData.asset)
+            r.story = AssetDatabase.LoadAssetAtPath<Blackwood.Story.StoryData>(BlackwoodStoryImporter.AssetPath);
 
             r.style = LoadOrCreate<UIStyle>(DataDir + "/Configs/BW_UIStyle.asset");
             r.style.sansFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Root + "/Fonts/BeVietnamPro-Regular SDF.asset");
@@ -82,6 +85,21 @@ namespace Blackwood.EditorTools
         }
 
         // ---------------------------------------------------------------- Text
+        /// <summary>
+        /// Chỉ dựng lại bảng chữ (BW_TextTable) — dùng khi thêm khóa chữ mà không dựng lại BW_Main.
+        /// Không gọi <see cref="Build"/> riêng lẻ cho việc này: Build tạo lại ItemData/prefab đồ cầm tay KHÔNG kèm icon và model
+        /// (converter gắn icon/model ngay sau đó trong ImportIconsAndHeldModels).
+        /// </summary>
+        [MenuItem("Blackwood/Build/1b. Text Table only")]
+        public static void RebuildTextOnly()
+        {
+            var t = LoadOrCreate<TextTable>(DataDir + "/Configs/BW_TextTable.asset");
+            FillText(t);
+            EditorUtility.SetDirty(t);
+            AssetDatabase.SaveAssets();
+            Debug.Log("BW_TextTable rebuilt");
+        }
+
         private static void FillText(TextTable t)
         {
             var keep = new HashSet<string>();
@@ -89,6 +107,9 @@ namespace Blackwood.EditorTools
             foreach (var (k, vi, en) in BlackwoodContent.TextCharacters) { t.Set(k, vi, en); keep.Add(k); }
             foreach (var (k, vi, en) in BlackwoodContent.TextSequences) { t.Set(k, vi, en); keep.Add(k); }
             foreach (var (k, vi, en) in BlackwoodContent.TextUI) { t.Set(k, vi, en); keep.Add(k); }
+            foreach (var (k, vi, en) in BlackwoodContent.TextCycle) { t.Set(k, vi, en); keep.Add(k); }
+            foreach (var (k, en) in BlackwoodContent.TextStoryEn) { t.Set(k, en, en); keep.Add(k); }
+            foreach (var (k, vi, en) in BlackwoodContent.TextV11) { t.Set(k, vi, en); keep.Add(k); }
             t.RemoveAllExcept(keep);
         }
 

@@ -246,3 +246,406 @@
   - Converter dựng lại `BW_Main`.
   - Trong Play với Alex: góc nhìn thứ nhất sạch, nhìn từ ngoài rõ chi tiết, không còn đường nứt.
   - Chơi thử tự động Alex 48/48. Evelyn lần đầu hỏng 3 bước kiểm tra pin đèn pin (Unity không focus, đèn chưa kịp sáng), chạy lại 44/44. 0 lỗi Console.
+
+## Blackwood U — Kịch bản v10, đợt 1: sửa map theo ghi chú nhóm (2026-11-19)
+Nguồn: `Note_Fix_Map.docx` + kịch bản v10 (`Docs/Blackwood/PLAN_v10.md`).
+- **Giữ tầng hầm map cũ** (đợt O đã xóa): khu ngầm hai tầng `MapDuoiLongDat` nằm ngay dưới Nhà Hale (Villa2), đúng chỗ "hầm Nhà Hale + Đường Hầm Thợ Xây" của v10.
+  - 100 → 12 đèn (theo v10 §21), 40 → 4 probe.
+  - Chỉ vẽ khi người chơi ở trong hoặc dưới Nhà Hale (`UndergroundCulling`). FPS ở cổng 88–94, dưới hầm 100–133.
+  - 16 cửa tĩnh đóng cứng → cửa mở được.
+  - Gỡ tượng khỏa thân của trại tâm thần ở sảnh.
+- **Lối xuống từ Nhà Hale**: cầu thang có sẵn nhưng không đi được vì ba chỗ hở đầu: tấm sàn đè lên ô cầu thang, đoạn tường trong nhà chắn ngang, lanh tô cửa vòm thấp.
+  - Đã khoét sàn, thay tường bằng xà ngang và thêm lan can.
+  - Hạ cầu thang thứ hai 0,3 m và đổi va chạm thành dốc chạm sàn trước cửa.
+  - 4 cửa Nhà Hale mở được.
+  - Kiểm chứng: tự đi bộ từ Nhà Hale tới hành lang khu ngầm trong 9 giây.
+- **Ranh giới vòng đỏ / vòng xanh**: bỏ tường chặn chỉ bao dinh thự (trước đây không tới được Nhà Hale).
+  - Vùng chơi (x 0..150, z −110..55) gồm dinh thự, Nhà Hale, nhà kính.
+  - Ra ngoài thì sương dày dần, tiếng gió và nhịp tim to dần. Trời và cây xa cũng chìm trong sương, tầm nhìn rút còn 14 m.
+  - Ra quá 28 m thì bị hù và chết (màn "Bạn đã chết"; hồi sinh ở cổng thì sương trở lại bình thường).
+  - Thông số chỉnh trong `Data/Configs/FogBoundaryConfig.asset`.
+  - Annie đếm trong sương (v10) sẽ gắn vào ở đợt các em.
+- **"Cục rêu"**: 153 bụi `DecoBush` (khối hàng rào đặc của Flooded Grounds) → 305 bụi cây thật + 271 đá.
+- Sửa thêm:
+  - `PeriodicFlickerLight` tự tắt khi mất đèn, thay vì báo lỗi mỗi khung hình.
+  - `WriteStereo` không còn kẹt khi Windows khóa file (đợt T).
+- Kiểm chứng:
+  - Test 56/56 (thêm 3 test `FogBandTests`).
+  - Converter dựng lại `BW_Main`, 17 cửa dinh thự/Nhà Hale.
+  - Chơi thử tự động Alex 48/48, Evelyn 44/44, 0 lỗi Console.
+  - Ảnh: `Temp/Blackwood/d1c_bush.png`, `d1c_fog26.png`, `d1e_hall.png`, `d1_screen.png`.
+
+## Blackwood V — Kịch bản v10, đợt 2 (M0b): dữ liệu kịch bản vào Unity (2026-11-20)
+- Đưa nguồn dữ liệu kịch bản vào repo:
+  - `Tools/Story/` (bộ dữ liệu + kiểm tra Python của nhóm).
+  - `Docs/Blackwood/story_data_v10.json`, `Kich_Ban_Game_v10.docx/.pdf`.
+  - Chạy lại trong repo: 135/135 kiểm tra, kiểm thử ngược 61/61, JSON xuất ra trùng khớp file được gửi.
+- `Scripts/Story/`:
+  - `StoryJson`: bộ đọc JSON nhỏ, vì JsonUtility không đọc được mảng lẫn kiểu.
+  - `StoryData`: ScriptableObject chứa 5 em (manh mối, kỷ vật, món khắc chế, nguyện vọng, 5 câu thoại), khu vực, vật phẩm, luật, lộ trình, nhịp ngày/đêm, độ khó, vòng khép kín, co-op, nhật ký, băng, lời con quỷ, cuốn lịch, chữ hệ thống, câu nhặt đồ, thành tựu, chủ đề.
+  - `StoryDataLoader`: đổ JSON vào StoryData.
+  - `StoryChecks`: 106 kiểm tra, gồm toàn bộ lớp 7 và các phần có dữ liệu trong game của lớp 8–10.
+- `BlackwoodStoryImporter` (menu `Blackwood/Build/Story Data (kịch bản v10)`, gọi cả trong `1. Data Assets`) → `Data/Story/BW_StoryData.asset`, lưu mã băm SHA-1 của JSON.
+- `StoryDataTests`:
+  - Đọc đúng hình dạng dữ liệu, mọi kiểm tra đạt.
+  - 20 kiểm thử ngược (cài lỗi như kb10_mutation, bộ kiểm tra phải bắt được).
+  - Asset khớp mã băm file JSON; bộ đọc JSON xử lý ký tự thoát và báo lỗi cú pháp.
+- Kiểm chứng: biên dịch 0 lỗi; nhập 5 em / 20 manh mối / 12 vật phẩm, 106/106 kiểm tra đạt; EditMode 80/80 (thêm 24); chữ tiếng Việt trong asset giữ nguyên dấu.
+
+## Blackwood W — Kịch bản v10, đợt 3 (M0): chế độ Năm Ngày + bản thử Ollie (2026-11-20)
+- **3a. Logic thuần** (`Scripts/Cycle`, 11 test `CycleTests`):
+  - `GameClock`: 5 ngày, 5 buổi.
+  - `ChildProgress`: giai đoạn 1→4.
+  - `CounterCharges`: 3 lượt mỗi đêm.
+  - `ZoneRage`: trần +45%.
+- **3b. Chế độ "Năm Ngày"** (`GameMode.FiveDays`, chọn ở màn chọn nhân vật; chiến dịch cũ vẫn là `Classic`):
+  - `FiveDaysDirector`:
+    - Đồng hồ và ánh sáng ngày/đêm.
+    - Tắt bà Peake và objective cũ.
+    - Lưu `mode/day/minute/childStates/...` vào SaveData.
+  - Giường thợ cả ở tầng trên Nhà Hale (`SleepBed`): ngủ để lưu và chuyển buổi.
+  - Bị giết thì tỉnh trên giường: +2 giờ, lần đầu có giấc mơ.
+  - Cuốn lịch vẽ sáp màu (`CycleCalendar`, texture sinh bằng code) hiện từ Ngày 2.
+  - Thua lúc bình minh sau đêm 5.
+  - `DeathScreenManager.RespawnNow()` tắt màn "Bạn đã chết" khi tỉnh dậy.
+- **3c. Ollie** (hồn ma Thủy, săn tầng trệt dinh thự):
+  - Model:
+    - Ảnh tham chiếu (ElevenLabs) → TRELLIS.2 → `Tools/Blender/child_body.py`, gắn lên xương civilian_girl và lấy chính tư thế tay làm bind.
+    - Ghép trong Unity bằng bindpose của FBX, thu nhỏ 0,67 (trẻ 9 tuổi).
+    - Dùng animator `BW_Housekeeper`.
+  - `ChildGhostAI` dùng lại FSM thuần `HousekeeperBrain`:
+    - Chỉ đi trong khung tầng trệt; area Floor2 bị loại khỏi mặt nạ NavMesh.
+    - Chỉ hiện ban đêm và khi em còn dưới giai đoạn 3.
+    - Bắt được người chơi → jumpscare → tỉnh trên giường; Ollie vắng 8 giây sau mỗi lần bắt.
+  - Thông số ở `Data/Configs/BW_ChildGhost_Ollie.asset` (`ChildGhostConfig`).
+  - `StoryClueSpot` (manh mối / kỷ vật / món khắc chế / vật nguyện vọng / nơi giao), chữ lấy từ `BW_StoryData`:
+    - 4 manh mối: vết cào trong bể, trang nhật ký bà Peake (nguyên văn trang 1924), va li, sổ nhận nuôi.
+    - Bể nước có nắp ở Nhà Bếp, thuyền gỗ dưới đáy, chỉ lấy ban ngày.
+    - Túi đất trong va li.
+    - Bức vẽ dưới gầm bàn ăn.
+    - Hốc cây sồi ở mép sương.
+  - Vòng chơi: đọc 2 manh mối ★ → nguôi → đêm rắc đất (choáng 15 s) → trao thuyền → giai đoạn 3 (Ollie cúi chào rồi biến mất) → bức vẽ → hốc cây → giai đoạn 4.
+  - Bản thử M0 coi Annie đã ở giai đoạn 3 để giao nguyện vọng.
+  - `BlackwoodChildGhostBuilder` dựng toàn bộ, gọi từ converter ngay sau `BlackwoodCycleBuilder`.
+  - Chữ song ngữ `cycle.*` trong `BlackwoodContentCycle`; nhãn tương tác theo mẫu "[E] …".
+- Sửa trong lúc thử:
+  - Điểm tương tác tự tắt trước khi director bật → chuyển sang kiểm tra ở Update.
+  - Đạo cụ bị nhân đôi vị trí (`GB.Box` đặt theo cha) → dùng helper `BoxW`.
+  - Một lần bị bắt tính thành 5 lần chết (nhiều `WakeRoutine` chồng nhau) → thêm cờ `waking` và cho Ollie vắng 8 giây.
+  - Director tắt cả GameObject của ObjectiveTracker (dùng chung với menu) → chỉ tắt component.
+- Kiểm chứng:
+  - EditMode 91/91.
+  - Chơi thử trong Play cả vòng Ollie, đủ 4 giai đoạn; bị bắt = 1 lần chết, +2 giờ, tỉnh trên giường.
+  - Chiến dịch cũ: Alex 48/48, Evelyn 47/47, 0 lỗi Console, 0 lần chết.
+  - Ảnh: `Temp/Blackwood/ol2_tank.png`, `ol2_hunt.png`, `ol2_dream.png`, `ol2_woke.png`.
+- Còn tạm:
+  - Âm thanh của Ollie là âm có sẵn.
+  - Bể / va li / hốc cây là khối đơn giản; thay bằng asset ngoài ở đợt 4.
+
+## Blackwood X — Kịch bản v10, đợt 4 (M1): trọn mạch chơi đơn 5 em + đêm cuối (2026-11-20)
+- **Năm em đủ vòng chơi** (chế độ Năm Ngày):
+  - Ollie (tầng trệt, có từ đợt 3).
+  - Annie (`AnnieFogGame`):
+    - Chỉ ở trong sương. Ban đêm vào nấc 2 (8–16 m ngoài vòng đỏ) là em đếm từ một tới mười; quá 16 m là bị bắt.
+    - Rung chuông bạc thì em chạy về; đặt búp bê lại vào hốc cây sồi để hóa giải.
+    - Ban ngày sương đẩy người chơi về cổng (không chết). Sau khi hóa giải, em thì thầm cảnh báo.
+  - Rosie (ngoài trời):
+    - Thấy ánh đèn pin từ 30 m, không vào nhà.
+    - Múc nước giếng vào chai rồi tạt cho em biến mất 25 s. Lúc mưa to nửa đêm buộc ruy băng lên đèn lồng để hóa giải; khi mưa em chậm lại.
+    - Hóa giải xong thì đèn dọc đường giữa các nhà sáng lên.
+  - Toby (khu ngầm dưới Nhà Hale):
+    - Phải có xà beng để nạy ván ở chân cầu thang, đèn bão + dầu (90 s mỗi can) để đi trong hầm.
+    - Hộp nhạc làm em ngồi nghe; phải ngồi cạnh tới hết bài mới trao viên bi được.
+    - Hóa giải xong thì mở lối tắt (`TunnelPassage`) tới chiếu nghỉ hầm tế, đúng chỗ đoạn hầm sập năm 2009.
+  - Henry (tầng 2, NavMesh Floor2):
+    - Đồng hồ lớn điểm chuông 15 phút game một lần (`GrandClockChime`), mỗi lần chuông em lao tới.
+    - Cây nến làm em dừng lại; trao đồng hồ bỏ túi để hóa giải, em đưa lại vỏ ốc.
+  - `ChildGhostAI` tổng quát: khu săn nhiều hộp (`ChildZone`), luật tầng (`NavRule`), khắc chế đứng yên hoặc biến mất, hóa giải tại em hoặc tại một chỗ.
+  - Lượt khắc chế tính riêng từng em (3 lần mỗi đêm).
+  - Em sẵn sàng siêu thoát thì ra đứng chờ ở bậc thềm Nhà Hale.
+- **Vòng nguyện vọng 5 em**:
+  - Bức vẽ của Ollie → hốc cây sồi; vòng hoa của Annie → đèn lồng của Rosie.
+  - Chăn len của Rosie → Toby; bản đồ phấn của Toby → đồng hồ lớn; vỏ ốc của Henry → Ollie (bể nước).
+  - `StoryClueSpot` có nhiều hành động trên cùng một chỗ, thêm các loại: đồ trong túi, giếng, ván chắn, ghi chú, trang nhật ký.
+  - Túi đồ `CycleInventory` + `LanternFuel` (thuần, có test), lưu vào SaveData.
+- **Đêm cuối**:
+  - Mỗi em sẵn sàng thì tắt một dấu ấn trên cửa đá Sảnh Tế và đứt một sợi xích nắp hầm bếp (`SealsAndChains`). Đủ 5 thì dinh thự rung, nắp hầm mở.
+  - Sảnh Tế (`RitualV10`): con quỷ Blackwood dựng mới dựa trên bóng ma Lord (lễ phục, đầu là khoảng tối có sừng) nói 3 câu cám dỗ, có giọng Việt/Anh.
+    - Nhận lời → Kết Tân Chủ Nhân.
+    - Từ chối → trận cuối: 5 em lần lượt giữ chân con quỷ, đặt kỷ vật lên bệ đá 5 góc; người chơi đập vỡ Cổ Vật (`ArtifactTarget`) → Kết Siêu Thoát (Ollie trao vỏ ốc, 4 câu kết).
+    - Bị bắt thì tỉnh dậy trên giường, quay lại là vào thẳng lựa chọn.
+  - Hết đêm 5 → Kết Hết Năm Ngày.
+  - `EndingId` thêm Liberation / FiveDaysLost / MasterV10; thêm thành tích "Không ai bị bỏ lại" và "Tân Chủ Nhân".
+- **Thế giới**:
+  - 36 đạo cụ Blender mới (`Tools/Blender/v10_props.py`, tiền tố `BW10_*`, 11 vật liệu PBR `M_V10_*`).
+  - Trại Julian ở Nhà Hale: túi ngủ, ghi chú, đèn bão, trang nhật ký đầu, bức vẽ "Nhà mới 1924".
+  - Kho dụng cụ, giếng, trạm gác ngoài cổng, cây sồi già + xích đu ở mép sương phía tây, bãi tro sau Nhà Hale, Phòng Tám Người, đồng hồ lớn, tủ đầu giường Phòng Trẻ Em.
+  - Mưa to lúc nửa đêm (hạt mưa + tiếng mưa to hơn).
+  - Âm tổng hợp mới: chuông và tích tắc đồng hồ.
+  - NavMesh mở rộng ra toàn khu chơi (Nhà Hale, sân sau, khu ngầm).
+  - Ở chế độ Năm Ngày ẩn nội dung của chiến dịch cũ (kỷ vật, bàn thờ nến, ba lô, băng, điểm lưu, chữ ẩn), mở khóa cửa, két dùng mã 1924.
+- **Chữ**:
+  - Bản tiếng Anh toàn bộ chữ kịch bản v10 (`BlackwoodContentStoryEn`, đọc qua `StoryText`).
+  - Lời kể song ngữ cho tác dụng món khắc chế và việc giao nguyện vọng (dữ liệu gốc là ghi chú thiết kế có số giây).
+  - Câu thoại các em xếp hàng hiện lần lượt (`FiveDaysDirector.Say`), không còn đè chữ.
+- **Model 4 em**:
+  - Ảnh tham chiếu đã có (`Tools/Tripo/<em>_ref.png`); Henry dùng FLUX qua `Tools/Tripo/flux_ref.py` vì hết lượt ảnh ElevenLabs trong ngày.
+  - TRELLIS.2 hết hạn mức GPU miễn phí trong ngày, nên tạm dùng thân civilian_girl phủ vật liệu ma riêng từng em.
+- **Sửa thêm**:
+  - Khối vàng giữ chỗ `Bones_Wall` trong hành lang hầm tế được ẩn (lỗi cũ của chiến dịch).
+  - `HotbarUI` không báo lỗi coroutine khi HUD đang ẩn (màn chết).
+  - `RitualSequence` cũ không chạy ở chế độ Năm Ngày.
+- **Kiểm chứng**:
+  - EditMode 96/96 (thêm 5 test `CycleWorldTests`).
+  - Chơi thử tự động mới `Blackwood/Test/Auto Playthrough - Five Days`: Kết Siêu Thoát 72/72 bước, Kết Tân Chủ Nhân 71/71 bước, 0 lần chết, 0 lỗi game.
+  - Chiến dịch cũ: Alex 48/48, Evelyn 47/47.
+
+## Kịch bản v11 — hai con quái, năm em là đốm sáng, model Poly Haven (2026-11-25)
+- **Dữ liệu**: `Tools/Story/kb11_data.py` / `kb11_checks.py` (153/153) / `kb11_export.py` → `Docs/Blackwood/story_data_v11.json` → `BW_StoryData` (schema `blackwood-story/11`: thêm `monsters`, `peakeLines`, `peakeFreedWhen`, `appear`/`wispColor` cho từng em). `StoryChecks` 106/106.
+- **Bà Peake** (`HousekeeperAI`, chế độ Năm Ngày qua `EnterFiveDays`):
+  - Săn hai tầng dinh thự + hầm Nhà Hale/Đường Hầm Thợ Xây, chỉ ban đêm; ban ngày rút khỏi thế giới.
+  - Không ra ngoài trời, không vào Nhà Hale.
+  - Mỗi lần đồng hồ lớn điểm chuông, bà lên kiểm tra Phòng Trẻ Em.
+  - Rọi đèn pin vào mặt làm bà khựng 3 giây, mỗi lần bị đuổi chỉ được một lần.
+  - Giữa dinh thự và hầm bà "đi đường hầm" (dịch chuyển khi người chơi không thấy).
+  - Đêm cuối các em gọi tên bà, bà thôi săn và chắn cửa Sảnh Tế.
+  - Chiến dịch cũ không đổi.
+- **Con quỷ ngoài trời** (`DemonAI` + bộ não thuần `DemonBrain`, thông số `BW_DemonConfig`):
+  - Bị ánh đèn pin thu hút; thấy cả quầng sáng phía trên người chơi, nên hàng rào thấp và xe không che được.
+  - Trong sương luôn biết người chơi ở đâu, đi nhanh hơn; mưa to thì chậm.
+  - Không vào dinh thự hay Nhà Hale, không bước vào vùng đèn Rosie thắp.
+  - Trốn được trong kho dụng cụ khi tắt đèn; chuông bạc làm nó mất dấu 20 giây.
+  - Annie đếm xong thì con quỷ hiện ra sau lưng và bắt.
+- **Năm em = đốm sáng** (`ChildGhostAI` viết lại, không còn thân người):
+  - Mỗi em một lõi phát sáng màu theo hành, quầng mềm, hạt bụi sáng (Rosie có tàn lửa) và đèn điểm.
+  - Các em lượn quanh chỗ mình đã chết và bay tới báo khi quái tới gần.
+  - Ollie tắt ngấm khi nghe tiếng chìa khóa; Henry nhấp nháy nhanh trước khi chuông điểm.
+  - Vật gọi hồn làm em hiện rõ 30 giây (Toby 40 giây, phải ngồi hết bài hát 30 giây); kỷ vật tan vào đốm sáng.
+  - Trận cuối, năm đốm sáng giữ chân con quỷ.
+- **Tốc độ quái theo khu**: `ZoneRage.MonsterMultiplier` (cộng dồn theo việc làm trong khu, đêm 4–5 +10%, khu em đã giải trói −15%, trần +45%), `FiveDaysDirector.MonsterSpeed/ZoneKidAt`.
+- **Model Poly Haven (CC0)**:
+  - `Tools/PolyHaven/ph_fetch.py` tải 34 model; `ph_optimize.py` giảm lưới 9 model nặng.
+  - `BlackwoodPolyHaven` (menu `2c. Import Poly Haven Models`, `2d. Preview`) tạo vật liệu URP Lit đầy đủ: màu, normal, mask kim loại/AO/độ nhẵn sinh từ ARM; kính trong suốt, lửa phát sáng.
+  - Đưa vào game:
+    - Đồng hồ lớn, thuyền gỗ, đồng hồ bỏ túi, vỏ ốc, va li.
+    - Can dầu, chai, thùng, xô giếng.
+    - Đèn bão, đèn lồng Rosie, đèn dầu ở trại Julian.
+    - Phòng Trẻ Em: tủ đầu giường, ghế bập bênh, rương đồ chơi; guồng quay sợi ở Phòng Gia Nhân.
+    - Bãi tro: vòng đá + khúc gỗ cháy.
+    - Đoạn hầm sập bằng đá thật + xà gỗ gãy.
+    - Mép sương: gốc cây chết, rễ, đá rêu, tảng đá.
+    - Nến đồng ở Sảnh Tế.
+- **Đạo cụ Blender làm lại cho hết "khối"**:
+  - Kho dụng cụ: ván dọc từng tấm, mái tôn gợn sóng, cửa chữ Z mở ra ngoài, kệ có giá đỡ, móc treo.
+  - Giếng: đá xếp so le từng viên, mái lợp ván.
+  - `finish()` đặt gốc model về giữa đáy.
+- **Âm thanh tổng hợp mới**: `sfx_wisp_warn` (tiếng gõ ly), `sfx_wisp_water_loop`, `sfx_demon_breath_loop`, `sfx_twig_snap` (menu `Audio v11`).
+- **Chữ** (`BlackwoodContentV11`, song ngữ): lời báo của các em, lời kể khi dùng vật gọi hồn (bản đốm sáng), 8 câu của Bà Peake, kết thúc v11 (dấu tay trên kính xe, Bà Peake ở cửa nếu đọc đủ nhật ký), 8 thành tựu mới.
+- **Công cụ**:
+  - `BlackwoodQuietShot`: chụp kiểm tra trong scene, không Play, không hiện cửa sổ.
+  - Converter kiểm tra file probe bị khóa bằng cách thử ghi đè thật (trước đây hộp thoại "Opening file failed" làm treo).
+- **Kiểm chứng**:
+  - EditMode 102/102 (thêm 6 test `MonsterTests`).
+  - Chơi thử Năm Ngày: Kết Siêu Thoát 76/76, Kết Tân Chủ Nhân 75/75, có bước kiểm tra Bà Peake đi tuần và con quỷ thấy đèn pin.
+  - Chiến dịch cũ Evelyn 47/47.
+  - 0 lỗi Console, 0 lần chết.
+- **Còn lại**:
+  - Xích đu / giếng / bộ hầm ngục trên Sketchfab cần đăng nhập.
+  - Giọng 5 em cần chọn mẫu ElevenLabs.
+  - Băng của Julian chưa có ở chế độ Năm Ngày, nên dấu tay Julian trong kết thúc chưa hiện.
+
+## v11 bổ sung — băng Julian, xích đu, giọng các em (2026-11-25)
+- **7 cuộn băng của Julian** ở chế độ Năm Ngày (`StoryClueSpot.Kind.Tape`, cờ `tape_0..6` trong `CycleInventory`, `FiveDaysDirector.TapesHeard`):
+  - Đặt đúng 7 chỗ theo kịch bản: trại Nhà Hale, tủ chén Phòng Ăn, xích đu mép sương, kệ kho dụng cụ, Thư Viện, hầm Nhà Hale, xà lim cạnh thi thể Julian.
+  - Lời băng song ngữ viết đầy đủ (`v11.tape.*`).
+  - Nghe đủ 7 cuộn và giải trói đủ 5 em thì kết thúc có cảnh dấu tay người lớn của Julian. Thêm thành tựu "Anh ấy cũng được về" và "Bảy cuộn băng".
+  - Giọng băng nạp qua `ChildVoice.PlayTape` (`julian_tape_<i>_<vi|en>` nếu có file).
+- **Xích đu làm lại trong Blender**: khung chữ A gỗ đẽo có giằng và thanh chống, xà tròn, móc sắt, dây thừng 3 sợi xoắn quấn quanh xà, ván ngồi dày có nút thắt.
+- **Model Poly Haven thêm**: máy cassette của Julian, ghế băng gỗ trước Nhà Hale, rìu trong kho. Builder tự chạy `BlackwoodPolyHaven.ImportAll()` trước khi đặt đạo cụ.
+- **Lời các em bản tiếng Anh** cập nhật theo v11 (ghi đè bản v10).
+- **Kiểm chứng**: chơi thử Năm Ngày 83/83 (có 7 bước nghe băng; cảnh Julian và thành tựu đã chạy), 0 lỗi Console.
+- **Giọng 5 em — đủ 50/50 câu** (25 tiếng Việt + 25 tiếng Anh):
+  - ElevenLabs `eleven_v4`, giọng trẻ con trong thư viện: Ollie — Piku, Annie — Kiran, Rosie — Sunny, Toby — Teddy Twinkle, Henry — VALF. Mỗi câu có chỉ dẫn cảm xúc riêng (thì thầm, run rẩy, mừng rỡ…).
+  - File gốc ở `Audio/EL/Raw/kid_<em>_<i>_<vi|en>.mp3`, đã qua `ImportElevenLabs` (cắt lặng, độ to −16 dB).
+  - Gắn vào scene bằng menu mới `Blackwood/Build/Refresh Voices (Five Days)` (không cần dựng lại BW_Main).
+  - Dùng khoảng 2.700 credit; tài khoản còn khoảng 1.000.
+- **Giọng Julian — đủ 7 cuộn băng, tiếng Việt + tiếng Anh (14 bản)**: giọng ElevenLabs "Arthur" (nam trẻ), mỗi cuộn một sắc thái (tò mò, thì thầm sợ hãi, mệt mỏi, yếu ớt ở cuộn cuối). `ImportElevenLabs` thêm màu băng cassette cho `julian_tape_*` (lọc dải tiếng, chao tốc độ, rè nền); gắn qua `ChildVoice.PlayTape`.
+
+## v11 — vòng khép kín + chế độ Ác Mộng (2026-11-25)
+- **Vòng khép kín (chế độ Thường)**: thua sau 5 ngày thì giấc mơ tua lại. Màn chơi mới bắt đầu lại từ cổng, không còn về menu.
+  - `LoopMemory` là logic thuần, có test. Nó nhớ tên các em đã gọi được (giai đoạn 2 trở lên) và khu đã thấy kỷ vật.
+  - Lưu ở PlayerPrefs `kh_v11_loop` qua `LoopMemoryStore`; xóa khi thắng.
+  - Ở trại Nhà Hale có "Ghi chú của chính mình" (`LoopNote`) kèm vạch khắc cạnh túi ngủ, chỉ hiện khi đã từng tua lại.
+  - Đọc ghi chú lần đầu: câu "Đây là… chữ của mình?" và thành tựu "Chữ của chính mình". Mỗi em đã biết tên được tính thêm 1 manh mối ★ (`ChildProgress.Reevaluate`).
+- **Chế độ Ác Mộng** (mở sau khi thắng Năm Ngày một lần, cờ `kh_v11_won`):
+  - Ô chọn chế độ có thêm "Năm Ngày — Ác Mộng" (`GameFlow.PendingNightmare`, lưu ở `SaveData.nightmare`).
+  - Thời gian lấy theo dòng cuối bảng độ khó (ngày 5 phút, đêm 25 phút), quái nhanh hơn 15%.
+  - Chết là mất phần còn lại của đêm; không có ghi chú ván trước; thua là thua hẳn.
+- **Thành tựu mới**: Chữ của chính mình, Tỉnh táo (thắng mà không chết lần nào), Ác Mộng.
+- **Màn chọn nhân vật**: ô chọn chế độ không còn đè lên tiêu đề.
+- **Kiểm chứng**: EditMode 105/105 (thêm 3 test `LoopMemoryTests`); chơi thử Năm Ngày 84/84 (có bước đọc ghi chú); 0 lỗi Console; đã chụp ảnh màn chọn chế độ.
+
+## v11 — thành tựu còn thiếu (2026-11-25)
+- **Trang nhật ký thứ 7 (23/12)** của bà Peake nằm trên sàn hành lang trước cửa đá Sảnh Tế, chỉ tới được ở đêm cuối.
+  - `FiveDaysDirector.DiaryPagesRead` đếm đủ 7 trang: trang đầu, 5 manh mối "Nhật ký…" của các em và trang cuối.
+  - Điều kiện tha Bà Peake giờ là đọc đủ 7 trang, đúng kịch bản.
+- **Thành tựu mới**:
+  - "Người chép sử" — đọc hết 7 trang nhật ký.
+  - "Không một tiếng động" — ở trong lãnh thổ Bà Peake ít nhất 2 phút trong một đêm mà bà không chuyển sang Nghi ngờ/Truy sát lần nào. Xét lúc bình minh.
+  - "Cùng nhau" (co-op) để lại tới khi có co-op.
+- Vạch khắc cạnh túi ngủ to và sáng hơn (vết khắc lộ thớ gỗ).
+- **Kiểm chứng**: chơi thử Năm Ngày 86/86 (có bước đọc trang đầu + trang cuối, mở "Người chép sử" và tha Bà Peake), 0 lỗi Console. "Không một tiếng động" chưa được chơi thử tự động vì bản chơi thử tắt AI phần lớn thời gian.
+
+## v11 — cảnh kết thúc dạng hình ảnh (2026-11-25)
+- **Sửa lỗi**: trước đây các kết Năm Ngày (Siêu Thoát, Hết Năm Ngày, Tân Chủ Nhân) rơi vào nhánh `default` của `EndingCutscenes`, nên chạy nhầm cảnh "Kẻ Hèn Nhát" (lái xe lúc 2 giờ sáng) của chiến dịch cũ.
+- **`Cycle/FiveDaysEnding`** (builder đặt trong nhóm FinalNight) dựng cắt cảnh theo kịch bản v11:
+  - **Siêu Thoát**, theo thứ tự:
+    - Tỉnh dậy ở giường Nhà Hale, có nắng sớm và nhạc hộp nhạc.
+    - Xe ở cổng nổ máy; quay từ phía sau xe vào kính sau mờ hơi sương (`MistGlass`, texture hơi nước sinh lúc chạy). Năm dấu tay trẻ con lần lượt "lau" hơi nước thành hình bàn tay, dấu nhỏ nhất vẫy để lại vệt quạt.
+    - Cảnh rộng ở bậc thềm Nhà Hale: năm đốm sáng màu theo hành bay lên, kèm câu "Henry: Cảm ơn anh chị."
+    - Đủ 7 cuộn băng: thêm dấu tay người lớn của Julian.
+    - Đủ 7 trang nhật ký: qua kính trước thấy Bà Peake thật ở cửa dinh thự cúi đầu (`BowPose`), nắng dâng lên trùm lấy bà rồi bà tan thành hạt sáng.
+    - Kết bằng câu về vỏ ốc.
+  - **Hết Năm Ngày** (Ác Mộng): con quỷ đứng cuối giường trong ánh đỏ, năm đốm sáng run rẩy quanh giường, tiếng chùm chìa khóa ngoài cửa.
+  - **Tân Chủ Nhân**: vài tháng sau, bóng người ở ô cửa sổ sáng đỏ. Camera tự dò đường nhìn thông tới cửa sổ.
+- `RitualV10` chỉ tính chuyện giải thoát Julian/Bà Peake (mở thành tựu) rồi giao cho cắt cảnh. Nếu không có cắt cảnh thì vẫn kể bằng chữ như cũ.
+- Thân người chơi bị ẩn trong cắt cảnh. Bà Peake tan biến bằng ánh sáng + chớp sáng chứ không đổi vật liệu sang trong suốt lúc chạy, vì biến thể shader đó có thể chưa biên dịch hoặc bị lược khi build.
+- **Kiểm chứng**:
+  - Chơi thử Năm Ngày 86/86, 0 lỗi Console; EditMode 105/105.
+  - Chụp chuỗi ảnh cả ba cắt cảnh và tự xem lại.
+  - Cảnh Hết Năm Ngày và Tân Chủ Nhân được gọi trực tiếp (ban ngày), chưa qua một ván thua/nhận lời thật.
+
+## v11 — lồng tiếng hoàn tất (2026-11-26)
+- **Bà Peake**: đủ 8 câu tiếng Việt + 8 câu tiếng Anh. Dùng giọng ElevenLabs "Beatrice", `eleven_v4`, mỗi câu một chỉ dẫn cảm xúc:
+  - đếm tên các em trong bóng tối, quát khẽ "Đừng chạy trong nhà", lạnh lùng về ông chủ;
+  - đau đớn khi bị rọi đèn, ám ảnh lúc chuông điểm, day dứt "Tôi đã đứng đó";
+  - nghẹn ngào ở đêm cuối.
+- **Con quỷ**: thêm câu 0 (giấc mơ sau lần chết thứ năm), câu 1 (giả giọng Julian gọi từ trong sương) và câu 7 (về Bà Peake), mỗi câu cả tiếng Việt lẫn tiếng Anh. Con quỷ giờ đủ 8/8.
+  - Câu 0 và 7 dùng giọng Romulus II.
+  - Câu 1 dùng giọng "Arthur" của Julian, đọc vui quá mức, nghe không tự nhiên.
+- **Lord**: đủ 14 bản. `lord_4a_en` chép từ `lord_4_en` vì câu tiếng Anh giống hệt.
+- Toàn bộ giọng chế độ Năm Ngày giờ đủ **48/48 mục, mỗi mục cả tiếng Việt và tiếng Anh**. Trước đây bộ đếm ghi nhầm mẫu số là 56.
+- Đã nhập bằng `ImportElevenLabs` (cắt lặng, độ to −16 dB) và gắn bằng `RefreshVoices`. Dùng khoảng 1.700 credit trong hai ngày; tài khoản còn khoảng 5.000.
+
+## v11 — co-op 2 người, đợt 1: vào phòng, thấy nhau, chung đồng hồ (2026-11-26)
+- **Package mới** (đã hỏi người dùng): Netcode for GameObjects 2.14.0 (kéo theo Unity Transport 2.7.4) và Multiplayer Play Mode 2.0.2. Đợt này kết nối bằng LAN/IP; lớp Steam để sau khi có App ID.
+- **Menu**: nút "Co-op 2 người" → bảng Tạo phòng / ô địa chỉ IP + Vào phòng → chọn nhân vật.
+  - Chế độ cố định Năm Ngày; ô chọn chế độ được thay bằng dòng mô tả phòng.
+  - Chủ phòng lưu vào file riêng `khoahon_save_coop.json`, không đụng 3 ô lưu chơi đơn. Máy khách không ghi file lưu (`SaveSystem.OverrideFile/Suppressed`).
+- **`Scripts/Net`** (namespace `Blackwood.Net`):
+  - `CoopSession` giữ trạng thái phiên. `CoopRules` là logic thuần, có test: tối đa 2 người, nhân vật không trùng, khớp giao thức `BW11`.
+  - `CoopBootstrap` (đặt trong BW_Main) tạo NetworkManager + UnityTransport lúc chạy, không dùng quản lý scene của Netcode.
+    - Mở phòng ở UDP 7777 hoặc kết nối theo IP. Máy chủ duyệt người vào và báo lý do nếu từ chối.
+    - Hết 12 giây không kết nối được thì báo lỗi; mất kết nối thì máy khách về menu.
+  - `NetAvatar`: hình người chơi kia. Máy sở hữu bám theo PlayerController thật (NetworkTransform quyền chủ sở hữu) và gửi nhân vật, tốc độ đi, đèn pin bật/tắt. Máy kia thấy thân đầy đủ, hoạt cảnh đi và quầng đèn pin.
+  - `CoopWorldSync`: đồng hồ năm ngày và cuốn lịch dùng chung. Máy chủ là gốc; máy khách lệch quá 2 phút game thì chỉnh theo (`FiveDaysDirector.ApplyNetClock`).
+- **`BlackwoodCoopBuilder`** (menu `Blackwood/Build/Coop (prefabs + bootstrap)`, converter cũng gọi) dựng:
+  - `Prefabs/Net/BW_NetAvatar.prefab`: bản sao thân civilian_girl của Player kèm PlayerLook (`followLocalCharacter = false`), renderer Alex/Evelyn ánh xạ theo đường dẫn.
+  - `BW_CoopWorld.prefab` và `Data/Configs/BW_CoopConfig.asset`.
+- **Thử tự động hai người trên một máy**: `Debug/CoopAutoTest` (chỉ trong Editor) chạy trong người chơi ảo của Multiplayer Play Mode.
+  - Người chơi ảo tự vào phòng 127.0.0.1 bằng Alex, bật đèn pin, đi qua lại, ghi trạng thái ra `%TEMP%/bw_coop_client.txt`.
+  - Kết quả đã kiểm:
+    - kết nối thành công, chủ phòng thấy 2 người;
+    - mỗi bên thấy đúng nhân vật của người kia (Evelyn / thân 3D Alex);
+    - vị trí, hoạt cảnh đi và quầng đèn pin đồng bộ (ảnh chụp từ máy chủ);
+    - đồng hồ hai bên lệch ≤ 2,3 phút game.
+- **Chưa làm (đợt 2–3)**:
+  - Quái chỉ săn người chơi máy chủ; mỗi máy đang tự chạy hai con quái riêng.
+  - Chết mới tỉnh ở giường và chưa có luật "cả hai chết mới thua đêm".
+  - Đồ, manh mối và món khắc chế chưa dùng chung.
+  - Ngủ để lưu, đêm cuối, kết thúc và vòng khép kín chưa đồng bộ; thành tựu "Cùng nhau" chưa có.
+- EditMode 107/107 (thêm 2 test `CoopRulesTests`); chơi thử Năm Ngày chơi đơn (Alex) vẫn 86/86, 0 lỗi Console.
+
+## v11 — co-op 2 người, đợt 2: quái, luật chết, đồ dùng chung (2026-11-26)
+- **Quái dùng chung (`Net/NetMonster`, prefab `BW_NetMonster`, mỗi con một bản)**:
+  - AI của Bà Peake / con quỷ chạy nguyên vẹn trên máy của người được giao. Máy đó cảm nhận, đuổi, bắt người chơi của chính nó y như chơi đơn, và gửi vị trí, hoạt cảnh, hiện/ẩn, trạng thái bận.
+  - Máy kia tắt AI (`HousekeeperAI` / `DemonAI.SetRemoteControlled`, `ApplyRemote`) và cho quái bám theo.
+  - Máy chủ giao quái cho người ở gần nhất trong vùng nó săn: Bà Peake là lãnh thổ trong nhà và dưới đất, con quỷ là ngoài trời.
+  - Chỉ đổi khi quái đang rảnh (đi tuần) và người kia gần hơn ít nhất 4 m.
+  - Quái nhanh hơn 10% ở co-op (v11 `COOP.kid_speed_bonus`).
+- **Luật chết (`CoopDeathLedger`, thuần, có test)**:
+  - Người bị giết tỉnh lại ở giường ngay trong đêm, không mất giờ.
+  - Cả hai cùng bị giết trong một đêm thì mất đêm như chơi đơn (+2 giờ; Ác Mộng thì tới sáng), số lần chết +1.
+  - Người kia nhận thông báo "vừa ngã xuống". Dòng "mất đêm" hiện ngay sau màn tỉnh dậy.
+- **Trạng thái dùng chung (`SharedState` / `CoopShared`, thuần, có test)**: túi đồ, lượt món khắc chế, độ giận từng khu, tiến độ 5 em.
+  - Máy khách gửi phần thay đổi so với trạng thái chung lần cuối; máy chủ cộng vào rồi phát lại toàn bộ.
+  - Số đếm cộng theo chênh lệch: hai người nhặt hai can dầu thì có 2 can, cùng nhặt một xà beng thì vẫn 1, mỗi người dùng một lượt khắc chế thì trừ 2.
+  - Tiến độ các em chỉ tăng (`ChildProgress.MergeFrom`). Em lên giai đoạn trên máy kia thì máy này cũng báo (`NotifyStage`).
+- **Sửa lỗi do đợt 1 gây ra**: commit `9827656` đã xóa icon và model cầm tay của 5 món đồ, do chạy riêng `BlackwoodDataBuilder.Build()` để dựng bảng chữ.
+  - Đã khôi phục từ commit trước.
+  - Thêm menu `Blackwood/Build/1b. Text Table only` (`RebuildTextOnly`) để chỉ dựng bảng chữ.
+- **Kiểm chứng hai người bằng Multiplayer Play Mode** (máy khách tự làm theo `CoopAutoTest`):
+  - Máy khách "nhặt" xà beng → máy chủ có xà beng.
+  - Máy khách vào dinh thự → Bà Peake chuyển sang máy khách điều khiển. Trên máy chủ, bà đi theo đúng vị trí và hoạt cảnh (ảnh chụp bà bước xuống cầu thang tầng 2).
+  - Máy khách chết → tỉnh ở giường Nhà Hale, đêm chưa mất. Máy chủ chết tiếp → đồng hồ +2 giờ (930 → 1060) ở cả hai máy, số lần chết = 1, có dòng "Cả hai đã ngã xuống…".
+- EditMode 113/113 (thêm 6 test `CoopSharedTests`); chơi thử Năm Ngày chơi đơn (Evelyn) vẫn 86/86, 0 lỗi Console.
+- **Còn lại (đợt 3)**:
+  - Ngủ để lưu / sang ngày.
+  - Đêm cuối (nghi lễ, Sảnh Tế) và kết thúc cho cả hai.
+  - Vòng khép kín khi thua; thành tựu "Cùng nhau".
+  - Lời thoại / tiếng của Bà Peake chỉ phát ở máy đang điều khiển bà.
+  - Quái chỉ săn người được giao: người kia đứng cạnh cũng không bị đuổi cho tới khi quái rảnh và đổi máy.
+
+## v11 — co-op 2 người, đợt 3: ngủ, đêm cuối, kết thúc, tiếp tục phòng (2026-11-26)
+- **Ngủ để lưu**: bấm giường ở co-op thì hỏi chủ phòng. Chỉ ngủ khi cả hai cùng ở trong 4 m quanh giường, nếu không thì báo "Cả hai phải cùng ở cạnh giường…".
+  - Chủ phòng chuyển buổi và lưu file co-op; máy khách tối màn hình rồi theo đồng hồ chủ phòng.
+  - Ánh sáng đổi ngay khi đồng hồ nhảy qua ngày/đêm (`ApplyNetClock`).
+- **Đêm cuối (`RitualV10`)**: một người bước vào Sảnh Tế thì báo chủ phòng, chủ phòng bắt đầu nghi lễ cho cả hai (`CoopBegin`); ai ở ngoài được đưa tới lối vào.
+  - Chỉ chủ phòng chọn từ chối/nhận lời; máy khách hiện "Chủ phòng đang chọn…" rồi làm theo.
+  - Trận cuối chạy riêng trên mỗi máy. Ai đập vỡ Cổ Vật trước thì cả hai cùng vào cảnh kết Siêu Thoát (`CoopSmash`).
+  - Bị con quỷ bắt thì tỉnh ở giường như mọi đêm.
+- **Thua**: hết ngày thứ năm ở máy chủ thì máy khách cũng thua (v11: "một người ở lại tới hết ngày thứ năm thì cả hai cùng thua").
+  - Mỗi máy ghi ván thua vào ghi chú vòng lặp rồi xem kết "Hết Năm Ngày". Co-op không tự tua lại ván mới.
+  - Chủ phòng thoát vì ván đã kết thúc thì máy khách vẫn xem hết màn kết, không bị đá về menu.
+- **Tiếp tục phòng cũ**: bảng Co-op có thêm nút này khi có file `khoahon_save_coop.json`. Chủ phòng nạp lại ván với nhân vật đã lưu; người vào sau nhận tiến độ qua đồng bộ trạng thái chung.
+- **Lời Bà Peake ở máy kia**: máy đang điều khiển bà phát câu thoại thì máy kia phát lại cùng câu (`PeakeVoice.Spoke` → `NetMonster.PeakeLineRpc`). Câu lẩm bẩm đi tuần chỉ phát ở máy điều khiển.
+- **Thành tựu "Cùng nhau"** (`v11_together`): phá lời nguyền ở co-op.
+- **Sửa lỗi có từ trước** (gặp lúc thử): từ trong ván về menu, thanh đồ cũ và thanh thể lực vẫn hiện sau lưng menu.
+  - Nguyên nhân: màn tải đặt tên canvas là "Canvas", nên menu `GameObject.Find("Canvas")` tắt nhầm màn tải thay vì thanh đồ cũ. Đã đổi tên thành `BW_LoadingCanvas`.
+  - Còn lại: nền menu sau khi về từ trong ván vẫn tối hơn lúc mới khởi động.
+- **Kiểm chứng hai người** (Multiplayer Play Mode):
+  - Máy khách ngủ một mình bị từ chối. Chủ phòng tới cạnh giường thì cả hai sang 21:00 và file co-op được ghi; ô lưu chơi đơn không đổi.
+  - Chủ phòng mở nghi lễ → cả hai được đưa vào Sảnh Tế; máy khách chờ rồi nhận lựa chọn "từ chối" và vào trận cuối.
+  - Đập Cổ Vật → cả hai máy cùng vào cảnh kết, "Cùng nhau" mở.
+  - Đặt đồng hồ cuối ngày 5 → cả hai cùng vào kết thua, ghi chú vòng lặp `loops=1`.
+  - Nút "Tiếp tục phòng cũ" hiện khi có file lưu co-op.
+  - File lưu co-op tạo ra trong lúc thử đã được xóa; PlayerPrefs đã khôi phục.
+- EditMode 113/113; chơi thử chơi đơn Năm Ngày Siêu Thoát (Evelyn) 86/86 và Tân Chủ Nhân (Alex) 78/78, 0 lỗi Console.
+- **Co-op còn để sau**: lớp Steam (cần App ID); co-op không tự tua lại ván khi thua; quái chỉ săn người được giao; trận cuối mỗi máy một con quỷ riêng.
+
+## v11 — micro: phản ứng tiếng động, voice chat co-op, con quỷ nhại giọng (2026-11-26)
+- Người dùng chọn 3 tính năng, bỏ "nghe lén từ khóa" vì cần mô hình nhận dạng tiếng Việt.
+- Cả ba **mặc định tắt**; người chơi tự bật trong Cài đặt > Âm thanh > Micro. Bên dưới có chữ nói rõ âm thanh đi đâu.
+- **Micro phản ứng tiếng động** (`Voice/MicInput`, logic thuần `MicLevel`):
+  - Chỉ mở micro khi có tính năng micro đang bật và đang chơi, hoặc khi bảng Cài đặt cần hiện mức micro.
+  - Đo độ to theo dBFS. Thì thầm (dưới −36 dB) thì an toàn; nói to tới la hét (−12 dB) phát tiếng động bán kính 6 → 24 m; đang trốn thì ×1,5. Loại tiếng động mới `NoiseType.Voice` (thêm ở cuối enum).
+  - Ở co-op, tiếng động giọng nói được chuyển sang máy kia (`CoopWorldSync.RelayNoise`), vì quái có thể đang do máy kia điều khiển.
+- **Voice chat theo khoảng cách** (`Net/NetVoice`, gắn trên `BW_NetAvatar`):
+  - Chỉ gửi khi đang nói (lọc theo độ to, giữ thêm 0,35 s). Nén μ-law 20 ms/gói (`VoiceCodec`, 16 KB/s), gửi gói không đảm bảo.
+  - Máy kia phát 3D tại đầu nhân vật, nghe được trong khoảng 28 m, qua bộ đệm chống giật `VoiceJitterBuffer`.
+  - Ai tắt voice chat thì không gửi và không nghe.
+- **Con quỷ nhại giọng đồng đội** (`MimicBank`, `MimicPlayer`): chỉ khi người nói bật "Con quỷ nhại giọng mình".
+  - Máy nghe gom tối đa 6 câu dài 0,8–4 s, chỉ trong bộ nhớ, xóa khi rời phòng.
+  - Đêm thứ 3 trở đi, khi người chơi ở trong sương (chỗ trước đây phát giọng Julian làm sẵn), con quỷ ghép khúc câu của đồng đội, làm méo (bão hòa, rung biên độ, chậm giọng, lọc trầm, vọng) rồi phát từ màn sương. Hướng phát ngược với chỗ đồng đội thật đang đứng, kèm phụ đề "???: (giọng … vọng ra từ màn sương…)".
+  - Kho rỗng hoặc chơi đơn thì vẫn dùng giọng Julian.
+- **Cài đặt**: ba dòng bật/tắt, thanh mức micro có vạch ngưỡng thì thầm (`UI/MicMeter`), chữ quyền riêng tư song ngữ. Khóa PlayerPrefs `kh_mic_noise`, `kh_voicechat`, `kh_mimic`.
+- **Kiểm chứng**:
+  - EditMode 117/117 (thêm 4 test `VoiceTests`).
+  - Thử hai người bằng micro giả lập: máy khách "nói" 3 câu bằng tín hiệu tiêm vào `MicInput.Inject`; trong lúc thử micro thật không mở (`MicInput.SimulatedOnly`).
+    - Máy chủ nhận 228 gói và phát hết bộ đệm.
+    - Kho nhại gom được 3 câu.
+    - Máy chủ nhận 12 tiếng động giọng nói chuyển sang (bán kính 15 m).
+    - Con quỷ phát giọng Alex đã làm méo từ cách 16 m, có phụ đề.
+  - Đã chụp ảnh tab Âm thanh.
+  - Chưa thử với micro thật và giọng người thật.
+- Chơi thử chơi đơn Năm Ngày (Evelyn) vẫn 86/86, 0 lỗi Console.
+
+## Sửa map — đèn nằm dưới đất (2026-11-26)
+- 5 đèn đường của Rosie (giữa dinh thự và Nhà Hale) trước đây dùng đèn bàn chao vải `Prop_Lamp_A` đặt thẳng xuống đất. Nay là cột gỗ 2,5 m có tay đòn chìa về phía lối đi, treo đèn lồng `wooden_lantern_01` (Poly Haven). Đèn điểm đặt trong đèn lồng (`BlackwoodChildGhostBuilder.BuildWorldFX`).
+- Converter gỡ các đèn bàn gốc của map nằm ngoài trời sát mặt đất (`RemoveGroundLamps`). Đèn trên bàn/sàn trong biệt thự giữ nguyên.
+- Đã dựng lại BW_Main và chụp ảnh kiểm tra 3 góc.
+
+## Sửa nền menu tối sau khi về từ ván (2026-11-28)
+- Nguyên nhân: `GameFlow.PendingMode` vẫn là `FiveDays` khi nạp lại scene để hiện menu → `FiveDaysDirector` bật ánh sáng đêm sau lưng menu.
+- `GameManager.Awake`: khi nạp scene để hiện menu (`PendingStart == None`, không có save chờ nạp) thì `Mode = Classic`. `PendingMode` giữ nguyên để menu nhớ lựa chọn cũ.
+- Kiểm chứng: Play, giả lập về menu từ ván Năm Ngày → `Mode = Classic`, director tắt, ảnh menu đúng như lần mở đầu, 0 lỗi Console.

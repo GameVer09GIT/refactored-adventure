@@ -14,6 +14,10 @@ namespace Blackwood.Narrative
         Release = 0,   // Kết 1 — Giải thoát
         NewMaster = 1, // Kết 2 — Tân Chủ Nhân
         Coward = 2,    // Kết ẩn — Kẻ Hèn Nhát
+        // Kịch bản v10 — chế độ Năm Ngày
+        Liberation = 3,   // Kết Siêu Thoát
+        FiveDaysLost = 4, // Hết Năm Ngày (thua)
+        MasterV10 = 5,    // Kết Tân Chủ Nhân (nhận lời con quỷ)
     }
 
     /// <summary>
@@ -27,7 +31,7 @@ namespace Blackwood.Narrative
         /// <summary>Cutscene riêng cho từng kết (Phase F gán). Trả về IEnumerator chạy trước màn chữ.</summary>
         public static System.Func<EndingId, IEnumerator> CutsceneHook;
 
-        public static readonly string[] EndingKeys = { "end.1", "end.2", "end.3" };
+        public static readonly string[] EndingKeys = { "end.1", "end.2", "end.3", "end.v10.free", "end.v10.lost", "end.v10.master" };
         public bool Running { get; private set; }
 
         private void Awake() { Instance = this; DeathScreenManager.OnPlayerDied += CountDeath; }
@@ -46,7 +50,8 @@ namespace Blackwood.Narrative
             var gm = GameManager.Instance;
             if (gm != null)
             {
-                gm.SetFlag(id == EndingId.Release ? StoryFlag.Ending1 : id == EndingId.NewMaster ? StoryFlag.Ending2 : StoryFlag.EndingSecret);
+                gm.SetFlag(id == EndingId.Release || id == EndingId.Liberation ? StoryFlag.Ending1
+                         : id == EndingId.NewMaster || id == EndingId.MasterV10 ? StoryFlag.Ending2 : StoryFlag.EndingSecret);
                 gm.SetStage(GameStage.Ending);
             }
             PlayerPrefs.SetInt("kh_ending_" + (int)id, 1);

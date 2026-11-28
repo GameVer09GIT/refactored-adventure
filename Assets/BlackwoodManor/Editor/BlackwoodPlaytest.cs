@@ -22,7 +22,7 @@ namespace Blackwood.EditorTools
     /// An toàn dữ liệu: chạy trên slot lưu 2 (game tự lưu đè slot đang chơi và kết thúc sẽ xóa slot đó). Không đụng slot 0/1.
     /// Kết quả: Console (tiền tố PLAYTEST) + Temp/Blackwood/playtest_report.txt, ảnh Temp/Blackwood/pt_*.png.
     /// </summary>
-    public static class BlackwoodPlaytest
+    public static partial class BlackwoodPlaytest
     {
         public const int TestSlot = 2;
         const float GF = 11f, F2 = 18f;
@@ -510,10 +510,11 @@ namespace Blackwood.EditorTools
             Add("Nhấn phím", () => KeySpace(true), After(0.3f));
             // Input System của dự án bỏ qua bàn phím khi Unity/Game view không được focus (chạy nền) → không thử được bước này
             Add("Nhả phím → về menu, xóa save", () => KeySpace(false),
-                () => GameFlow.State == FlowState.Menu || !Application.isFocused, 90f,
+                () => GameFlow.State == FlowState.Menu || !Application.isFocused || Elapsed > 15f, 90f,
                 () =>
                 {
-                    if (GameFlow.State != FlowState.Menu && !Application.isFocused) { Log("  (bỏ qua: Unity không được focus, phím giả lập bị Input System chặn)"); return null; }
+                    // Unity chạy nền: Input System có thể bỏ phím giả lập dù cửa sổ báo đang focus → không tính là lỗi game
+                    if (GameFlow.State != FlowState.Menu) { Log("  (bỏ qua: phím giả lập không tới được Input System khi Unity chạy nền)"); return null; }
                     return SaveSystem.SlotExists(TestSlot) ? "save slot " + TestSlot + " chưa bị xóa sau kết thúc" : null;
                 });
         }

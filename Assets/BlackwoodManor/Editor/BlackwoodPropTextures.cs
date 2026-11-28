@@ -440,6 +440,18 @@ namespace Blackwood.EditorTools
             { "M_DollSkin", new Spec("skin", 0.24f, 0.17f, 0.11f, 0.55f) },
             { "M_CorpseHand", new Spec("skin", 0.26f, 0.13f, 0.21f, 0.6f) },
             { "M_BloodDried", new Spec("blooddry", 0.22f, 0.05f, 0.03f, 0.5f) },
+            // Đạo cụ kịch bản v10 (Tools/Blender/v10_props.py)
+            { "M_V10_Char", new Spec("wood", 0.01f, 0.008f, 0.007f, 0.7f, 1f, 1.2f) },
+            { "M_V10_Ash", new Spec("stone", 0.12f, 0.115f, 0.11f, 0.6f, 1f, 1.1f) },
+            { "M_V10_Clay", new Spec("stone", 0.25f, 0.11f, 0.06f, 0.45f) },
+            { "M_V10_Wool", new Spec("cloth", 0.18f, 0.14f, 0.1f, 0.5f) },
+            { "M_V10_Silver", new Spec("chrome", 0.18f, 0.17f, 0.15f, 0.55f, 1f, 0.6f) },
+            { "M_V10_Shell", new Spec("bone", 0.5f, 0.36f, 0.25f, 0.45f) },
+            { "M_V10_Burlap", new Spec("cloth", 0.12f, 0.09f, 0.05f, 0.6f, 1f, 1.3f) },
+            { "M_V10_Soil", new Spec("stone", 0.05f, 0.035f, 0.022f, 0.6f, 1f, 1.2f) },
+            { "M_V10_Chalk", new Spec("paper", 0.5f, 0.5f, 0.48f, 0.3f) },
+            { "M_V10_Brick", new Spec("stone", 0.08f, 0.09f, 0.07f, 0.65f, 1f, 1.1f) },
+            { "M_V10_Tin", new Spec("rust", 0.32f, 0.16f, 0.06f, 0.55f, 1f, 0.9f) },
             // Đèn pin (Slot 1, khối primitive của Unity): chỉ thêm chất liệu thân, không đụng transform / IK / đèn. Radar (Slot 2) giữ nguyên.
             { "M_FlashlightBody", new Spec("knurl", 0.5f, 0.5f, 0.52f, 0.7f, 1f, 1.1f) },
         };

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2860e0bc87adfc84bac2a79cac9c2788, type: 3}
+  m_Name: FogBoundaryConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Horror.FogBoundaryConfig
+  playArea:
+    serializedVersion: 2
+    x: 0
+    y: -110
+    width: 150
+    height: 165
+  thickFrom: 0.5
+  whiteFrom: 14
+  caughtAt: 28
+  maxDensity: 0.42
+  deepColor: {r: 0.36, g: 0.38, b: 0.41, a: 1}
+  maxVolume: 0.8

@@ -128,6 +128,14 @@ namespace Blackwood.UI
             UIKit.Header(p, T.Get("ui.h.subtitles"));
             UIKit.SelectorRow(p, T.Get("ui.subtitles"), OnOff(), BlackwoodSettings.Subtitles ? 0 : 1, v => { BlackwoodSettings.Subtitles = v == 0; BlackwoodSettings.ApplyLive(); });
             var hint = UIKit.Label(UIKit.Row(p, 60), T.Get("ui.headphones"), 20, UIKit.Dim, TextAlignmentOptions.MidlineLeft);
+            // Micro (v11): mặc định tắt; bật là đồng ý — chữ dưới đây nói rõ âm thanh đi đâu
+            UIKit.Header(p, T.Get("ui.h.mic"));
+            UIKit.SelectorRow(p, T.Get("ui.mic_noise"), OnOff(), BlackwoodSettings.MicNoise ? 0 : 1, v => BlackwoodSettings.MicNoise = v == 0);
+            UIKit.SelectorRow(p, T.Get("ui.voice_chat"), OnOff(), BlackwoodSettings.VoiceChat ? 0 : 1, v => BlackwoodSettings.VoiceChat = v == 0);
+            UIKit.SelectorRow(p, T.Get("ui.allow_mimic"), OnOff(), BlackwoodSettings.AllowMimic ? 0 : 1, v => BlackwoodSettings.AllowMimic = v == 0);
+            MicMeter.Create(UIKit.Row(p, 54), T.Get("ui.mic_level"));
+            var privacy = UIKit.Label(UIKit.Row(p, 96), T.Get("ui.mic_privacy"), 18, UIKit.Dim, TextAlignmentOptions.TopLeft);
+            privacy.textWrappingMode = TextWrappingModes.Normal;
             return p.gameObject;
         }
 

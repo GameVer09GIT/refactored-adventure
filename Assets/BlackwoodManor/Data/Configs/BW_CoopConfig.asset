@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31958063f72966143943d9536f50cee0, type: 3}
+  m_Name: BW_CoopConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Net.CoopConfig
+  avatarPrefab: {fileID: 3385050595048564352, guid: ea6dc39fcdb573f4f8003cd7019b20a0, type: 3}
+  worldPrefab: {fileID: 681841282965063031, guid: 29c7b195273b3ef49b769edb565bc41c, type: 3}
+  monsterPrefab: {fileID: 2855796623874269241, guid: daadd3c6694718040b0ac0040d2a768d, type: 3}
+  port: 7777
+  connectTimeout: 12
+  clockSendInterval: 0.5
+  clockTolerance: 2

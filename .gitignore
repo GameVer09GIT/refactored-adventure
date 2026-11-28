@@ -119,3 +119,6 @@ InitTestScene*.unity*
 /[Aa]ssets/BlackwoodManor/Scenes/Source/Backup.meta
 /[Aa]ssets/BlackwoodManor/Editor/Setup/Reports/
 /[Aa]ssets/BlackwoodManor/Editor/Setup/Reports.meta
+
+# Bản gốc nặng của model tải về (đã có bản tối ưu trong Assets)
+/Tools/PolyHaven/raw/

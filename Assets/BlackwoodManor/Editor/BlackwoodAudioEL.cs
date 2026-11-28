@@ -116,6 +116,8 @@ namespace Blackwood.EditorTools
                     for (int i = 0; i < z; i++) b[b.Length - 1 - i] *= (float)i / z;
                 }
             }
+            // Băng cassette của Julian: lọc dải tiếng điện thoại cũ (~280–3600 Hz), tốc độ chao nhẹ (wow/flutter), tiếng rè nền
+            if (outName.StartsWith("julian_tape_")) for (int c = 0; c < ch; c++) chans[c] = TapeColor(chans[c], 1111 + c);
             // Độ to: khớp bản tổng hợp cũ cùng tên (nếu có) để cân bằng âm lượng trong game giữ nguyên
             string refName = System.Text.RegularExpressions.Regex.Replace(outName, "_0[1-4]$", "_01");
             var reference = ReadWav(Path.Combine(Application.dataPath, "../" + Dir + "/" + outName + ".wav")) ?? ReadWav(Path.Combine(Application.dataPath, "../" + Dir + "/" + refName + ".wav"));
@@ -146,6 +148,36 @@ namespace Blackwood.EditorTools
 
             WriteMulti(ElDir + "/" + outName + ".wav", chans);
             return $"EL {outName}: {ch}ch {chans[0].Length / (float)SR:F2}s, độ to {now:F1} → {target:F1} dB" + (reference == null ? " (không có bản cũ để khớp)" : "");
+        }
+
+        /// <summary>Màu băng cassette: chao tốc độ (đọc lệch theo sin chậm + nhanh), lọc thông dải 2 cực, rè nền nhỏ + tiếng bụp hiếm.</summary>
+        static float[] TapeColor(float[] x, int seed)
+        {
+            int n = x.Length; var y = new float[n]; var r = new System.Random(seed);
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR;
+                float off = (0.0016f * Mathf.Sin(2f * Mathf.PI * 0.55f * t) + 0.00025f * Mathf.Sin(2f * Mathf.PI * 7.1f * t)) * SR;
+                float p = Mathf.Clamp(i + off, 0, n - 1.001f); int k = (int)p; float f = p - k;
+                y[i] = x[k] * (1 - f) + x[Mathf.Min(k + 1, n - 1)] * f;
+            }
+            // thông cao ~280 Hz rồi thông thấp ~3600 Hz (mỗi bên 2 lần lọc 1 cực)
+            float aH = Mathf.Exp(-2f * Mathf.PI * 280f / SR), aL = 1f - Mathf.Exp(-2f * Mathf.PI * 3600f / SR);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float px = 0, py = 0;
+                for (int i = 0; i < n; i++) { float v = aH * (py + y[i] - px); px = y[i]; py = v; y[i] = v; }
+                float lp = 0;
+                for (int i = 0; i < n; i++) { lp += aL * (y[i] - lp); y[i] = lp; }
+            }
+            float pk = 1e-6f; foreach (var v in y) pk = Mathf.Max(pk, Mathf.Abs(v));
+            float hissLp = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float w = (float)(r.NextDouble() * 2 - 1); hissLp += (w - hissLp) * 0.25f;
+                y[i] += pk * (0.018f * hissLp + (r.NextDouble() < 0.00015 ? 0.12f * (float)(r.NextDouble() * 2 - 1) : 0f));
+            }
+            return y;
         }
 
         static bool Silent(float[][] chans, int i, float thr)

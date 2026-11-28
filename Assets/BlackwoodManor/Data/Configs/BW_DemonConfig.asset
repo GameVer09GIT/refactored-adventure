@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22c2063e6ce37264780b72fe8e7c843a, type: 3}
+  m_Name: BW_DemonConfig
+  m_EditorClassIdentifier: Assembly-CSharp::Blackwood.Cycle.DemonConfig
+  roamSpeed: 1.15
+  investigateSpeed: 2
+  chaseSpeed: 3.1
+  fogSpeedFactor: 1.3
+  rainSpeedFactor: 0.75
+  lightSightRange: 42
+  darkSightRange: 5.5
+  stillDarkSightRange: 2.2
+  fieldOfView: 150
+  hearRunRange: 15
+  hearWalkRange: 5
+  loseSightTime: 5
+  searchTime: {x: 7, y: 11}
+  catchRange: 1.35
+  bellLoseTrack: 20
+  lampAvoidRadius: 8.5

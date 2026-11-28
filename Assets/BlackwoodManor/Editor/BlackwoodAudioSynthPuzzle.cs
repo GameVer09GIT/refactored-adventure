@@ -30,6 +30,8 @@ namespace Blackwood.EditorTools
             W("sfx_radio_cry_loop", RadioCry(8f));
             W("sfx_scratch_loop", Scratch(5f));
             W("sfx_shatter", Shatter());
+            W("sfx_clock_tick", ClockTick(4f));
+            W("sfx_clock_chime", ClockChime());
             return made;
         }
 
@@ -306,6 +308,42 @@ namespace Blackwood.EditorTools
                 b[i] = boom + glass + ring;
             }
             return Normalize(b, 0.95f);
+        }
+
+        // Đồng hồ quả lắc: tích (cao) – tắc (thấp) mỗi giây, gỗ cộng hưởng (vòng lặp liền mạch)
+        static float[] ClockTick(float sec)
+        {
+            int n = (int)(SR * sec); var b = new float[n]; var r = new System.Random(515);
+            for (int k = 0; k < (int)sec; k++)
+            {
+                int start = (int)(SR * k); float f = k % 2 == 0 ? 2300f : 1700f;
+                for (int i = 0; i < SR * 0.12f && start + i < n; i++)
+                {
+                    float t = (float)i / SR;
+                    float click = Noise(r) * Mathf.Exp(-t * 240f) * 0.6f;
+                    float wood = Mathf.Sin(TAU * f * t) * Mathf.Exp(-t * 70f) + 0.5f * Mathf.Sin(TAU * f * 0.47f * t) * Mathf.Exp(-t * 45f);
+                    b[start + i] += click + wood * 0.5f;
+                }
+            }
+            return Normalize(b, 0.5f);
+        }
+
+        // Chuông đồng hồ lớn: tiếng chuông đồng trầm, các họa âm lệch (chuông thật), ngân 5 giây
+        static float[] ClockChime()
+        {
+            float sec = 5.5f; int n = (int)(SR * sec); var b = new float[n];
+            float f0 = 196f;
+            float[] ratio = { 0.5f, 1f, 1.19f, 1.5f, 2.0f, 2.52f, 3.0f };
+            float[] amp = { 0.6f, 1f, 0.45f, 0.35f, 0.4f, 0.2f, 0.12f };
+            float[] decay = { 0.5f, 0.8f, 1.2f, 1.4f, 1.8f, 2.6f, 3.2f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SR, v = 0f;
+                for (int k = 0; k < ratio.Length; k++) v += amp[k] * Mathf.Sin(TAU * f0 * ratio[k] * t + k) * Mathf.Exp(-t * decay[k]);
+                float strike = t < 0.01f ? (1f - t / 0.01f) * 0.5f * Mathf.Sin(TAU * 3200f * t) : 0f;
+                b[i] = v * Mathf.Min(1f, t / 0.003f) + strike;
+            }
+            return Normalize(b, 0.9f);
         }
     }
 }

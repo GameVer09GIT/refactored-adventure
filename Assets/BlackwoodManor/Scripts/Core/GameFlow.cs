@@ -4,6 +4,8 @@ namespace Blackwood.Core
 {
     public enum FlowState { Boot, Menu, Intro, Playing, Paused }
     public enum StartMode { None, NewGame, Continue }
+    /// <summary>Chiến dịch cũ (bà Peake) hay chế độ Năm Ngày của kịch bản v10 (5 em, vòng ngày/đêm).</summary>
+    public enum GameMode { Classic = 0, FiveDays = 1 }
 
     /// <summary>Luồng game (menu → intro → chơi → tạm dừng). AI và hù dọa chỉ chạy khi Playing.</summary>
     public static class GameFlow
@@ -15,6 +17,10 @@ namespace Blackwood.Core
         public static bool BootShown;
         /// <summary>Nhân vật đã chọn ở màn chọn nhân vật, áp dụng khi scene nạp lại cho New Game.</summary>
         public static PlayerCharacter PendingCharacter = PlayerCharacter.Evelyn;
+        /// <summary>Chế độ đã chọn khi bắt đầu trò chơi mới (áp dụng khi scene nạp lại).</summary>
+        public static GameMode PendingMode = GameMode.Classic;
+        /// <summary>Năm Ngày ở chế độ Ác Mộng (mở sau khi thắng một lần): quái nhanh hơn 15%, chết mất cả đêm, thua là thua hoàn toàn.</summary>
+        public static bool PendingNightmare;
 
         public static event Action<FlowState> Changed;
 

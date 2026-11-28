@@ -36,6 +36,9 @@ namespace Blackwood.Puzzles
         private float shake;
         private bool opened;
 
+        /// <summary>Đổi mã két lúc chạy (chế độ Năm Ngày: 1924).</summary>
+        public void SetCode(string newCode) { if (!string.IsNullOrEmpty(newCode)) code = newCode; }
+
         public void Configure(string newCode, Transform doorHinge, Pickup inside, AudioClip tick, AudioClip open, AudioClip wrong)
         {
             code = newCode; door = doorHinge; contents = inside; tickClip = tick; openClip = open; wrongClip = wrong;

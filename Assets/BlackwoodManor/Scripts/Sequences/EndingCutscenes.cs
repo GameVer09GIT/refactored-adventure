@@ -40,7 +40,11 @@ namespace Blackwood.Sequences
             {
                 case EndingId.Release: yield return Release(); break;
                 case EndingId.NewMaster: yield return NewMaster(); break;
-                default: yield return Coward(); break;
+                case EndingId.Coward: yield return Coward(); break;
+                // Chế độ Năm Ngày (v11): cắt cảnh riêng
+                case EndingId.Liberation: case EndingId.FiveDaysLost: case EndingId.MasterV10:
+                    if (Cycle.FiveDaysEnding.Instance != null) yield return Cycle.FiveDaysEnding.Instance.Play(id);
+                    break;
             }
             CutsceneKit.SetFade(1f);
         }

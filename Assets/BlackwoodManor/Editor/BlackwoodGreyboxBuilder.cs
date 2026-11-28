@@ -426,6 +426,7 @@ namespace Blackwood.EditorTools
             so.FindProperty("uiStyle").objectReferenceValue = data.style;
             so.FindProperty("database").objectReferenceValue = data.db;
             so.FindProperty("toolsConfig").objectReferenceValue = data.tools;
+            so.FindProperty("story").objectReferenceValue = data.story;
             var chars = so.FindProperty("characters");
             chars.arraySize = 2;
             chars.GetArrayElementAtIndex(0).objectReferenceValue = data.evelyn;

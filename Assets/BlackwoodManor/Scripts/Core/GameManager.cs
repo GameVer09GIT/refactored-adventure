@@ -48,6 +48,11 @@ namespace Blackwood.Core
         public float PlaySeconds { get; private set; }
         /// <summary>Nhân vật đang chơi.</summary>
         public PlayerCharacter Character { get; private set; } = PlayerCharacter.Evelyn;
+        /// <summary>Chế độ đang chơi (Classic / FiveDays).</summary>
+        public GameMode Mode { get; private set; } = GameMode.Classic;
+        [Tooltip("Dữ liệu kịch bản v10 (Data/Story/BW_StoryData.asset)")]
+        [SerializeField] private Blackwood.Story.StoryData story;
+        public Blackwood.Story.StoryData Story => story;
         public CharacterProfile Profile => GetProfile(Character);
         public CharacterProfile[] Characters => characters;
         /// <summary>Phát khi nhân vật được áp dụng (lúc vào game hoặc nạp save) để đổi bộ công cụ/HUD.</summary>
@@ -69,6 +74,11 @@ namespace Blackwood.Core
             // Tiếp tục từ save: nhân vật lấy từ save đang chờ nạp (cần biết trước khi thanh đồ khởi tạo)
             if (SaveSystem.PendingLoad != null) GameFlow.PendingCharacter = SaveSystem.PendingLoad.CharacterValue;
             Character = GameFlow.PendingCharacter;
+            if (SaveSystem.PendingLoad != null) GameFlow.PendingMode = SaveSystem.PendingLoad.ModeValue;
+            // Nạp scene để hiện menu chính (về từ trong ván): thế giới phía sau menu luôn là chế độ Thường. Nếu không, FiveDaysDirector
+            // tưởng đang chơi Năm Ngày và bật ánh sáng đêm → nền menu tối. GameFlow.PendingMode giữ nguyên để menu nhớ lựa chọn cũ.
+            bool toMenu = GameFlow.PendingStart == StartMode.None && SaveSystem.PendingLoad == null;
+            Mode = toMenu ? GameMode.Classic : GameFlow.PendingMode;
             ModalUI.Reset();
             Flags.Changed += OnFlagChanged;
         }
@@ -122,6 +132,7 @@ namespace Blackwood.Core
                 sanity = sanity,
                 character = Character.ToString(),
                 playSeconds = PlaySeconds,
+                mode = Mode.ToString(),
             };
             foreach (var p in FindParticipants()) p.Capture(d);
             return d;
@@ -145,6 +156,7 @@ namespace Blackwood.Core
                 Character = d.CharacterValue;
                 PlaySeconds = d.playSeconds;
                 GameFlow.PendingCharacter = Character;
+                Mode = d.ModeValue; GameFlow.PendingMode = Mode;
                 CharacterApplied?.Invoke(Character);
                 foreach (var p in FindParticipants()) p.Restore(d);
             }

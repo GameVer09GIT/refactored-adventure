@@ -1465,3 +1465,1359 @@ MonoBehaviour:
   - key: toast.battery_full
     text: "Pin v\u1EABn c\xF2n g\u1EA7n \u0111\u1EA7y"
     en: The battery is still nearly full
+  - key: mode.choose
+    text: "Ch\u1ECDn ch\u1EBF \u0111\u1ED9"
+    en: Choose mode
+  - key: mode.classic
+    text: "Chi\u1EBFn d\u1ECBch"
+    en: Campaign
+  - key: mode.fivedays
+    text: "N\u0103m Ng\xE0y"
+    en: Five Days
+  - key: mode.fivedays_hint
+    text: "K\u1ECBch b\u1EA3n m\u1EDBi: B\xE0 Peake s\u0103n trong nh\xE0, con qu\u1EF7
+      s\u0103n ngo\xE0i tr\u1EDDi. N\u0103m h\u1ED3n ma tr\u1EBB con c\u1EA7n b\u1EA1n
+      g\u1ECDi \u0111\xFAng t\xEAn. N\u0103m ng\xE0y, ng\u1EE7 \u0111\u1EC3 l\u01B0u."
+    en: 'New story: Mrs. Peake hunts indoors, the demon hunts outside. Five child
+      ghosts need you to call them by their right names. Five days, sleep to save.'
+  - key: prompt.sleep
+    text: "[E] Ng\u1EE7 (l\u01B0u game)"
+    en: '[E] Sleep (save)'
+  - key: cycle.phase.0
+    text: "S\xE1ng"
+    en: Morning
+  - key: cycle.phase.1
+    text: "Ho\xE0ng h\xF4n"
+    en: Dusk
+  - key: cycle.phase.2
+    text: "Ch\u1EADp t\u1ED1i"
+    en: Evening
+  - key: cycle.phase.3
+    text: "N\u1EEDa \u0111\xEAm"
+    en: Midnight
+  - key: cycle.phase.4
+    text: "G\u1EA7n s\xE1ng"
+    en: Before dawn
+  - key: cycle.clock
+    text: "Ng\xE0y {0} \xB7 {1} \xB7 {2}"
+    en: "Day {0} \xB7 {1} \xB7 {2}"
+  - key: cycle.dusk_hint
+    text: "Tr\u1EDDi s\u1EAFp t\u1ED1i. Quay v\u1EC1 Nh\xE0 Hale."
+    en: Night is falling. Get back to Hale House.
+  - key: cycle.slept
+    text: "\u0110\xE3 ng\u1EE7 \u2014 \u0111\xE3 l\u01B0u"
+    en: "Slept \u2014 game saved"
+  - key: cycle.woke
+    text: "Nh\u1EEFng \u0111\u1ED1m s\xE1ng nh\u1ECF, l\u1EA1nh ng\u1EAFt k\xE9o
+      b\u1EA1n v\u1EC1 chi\u1EBFc gi\u01B0\u1EDDng c\u1EE7a th\u1EE3 c\u1EA3."
+    en: Small, ice-cold lights drag you back to the foreman's bed.
+  - key: cycle.lost
+    text: "N\u0103m ng\xE0y. Gi\u1ED1ng h\u1EC7t c\u1EADu ta."
+    en: Five days. Just like him.
+  - key: cycle.lost_sub
+    text: "Gi\u1EA5c m\u01A1 kh\xE9p l\u1EA1i. Kh\xF4ng c\xF2n ai k\xE9o b\u1EA1n
+      v\u1EC1 gi\u01B0\u1EDDng n\u1EEFa."
+    en: The dream closes. No one is left to drag you back to bed.
+  - key: cycle.calendar
+    text: "N\u0103m ng\xE0y n\u1EEFa n\xF3 s\u1EBD \u0103n anh/ch\u1ECB. Gi\u1ED1ng
+      anh Julian. C\u1EE9u b\u1ECDn em \u0111i."
+    en: In five days it will eat you. Like Julian. Please save us.
+  - key: cycle.bed_note
+    text: "Tr\u1EDDi t\u1ED1i th\xEC \u0111\u1EEBng ra ngo\xE0i. Ng\u1EE7 \u1EDF
+      \u0111\xE2y. C\xE1i gi\u01B0\u1EDDng n\xE0y an to\xE0n. \u2014 J."
+    en: "Don't go outside after dark. Sleep here. This bed is safe. \u2014 J."
+  - key: cycle.bed_carving
+    text: "Ng\u1EE7 y\xEAn, ch\xFAng t\xF4i g\xE1c."
+    en: Sleep in peace, we keep watch.
+  - key: cycle.stage_up
+    text: '{0}: {1}'
+    en: '{0}: {1}'
+  - key: cycle.counter_left
+    text: "[E] D\xF9ng {0} \u2014 c\xF2n {1} l\u1EA7n \u0111\xEAm nay"
+    en: "[E] Use {0} \u2014 {1} uses left tonight"
+  - key: cycle.counter_weak
+    text: "\u0110\u1ED1m s\xE1ng ch\u1EC9 ch\u1EADp ch\u1EDDn r\u1ED3i l\u1EA9n \u0111i
+      \u2014 em ch\u01B0a nh\u1EADn ra b\u1EA1n. T\xECm hai manh m\u1ED1i \u2605
+      \u0111\u1EC3 bi\u1EBFt em l\xE0 ai."
+    en: "The light only flickers and slips away \u2014 the child doesn't know you
+      yet. Find two \u2605 clues to learn who they are."
+  - key: cycle.give_relic
+    text: "[E] G\u1ECDi \u201C{0}\u201D v\xE0 \u0111\u1EB7t {1} v\xE0o \u0111\u1ED1m
+      s\xE1ng"
+    en: "[E] Call \u201C{0}\u201D and place the {1} into the light"
+  - key: cycle.take
+    text: "[E] Nh\u1EB7t: {0}"
+    en: '[E] Take: {0}'
+  - key: cycle.relic_night
+    text: "Ban \u0111\xEAm ch\u01B0a l\u1EA5y \u0111\u01B0\u1EE3c \u2014 quay l\u1EA1i
+      l\xFAc tr\u1EDDi s\xE1ng."
+    en: "You can't reach it at night \u2014 come back by day."
+  - key: cycle.hollow
+    text: "H\u1ED1c c\xE2y s\u1ED3i gi\xE0"
+    en: Old oak hollow
+  - key: cycle.deliver
+    text: '[E] Trao: {0}'
+    en: '[E] Give: {0}'
+  - key: cycle.wish_not_ready
+    text: "{0} ch\u01B0a s\u1EB5n s\xE0ng nh\u1EADn."
+    en: '{0} isn''t ready to receive it.'
+  - key: cycle.tank
+    text: "B\u1EC3 n\u01B0\u1EDBc c\xF3 n\u1EAFp"
+    en: Covered water tank
+  - key: cycle.demon
+    text: "Con qu\u1EF7"
+    en: The Demon
+  - key: cycle.seal_off
+    text: "M\u1ED9t d\u1EA5u \u1EA5n tr\xEAn c\u1EEDa S\u1EA3nh T\u1EBF v\u1EEBa
+      t\u1EAFt ({0}/{1}). \u0110\u1ED1m s\xE1ng c\u1EE7a em \u0111ang ch\u1EDD tr\xEAn
+      b\u1EADc th\u1EC1m Nh\xE0 Hale."
+    en: A seal on the Ritual Hall door goes dark ({0}/{1}). The child's light waits
+      on the steps of Hale House.
+  - key: cycle.sit_with
+    text: "Ng\u1ED3i c\u1EA1nh {0} t\u1EDBi h\u1EBFt b\xE0i h\xE1t\u2026"
+    en: "Sit with {0} until the song ends\u2026"
+  - key: cycle.received
+    text: "\u0110\xE3 c\xF3: {0}"
+    en: 'Got: {0}'
+  - key: cycle.resolve_at
+    text: "[E] \u0110\u1EB7t l\u1EA1i {0} cho {1}"
+    en: '[E] Return the {0} for {1}'
+  - key: cycle.resolve_night
+    text: "Ph\u1EA3i \u0111\u1EE3i \u0111\xEAm xu\u1ED1ng, khi em \u1EA5y c\xF2n
+      \u1EDF \u0111\xE2y."
+    en: Wait for nightfall, while the child is here.
+  - key: cycle.resolve_counter_first
+    text: "Tr\u01B0\u1EDBc h\u1EBFt ph\u1EA3i l\xE0m em d\u1ECBu l\u1EA1i b\u1EB1ng
+      {0} \u0111\xEAm nay."
+    en: First calm the child tonight with the {0}.
+  - key: cycle.resolve_rain
+    text: "Em \u1EA5y ch\u1EC9 ngu\xF4i khi tr\u1EDDi \u0111\u1ED5 m\u01B0a (kho\u1EA3ng
+      n\u1EEDa \u0111\xEAm)."
+    en: She only calms when the rain pours (around midnight).
+  - key: cycle.item.crowbar
+    text: "X\xE0 beng"
+    en: Crowbar
+  - key: cycle.item.lantern
+    text: "\u0110\xE8n b\xE3o"
+    en: Storm lantern
+  - key: cycle.item.oil
+    text: "Can d\u1EA7u"
+    en: Oil can
+  - key: cycle.item.bottle_empty
+    text: "Chai r\u1ED7ng"
+    en: Empty bottle
+  - key: cycle.item_full
+    text: "Kh\xF4ng mang th\xEAm \u0111\u01B0\u1EE3c n\u1EEFa."
+    en: You can't carry any more.
+  - key: cycle.well_fill
+    text: "[E] M\xFAc n\u01B0\u1EDBc gi\u1EBFng v\xE0o chai"
+    en: '[E] Fill a bottle with well water'
+  - key: cycle.well_need_bottle
+    text: "C\u1EA7n m\u1ED9t chai r\u1ED7ng \u0111\u1EC3 m\xFAc n\u01B0\u1EDBc."
+    en: You need an empty bottle.
+  - key: cycle.well_filled
+    text: "N\u01B0\u1EDBc gi\u1EBFng l\u1EA1nh bu\u1ED1t."
+    en: The well water is ice cold.
+  - key: cycle.boards_pry
+    text: "[E] N\u1EA1y v\xE1n ch\u1EAFn b\u1EB1ng x\xE0 beng"
+    en: '[E] Pry the boards off with the crowbar'
+  - key: cycle.boards_need_crowbar
+    text: "V\xE1n \u0111\xF3ng ch\u1EB7t. C\u1EA7n th\u1EE9 g\xEC \u0111\xF3 \u0111\u1EC3
+      n\u1EA1y."
+    en: The boards are nailed tight. You need something to pry them.
+  - key: cycle.boards_open
+    text: "V\xE1n bung ra. \u0110\u01B0\u1EDDng h\u1EA7m t\u1ED1i \u0111en ph\xEDa
+      sau."
+    en: The boards come free. A pitch-black tunnel lies beyond.
+  - key: cycle.lantern_low
+    text: "\u0110\xE8n b\xE3o s\u1EAFp c\u1EA1n d\u1EA7u."
+    en: The storm lantern is running out of oil.
+  - key: cycle.lantern_empty
+    text: "T\u1ED1i \u0111en. C\u1EA7n \u0111\xE8n b\xE3o v\xE0 d\u1EA7u \u0111\u1EC3
+      \u0111i trong \u0111\u01B0\u1EDDng h\u1EA7m."
+    en: Pitch dark. You need the storm lantern and oil in the tunnels.
+  - key: cycle.tunnel_go
+    text: "[E] B\xF2 qua l\u1ED1i Toby \u0111\xE3 \u0111\xE0o"
+    en: '[E] Crawl through Toby''s tunnel'
+  - key: cycle.tunnel_blocked
+    text: "\u0110\u1EA5t \u0111\xE1 s\u1EADp k\xEDn. C\xF3 ti\u1EBFng c\xE0o r\u1EA5t
+      kh\u1EBD ph\xEDa sau."
+    en: Collapsed earth. Something scratches faintly behind it.
+  - key: cycle.tunnel_crawl
+    text: "B\u1EA1n b\xF2 r\u1EA5t l\xE2u trong \u0111\u1EA5t \u1EA9m. \u1EDE \u0111\xE2u
+      \u0111\xF3, m\u1ED9t h\u1ED9p nh\u1EA1c \u0111ang ch\u01A1i."
+    en: You crawl a long way through damp earth. Somewhere, a music box is playing.
+  - key: cycle.annie_start
+    text: "M\u1ED9t \u0111\u1ED1m s\xE1ng xanh l\xE1 ch\u1EADp ch\u1EDDn trong s\u01B0\u01A1ng.
+      Annie b\u1EAFt \u0111\u1EA7u \u0111\u1EBFm \u2014 n\xF3 \u0111ang t\u1EDBi!"
+    en: "A tiny green light flickers in the fog. Annie starts counting \u2014 it's
+      coming!"
+  - key: cycle.annie_stop
+    text: "Ti\u1EBFng \u0111\u1EBFm t\u1EAFt d\u1EA7n sau l\u01B0ng. B\u1EA1n \u0111\xE3
+      quay v\u1EC1 k\u1ECBp."
+    en: The counting fades behind you. You made it back in time.
+  - key: cycle.annie_warn
+    text: "Annie (th\xEC th\u1EA7m): \u0110\u1EEBng \u0111i xa n\u1EEFa\u2026 n\xF3
+      \u1EDF trong s\u01B0\u01A1ng \u0111\u1EA5y."
+    en: "Annie (whispering): Don't go any further\u2026 it's in the fog."
+  - key: cycle.fog_push
+    text: "S\u01B0\u01A1ng tr\u1EAFng x\xF3a \u1EADp t\u1EDBi, \u0111\u1EA9y b\u1EA1n
+      ng\u01B0\u1EE3c v\u1EC1 ph\xEDa c\u1ED5ng."
+    en: A white wall of fog rolls in and pushes you back toward the gate.
+  - key: cycle.annie_count.1
+    text: "M\u1ED9t\u2026"
+    en: "One\u2026"
+  - key: cycle.annie_count.2
+    text: "Hai\u2026"
+    en: "Two\u2026"
+  - key: cycle.annie_count.3
+    text: "Ba\u2026"
+    en: "Three\u2026"
+  - key: cycle.annie_count.4
+    text: "B\u1ED1n\u2026"
+    en: "Four\u2026"
+  - key: cycle.annie_count.5
+    text: "N\u0103m\u2026"
+    en: "Five\u2026"
+  - key: cycle.annie_count.6
+    text: "S\xE1u\u2026"
+    en: "Six\u2026"
+  - key: cycle.annie_count.7
+    text: "B\u1EA3y\u2026"
+    en: "Seven\u2026"
+  - key: cycle.annie_count.8
+    text: "T\xE1m\u2026"
+    en: "Eight\u2026"
+  - key: cycle.annie_count.9
+    text: "Ch\xEDn\u2026"
+    en: "Nine\u2026"
+  - key: cycle.annie_count.10
+    text: "M\u01B0\u1EDDi. T\xECm th\u1EA5y r\u1ED3i!"
+    en: Ten. Found you!
+  - key: cycle.all_ready
+    text: "C\u1EA3 dinh th\u1EF1 rung chuy\u1EC3n. N\u0103m s\u1EE3i x\xEDch \u0111\xE3
+      \u0111\u1EE9t \u2014 n\u1EAFp h\u1EA7m b\u1EBFp b\u1EADt m\u1EDF."
+    en: "The whole manor shakes. All five chains have snapped \u2014 the kitchen
+      hatch bursts open."
+  - key: cycle.choose
+    text: "Con qu\u1EF7 ch\u1EDD c\xE2u tr\u1EA3 l\u1EDDi"
+    en: The demon awaits your answer
+  - key: cycle.choice_refuse
+    text: "T\u1EEB ch\u1ED1i. Kh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i."
+    en: Refuse. No one gets left behind.
+  - key: cycle.choice_accept
+    text: "Nh\u1EADn l\u1EDDi. \u0110\u1ED5i l\u1EA5y Julian."
+    en: Accept. For Julian.
+  - key: cycle.master_accept
+    text: "B\u1EA1n \u0111\u01B0a tay ra. N\u0103m \u0111\u1ED1m s\xE1ng l\xF9i v\xE0o
+      b\xF3ng t\u1ED1i v\xE0 t\u1EAFt d\u1EA7n."
+    en: You reach out your hand. The five little lights back away into the dark and
+      fade.
+  - key: cycle.smash_hint
+    text: "N\u0103m k\u1EF7 v\u1EADt \u0111\xE3 n\u1EB1m tr\xEAn b\u1EC7 \u0111\xE1.
+      \u0110\u1EADp v\u1EE1 C\u1ED5 V\u1EADt!"
+    en: All five relics rest on the stone dais. Smash the Artifact!
+  - key: cycle.smash
+    text: "[E] \u0110\u1EADp v\u1EE1 C\u1ED5 V\u1EADt"
+    en: '[E] Smash the Artifact'
+  - key: cycle.shell_line
+    text: "Gi\u1EEF l\u1EA5y, nghe ti\u1EBFng bi\u1EC3n thay b\u1ECDn em."
+    en: Keep it. Listen to the sea for us.
+  - key: cycle.free.1
+    text: "B\u1EA1n b\u1EADt d\u1EADy tr\xEAn chi\u1EBFc gi\u01B0\u1EDDng \u1EDF
+      Nh\xE0 Hale. N\u1EAFng s\u1EDBm. Cu\u1ED1n l\u1ECBch v\xE0 nh\u1EEFng v\u1EA1ch
+      kh\u1EAFc \u0111\xE3 bi\u1EBFn m\u1EA5t."
+    en: You jolt awake in the bed at Hale House. Early sunlight. The calendar and
+      the tally marks are gone.
+  - key: cycle.free.2
+    text: "\u0110i\u1EC7n tho\u1EA1i hi\u1EC7n \u0111\xFAng ng\xE0y b\u1EA1n t\u1EDBi
+      n\u01A1i. Ch\u1EC9 l\xE0\u2026 m\u1ED9t gi\u1EA5c m\u01A1?"
+    en: "Your phone shows the day you arrived. Was it\u2026 only a dream?"
+  - key: cycle.free.3
+    text: "Ra t\u1EDBi c\u1ED5ng, xe n\u1ED5 m\xE1y, s\u01B0\u01A1ng \u0111\xE3 tan.
+      Tr\xEAn k\xEDnh sau m\u1EDD h\u01A1i s\u01B0\u01A1ng, n\u0103m d\u1EA5u tay
+      tr\u1EBB con l\u1EA7n l\u01B0\u1EE3t hi\u1EC7n l\xEAn; d\u1EA5u tay nh\u1ECF
+      nh\u1EA5t v\u1EABy v\u1EABy. N\u0103m \u0111\u1ED1m s\xE1ng bay l\xEAn t\u1EEB
+      b\u1EADc th\u1EC1m Nh\xE0 Hale. Ti\u1EBFng Henry: \u201CC\u1EA3m \u01A1n anh/ch\u1ECB.\u201D"
+    en: "At the gate the car starts and the fog has lifted. On the misted rear window,
+      five small handprints appear one by one; the smallest one waves. Five little
+      lights rise from the steps of Hale House. Henry's voice: \u201CThank you.\u201D"
+  - key: cycle.free.4
+    text: "Trong t\xFAi \xE1o: chi\u1EBFc v\u1ECF \u1ED1c. \xC1p v\xE0o tai, nghe
+      ti\u1EBFng bi\u1EC3n."
+    en: 'In your pocket: the seashell. You hold it to your ear and hear the sea.'
+  - key: end.v10.free.title
+    text: "K\u1EBET SI\xCAU THO\xC1T"
+    en: "ENDING \u2014 SET FREE"
+  - key: end.v10.free.body
+    text: "N\u0103m \u0111\u1EE9a tr\u1EBB ch\u1EBFt v\xEC c\u1ED1 c\u1EE9u nhau,
+      v\xE0 l\u1EA7n n\xE0y c\xF3 ng\u01B0\u1EDDi \u0111\xE3 g\u1ECDi \u0111\xFAng
+      t\xEAn c\xE1c em.\nKh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i."
+    en: 'Five children died trying to save each other, and this time someone called
+      them by their right names.
+
+      No one gets left behind.'
+  - key: end.v10.lost.title
+    text: "H\u1EBET N\u0102M NG\xC0Y"
+    en: THE FIVE DAYS ARE OVER
+  - key: end.v10.lost.body
+    text: "Kh\xF4ng c\xF2n ai k\xE9o b\u1EA1n v\u1EC1 gi\u01B0\u1EDDng. Con qu\u1EF7
+      \u0111\u1EE9ng cu\u1ED1i gi\u01B0\u1EDDng. N\u0103m \u0111\u1ED1m s\xE1ng run
+      r\u1EA9y quanh b\u1EA1n; ngo\xE0i c\u1EEDa, ch\xF9m ch\xECa kh\xF3a c\u1EE7a
+      B\xE0 Peake l\u1EA1ch c\u1EA1ch.\nNh\u1EEFng g\xEC b\u1EA1n \u0111\xE3 bi\u1EBFt
+      v\u1EABn \u1EDF l\u1EA1i trong ng\xF4i nh\xE0."
+    en: 'No one drags you back to bed anymore. The demon stands at its foot. Five
+      little lights tremble around you; outside the door, Mrs. Peake''s keys rattle.
+
+      What
+      you learned stays behind in the house.'
+  - key: end.v10.master.title
+    text: "K\u1EBET T\xC2N CH\u1EE6 NH\xC2N"
+    en: "ENDING \u2014 THE NEW MASTER"
+  - key: end.v10.master.body
+    text: "B\u1EA1n thay con qu\u1EF7 l\xE0m ch\u1EE7 n\u01A1i n\xE0y; n\u0103m em
+      v\xE0 B\xE0 Peake b\u1ECB tr\xF3i ch\u1EB7t h\u01A1n bao gi\u1EDD h\u1EBFt.\nV\xE0i
+      th\xE1ng sau, m\u1ED9t chi\u1EBFc xe d\u1EEBng tr\u01B0\u1EDBc c\u1ED5ng. \u201CV\xE0o
+      \u0111i\u2026 nh\xE0 \u0111ang \u0111\u1EE3i.\u201D"
+    en: "You take the demon's place as master here; the five children and Mrs. Peake
+      are bound tighter than ever.\nA few months later, a car stops at the gate.
+      \u201CCome in\u2026 the house is waiting.\u201D"
+  - key: ach.v10_no_one_left.title
+    text: "Kh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i"
+    en: No One Left Behind
+  - key: ach.v10_no_one_left.desc
+    text: "\u0110\u1EA1t K\u1EBFt Si\xEAu Tho\xE1t."
+    en: Reach the Set Free ending.
+  - key: ach.v10_new_master.title
+    text: "T\xE2n Ch\u1EE7 Nh\xE2n"
+    en: The New Master
+  - key: ach.v10_new_master.desc
+    text: "Nh\u1EADn l\u1EDDi con qu\u1EF7."
+    en: Accept the demon's offer.
+  - key: v10note.julian.title
+    text: "Ghi ch\xFA c\u1EE7a Julian"
+    en: Julian's note
+  - key: v10note.julian.body
+    text: "Tr\u1EDDi t\u1ED1i th\xEC \u0111\u1EEBng ra ngo\xE0i. Ng\u1EE7 \u1EDF
+      \u0111\xE2y. C\xE1i gi\u01B0\u1EDDng n\xE0y an to\xE0n.\nC\xE1c em kh\xF4ng
+      x\u1EA5u. G\u1ECDi \u0111\xFAng t\xEAn c\xE1c em.\n\u2014 J."
+    en: "Don't go outside after dark. Sleep here. This bed is safe.\nThe children
+      aren't evil. Call them by their right names.\n\u2014 J."
+  - key: v10note.newhome.title
+    text: "B\u1EE9c v\u1EBD \"Nh\xE0 m\u1EDBi 1924\""
+    en: 'Drawing: "New Home 1924"'
+  - key: v10note.newhome.body
+    text: "N\u0103m h\xECnh ng\u01B0\u1EDDi que n\u1EAFm tay nhau tr\u01B0\u1EDBc
+      m\u1ED9t ng\xF4i nh\xE0 l\u1EDBn. G\xF3c tranh c\xF3 s\u1ED1 1924 t\xF4 \u0111i
+      t\xF4 l\u1EA1i.\nD\xF2ng ch\u1EEF tr\u1EBB con: Kh\xF4ng ai b\u1ECB b\u1ECF
+      l\u1EA1i."
+    en: 'Five stick figures holding hands in front of a big house. In the corner,
+      the number 1924 traced over and over.
+
+      In a child''s hand: No one gets
+      left behind.'
+  - key: v10note.shed.title
+    text: "B\u1EA3ng kho d\u1EE5ng c\u1EE5"
+    en: Tool shed board
+  - key: v10note.shed.body
+    text: "D\u1EA7u h\u1ECFa \u2014 k\u1EC7 d\u01B0\u1EDBi. Chai \u2014 \u0111\u1EC3
+      \u1EDF th\xF9ng c\u1EA1nh gi\u1EBFng. X\xE0 beng tr\u1EA3 l\u1EA1i m\xF3c sau
+      khi d\xF9ng!\n\u2014 T. Hale, 1923"
+    en: "Kerosene \u2014 bottom shelf. Bottles \u2014 crate by the well. Crowbar
+      back on the hook after use!\n\u2014 T. Hale, 1923"
+  - key: v10.ollie.clue0.where
+    text: "Mrs. Peake's diary, 18/12 \u2014 kitchen drawer"
+    en: "Mrs. Peake's diary, 18/12 \u2014 kitchen drawer"
+  - key: v10.ollie.clue0.reveals
+    text: Ollie dived into the tank for Annie's doll; Lord Blackwood shut the lid.
+    en: Ollie dived into the tank for Annie's doll; Lord Blackwood shut the lid.
+  - key: v10.ollie.clue1.where
+    text: "Small scratches inside the tank lid \u2014 Kitchen"
+    en: "Small scratches inside the tank lid \u2014 Kitchen"
+  - key: v10.ollie.clue1.reveals
+    text: The boy tried to push the lid open.
+    en: The boy tried to push the lid open.
+  - key: v10.ollie.clue2.where
+    text: "Ollie's suitcase \u2014 Entrance Hall coat cupboard"
+    en: "Ollie's suitcase \u2014 Entrance Hall coat cupboard"
+  - key: v10.ollie.clue2.reveals
+    text: 'A photo of his mother and a pouch of earth from her grave: "Mum, I''m
+      getting a new home."'
+    en: 'A photo of his mother and a pouch of earth from her grave: "Mum, I''m getting
+      a new home."'
+  - key: v10.ollie.clue3.where
+    text: "St. Agnes adoption ledger \u2014 Study safe (code 1924)"
+    en: "St. Agnes adoption ledger \u2014 Study safe (code 1924)"
+  - key: v10.ollie.clue3.reveals
+    text: The real names and birth seasons of all five children.
+    en: The real names and birth seasons of all five children.
+  - key: v10.ollie.dream
+    text: Under dark water, clutching the doll, the tank lid slams shut above your
+      head.
+    en: Under dark water, clutching the doll, the tank lid slams shut above your
+      head.
+  - key: v10.ollie.relic
+    text: Small wooden boat
+    en: Small wooden boat
+  - key: v10.ollie.relic_note
+    text: Only by day does the water drop low enough to reach the bottom.
+    en: Only by day does the water drop low enough to reach the bottom.
+  - key: v10.ollie.counter
+    text: Pouch of earth from his mother's grave
+    en: Pouch of earth from his mother's grave
+  - key: v10.ollie.wish_item
+    text: Ollie's drawing (brother, sister and the doll)
+    en: Ollie's drawing (brother, sister and the doll)
+  - key: v10.ollie.final
+    text: pours water to drown the demon's footsteps
+    en: pours water to drown the demon's footsteps
+  - key: v10.ollie.line0
+    text: "L\u1EA1nh qu\xE1\u2026 n\u1EAFp b\u1EC3 n\u1EB7ng l\u1EAFm\u2026"
+    en: "So cold\u2026 the lid's so heavy\u2026"
+  - key: v10.ollie.line1
+    text: "Anh/ch\u1ECB bi\u1EBFt t\xEAn t\u1EDB \xE0? Tr\u1ED1n \u0111i, b\xE0 \u1EA5y
+      t\u1EDBi \u0111\u1EA5y!"
+    en: "You know my name? Hide \u2014 she's coming!"
+  - key: v10.ollie.line2
+    text: "Thuy\u1EC1n c\u1EE7a t\u1EDB\u2026 C\u1EA3m \u01A1n anh/ch\u1ECB."
+    en: "My boat\u2026 Thank you."
+  - key: v10.ollie.line3
+    text: "Annie c\xF3 bi\u1EBFt t\u1EDB l\u1EA5y \u0111\u01B0\u1EE3c b\xFAp b\xEA
+      cho em \u1EA5y kh\xF4ng?"
+    en: Does Annie know I got her doll back?
+  - key: v10.ollie.line4
+    text: "T\u1EDB nghe th\u1EA5y bi\u1EC3n r\u1ED3i."
+    en: I can hear the sea.
+  - key: v10.annie.clue0.where
+    text: "Mrs. Peake's diary, 19/12 \u2014 mailbox nailed to the oak"
+    en: "Mrs. Peake's diary, 19/12 \u2014 mailbox nailed to the oak"
+  - key: v10.annie.clue0.reveals
+    text: Annie ran for help to save Ollie; Mrs. Peake laid the doll back at the
+      oak's roots.
+    en: Annie ran for help to save Ollie; Mrs. Peake laid the doll back at the oak's
+      roots.
+  - key: v10.annie.clue1.where
+    text: "Rotten rope around the oak \u2014 west fog edge"
+    en: "Rotten rope around the oak \u2014 west fog edge"
+  - key: v10.annie.clue1.reveals
+    text: Where she was tied.
+    en: Where she was tied.
+  - key: v10.annie.clue2.where
+    text: "Sister Agnes's note tied to the swing \u2014 fog edge"
+    en: "Sister Agnes's note tied to the swing \u2014 fog edge"
+  - key: v10.annie.clue2.reveals
+    text: "\"When the bell rings it's suppertime, children \u2014 come home.\""
+    en: "\"When the bell rings it's suppertime, children \u2014 come home.\""
+  - key: v10.annie.clue3.where
+    text: "Small footprints heading into the woods \u2014 south fog edge"
+    en: "Small footprints heading into the woods \u2014 south fog edge"
+  - key: v10.annie.clue3.reveals
+    text: The path she ran on the night of 19/12.
+    en: The path she ran on the night of 19/12.
+  - key: v10.annie.dream
+    text: Running through snowy woods, calling for someone to save Ollie. The supper
+      bell rings from the house, and you can't go home.
+    en: Running through snowy woods, calling for someone to save Ollie. The supper
+      bell rings from the house, and you can't go home.
+  - key: v10.annie.relic
+    text: Rag doll
+    en: Rag doll
+  - key: v10.annie.relic_note
+    text: Only by day does the fog draw back far enough to reach the oak safely.
+    en: Only by day does the fog draw back far enough to reach the oak safely.
+  - key: v10.annie.counter
+    text: Silver supper bell
+    en: Silver supper bell
+  - key: v10.annie.wish_item
+    text: Annie's wildflower wreath
+    en: Annie's wildflower wreath
+  - key: v10.annie.final
+    text: roots burst up and coil around the demon's legs
+    en: roots burst up and coil around the demon's legs
+  - key: v10.annie.line0
+    text: "\u2026t\xE1m\u2026 ch\xEDn\u2026 m\u01B0\u1EDDi\u2026 (kh\xF3c)"
+    en: "\u2026eight\u2026 nine\u2026 ten\u2026 (crying)"
+  - key: v10.annie.line1
+    text: "Anh/ch\u1ECB ch\u1EA1y v\u1EC1 \u0111i! Em \u0111\u1EBFm ch\u1EADm th\xF4i,
+      n\xF3 t\u1EDBi b\xE2y gi\u1EDD!"
+    en: "Run back! I'll count slow \u2014 it's coming!"
+  - key: v10.annie.line2
+    text: "B\xFAp b\xEA c\u1EE7a em! Anh Ollie l\u1EA5y cho em \u0111\u1EA5y."
+    en: My doll! Ollie got it for me.
+  - key: v10.annie.line3
+    text: "Em mu\u1ED1n c\u1EA3m \u01A1n ch\u1ECB Rosie\u2026 ch\u1ECB \u1EA5y mang
+      \u0111\xE8n \u0111i t\xECm em."
+    en: "I want to thank Rosie\u2026 she brought a lamp to find me."
+  - key: v10.annie.line4
+    text: "Gi\u1EDD c\u01A1m r\u1ED3i. M\xECnh v\u1EC1 th\xF4i."
+    en: It's suppertime. Let's go home.
+  - key: v10.rosie.clue0.where
+    text: "Mrs. Peake's diary, 20/12 \u2014 tool shed"
+    en: "Mrs. Peake's diary, 20/12 \u2014 tool shed"
+  - key: v10.rosie.clue0.reveals
+    text: Rosie took a lamp and a blanket to the woods for Annie; they burned her.
+      She begged for water.
+    en: Rosie took a lamp and a blanket to the woods for Annie; they burned her.
+      She begged for water.
+  - key: v10.rosie.clue1.where
+    text: "Ash heap and charred stake \u2014 behind Hale House"
+    en: "Ash heap and charred stake \u2014 behind Hale House"
+  - key: v10.rosie.clue1.reveals
+    text: Where she died.
+    en: Where she died.
+  - key: v10.rosie.clue2.where
+    text: "Charcoal drawing on the well \u2014 middle of the yard"
+    en: "Charcoal drawing on the well \u2014 middle of the yard"
+  - key: v10.rosie.clue2.reveals
+    text: A little girl standing in the rain, smiling. "Rosie loves rain."
+    en: A little girl standing in the rain, smiling. "Rosie loves rain."
+  - key: v10.rosie.clue3.where
+    text: "The broken lantern \u2014 ash heap"
+    en: "The broken lantern \u2014 ash heap"
+  - key: v10.rosie.clue3.reveals
+    text: 'At night it glows faintly by itself: where her soul returns.'
+    en: 'At night it glows faintly by itself: where her soul returns.'
+  - key: v10.rosie.dream
+    text: "Tied to the pyre, flames licking your feet. You beg for water. The rain
+      comes \u2014 too late."
+    en: "Tied to the pyre, flames licking your feet. You beg for water. The rain
+      comes \u2014 too late."
+  - key: v10.rosie.relic
+    text: Scorched red ribbon
+    en: Scorched red ribbon
+  - key: v10.rosie.relic_note
+    text: 
+    en: 
+  - key: v10.rosie.counter
+    text: Well water (in a bottle)
+    en: Well water (in a bottle)
+  - key: v10.rosie.wish_item
+    text: Wool blanket Rosie hid
+    en: Wool blanket Rosie hid
+  - key: v10.rosie.final
+    text: raises a ring of fire across the demon's path
+    en: raises a ring of fire across the demon's path
+  - key: v10.rosie.line0
+    text: "N\xF3ng qu\xE1\u2026 ai c\xF3 n\u01B0\u1EDBc kh\xF4ng\u2026"
+    en: "It's so hot\u2026 does anyone have water\u2026"
+  - key: v10.rosie.line1
+    text: "\u0110\u1EEBng b\u1EADt \u0111\xE8n ngo\xE0i n\xE0y\u2026 n\xF3 th\u1EA5y
+      \u0111\u1EA5y!"
+    en: "Don't use a light out here\u2026 it can see it!"
+  - key: v10.rosie.line2
+    text: "Ruy b\u0103ng c\u1EE7a t\u1EDB\u2026 \u0111\xE8n s\xE1ng l\u1EA1i r\u1ED3i."
+    en: "My ribbon\u2026 the lamp's lit again."
+  - key: v10.rosie.line3
+    text: "Toby s\u1EE3 l\u1EA1nh l\u1EAFm. T\u1EDB gi\u1EA5u t\u1EA5m ch\u0103n
+      trong kho\u2026"
+    en: "Toby gets so cold. I hid a blanket in the shed\u2026"
+  - key: v10.rosie.line4
+    text: "\u1EA4m r\u1ED3i."
+    en: Warm now.
+  - key: v10.toby.clue0.where
+    text: "Mrs. Peake's diary, 21/12 \u2014 Hale House cellar"
+    en: "Mrs. Peake's diary, 21/12 \u2014 Hale House cellar"
+  - key: v10.toby.clue0.reveals
+    text: Toby dug a way out for himself and Henry; the tunnel collapsed.
+    en: Toby dug a way out for himself and Henry; the tunnel collapsed.
+  - key: v10.toby.clue1.where
+    text: "Broken wooden toy shovel \u2014 collapsed section"
+    en: "Broken wooden toy shovel \u2014 collapsed section"
+  - key: v10.toby.clue1.reveals
+    text: He dug with this.
+    en: He dug with this.
+  - key: v10.toby.clue2.where
+    text: "St. Agnes lullaby sheet music \u2014 Room of Eight"
+    en: "St. Agnes lullaby sheet music \u2014 Room of Eight"
+  - key: v10.toby.clue2.reveals
+    text: '"Every night Sister opened the music box, and only then would Toby sleep."'
+    en: '"Every night Sister opened the music box, and only then would Toby sleep."'
+  - key: v10.toby.clue3.where
+    text: "Chalk drawing on the wall \u2014 collapsed section"
+    en: "Chalk drawing on the wall \u2014 collapsed section"
+  - key: v10.toby.clue3.reveals
+    text: 'Two boys holding hands, walking into the light: "Toby + Henry."'
+    en: 'Two boys holding hands, walking into the light: "Toby + Henry."'
+  - key: v10.toby.dream
+    text: Digging, digging. Earth pours down. Darkness. Far away, a music box.
+    en: Digging, digging. Earth pours down. Darkness. Far away, a music box.
+  - key: v10.toby.relic
+    text: Clay marble
+    en: Clay marble
+  - key: v10.toby.relic_note
+    text: 
+    en: 
+  - key: v10.toby.counter
+    text: The orphanage's wooden music box
+    en: The orphanage's wooden music box
+  - key: v10.toby.wish_item
+    text: Toby's chalk map of the tunnel on a plank
+    en: Toby's chalk map of the tunnel on a plank
+  - key: v10.toby.final
+    text: makes the ground cave in beneath the demon
+    en: makes the ground cave in beneath the demon
+  - key: v10.toby.line0
+    text: "\u0110\u1EEBng \u0111i\u2026 \u0111\u1EEBng \u0111\u1EC3 t\u1EDB m\u1ED9t
+      m\xECnh\u2026"
+    en: "Don't go\u2026 don't leave me alone\u2026"
+  - key: v10.toby.line1
+    text: "B\xE0i h\xE1t c\u1EE7a s\u01A1\u2026 anh/ch\u1ECB c\xF3 bi\u1EBFt kh\xF4ng?"
+    en: "Sister's song\u2026 do you know it?"
+  - key: v10.toby.line2
+    text: "Vi\xEAn bi\u2026 t\u1EDB gi\u1EEF m\xE3i \u0111\u1EA5y."
+    en: "My marble\u2026 I'll keep it forever."
+  - key: v10.toby.line3
+    text: "Anh Henry ph\u1EA3i bi\u1EBFt\u2026 l\u1ED1i ra \u0111\xE0o xong r\u1ED3i."
+    en: "Henry has to know\u2026 the way out is dug."
+  - key: v10.toby.line4
+    text: "Kh\xF4ng t\u1ED1i n\u1EEFa."
+    en: Not dark anymore.
+  - key: v10.henry.clue0.where
+    text: "Mrs. Peake's diary, 22/12 \u2014 Servants' Room"
+    en: "Mrs. Peake's diary, 22/12 \u2014 Servants' Room"
+  - key: v10.henry.clue0.reveals
+    text: Henry climbed into the clock to stop the ritual and died at midnight.
+    en: Henry climbed into the clock to stop the ritual and died at midnight.
+  - key: v10.henry.clue1.where
+    text: "Blood-stained gears inside the great clock \u2014 upstairs hallway"
+    en: "Blood-stained gears inside the great clock \u2014 upstairs hallway"
+  - key: v10.henry.clue1.reveals
+    text: Where he died.
+    en: Where he died.
+  - key: v10.henry.clue2.where
+    text: "Sister Agnes's note \u2014 Children's Room"
+    en: "Sister Agnes's note \u2014 Children's Room"
+  - key: v10.henry.clue2.reveals
+    text: '"Henry is afraid of the dark. Leave him a candle every night."'
+    en: '"Henry is afraid of the dark. Leave him a candle every night."'
+  - key: v10.henry.clue3.where
+    text: "Henry's notebook of gear drawings \u2014 Library"
+    en: "Henry's notebook of gear drawings \u2014 Library"
+  - key: v10.henry.clue3.reveals
+    text: '"If the clock doesn''t strike twelve, the ritual fails." (hidden writing)'
+    en: '"If the clock doesn''t strike twelve, the ritual fails." (hidden writing)'
+  - key: v10.henry.dream
+    text: Inside the clock, the gears close in. You count the chimes, calling each
+      of the little ones by name.
+    en: Inside the clock, the gears close in. You count the chimes, calling each
+      of the little ones by name.
+  - key: v10.henry.relic
+    text: Silver pocket watch
+    en: Silver pocket watch
+  - key: v10.henry.relic_note
+    text: Only by day, when the pendulum stands still, can it be pulled free.
+    en: Only by day, when the pendulum stands still, can it be pulled free.
+  - key: v10.henry.counter
+    text: Sister Agnes's candle
+    en: Sister Agnes's candle
+  - key: v10.henry.wish_item
+    text: Seashell
+    en: Seashell
+  - key: v10.henry.final
+    text: holds time still, slowing the demon as if in a dream
+    en: holds time still, slowing the demon as if in a dream
+  - key: v10.henry.line0
+    text: "S\u1EAFp m\u01B0\u1EDDi hai gi\u1EDD\u2026 s\u1EAFp r\u1ED3i\u2026"
+    en: "Almost midnight\u2026 almost\u2026"
+  - key: v10.henry.line1
+    text: "Chu\xF4ng s\u1EAFp \u0111i\u1EC3m. B\xE0 Peake s\u1EBD l\xEAn \u0111\xE2y.
+      Tr\u1ED1n \u0111i!"
+    en: The clock's about to strike. Mrs. Peake will come up. Hide!
+  - key: v10.henry.line2
+    text: "\u0110\u1ED3ng h\u1ED3 c\u1EE7a b\u1ED1\u2026 n\xF3 ch\u1EA1y l\u1EA1i
+      r\u1ED3i."
+    en: "Father's watch\u2026 it's running again."
+  - key: v10.henry.line3
+    text: "T\u1EDB h\u1EE9a v\u1EDBi Ollie\u2026 c\u1EA3 nh\xF3m s\u1EBD ra bi\u1EC3n."
+    en: "I promised Ollie\u2026 we'd all go to the sea."
+  - key: v10.henry.line4
+    text: "Kh\xF4ng ai b\u1ECB b\u1ECF l\u1EA1i."
+    en: No one gets left behind.
+  - key: v10.demon.0
+    text: Why wake up? Stay here. He's sleeping here too.
+    en: Why wake up? Stay here. He's sleeping here too.
+  - key: v10.demon.1
+    text: Hey! I'm here! In the fog!
+    en: Hey! I'm here! In the fog!
+  - key: v10.demon.2
+    text: Another guest. I stopped counting long ago.
+    en: Another guest. I stopped counting long ago.
+  - key: v10.demon.3
+    text: Five children who died trying to save each other. How touching. How useless.
+    en: Five children who died trying to save each other. How touching. How useless.
+  - key: v10.demon.4
+    text: Stay and be master of this place. I'll give you Julian back.
+    en: Stay and be master of this place. I'll give you Julian back.
+  - key: v10.demon.5
+    text: "Then you will stay \u2014 my way."
+    en: "Then you will stay \u2014 my way."
+  - key: v10.demon.6
+    text: Five days. Just like him.
+    en: Five days. Just like him.
+  - key: v10.diary.0.title
+    text: "First page \u2014 12/1924"
+    en: "First page \u2014 12/1924"
+  - key: v10.diary.0.text
+    text: 'Today the master brought home five children from St. Agnes. Ollie, Annie,
+      Rosie, Toby, Henry. They drew a picture right away, "New Home", and wrote underneath:
+      No one gets left behind. I don''t understand why the master asked so closely
+      after each one''s birthday.'
+    en: 'Today the master brought home five children from St. Agnes. Ollie, Annie,
+      Rosie, Toby, Henry. They drew a picture right away, "New Home", and wrote underneath:
+      No one gets left behind. I don''t understand why the master asked so closely
+      after each one''s birthday.'
+  - key: v10.diary.1.title
+    text: 18/12
+    en: 18/12
+  - key: v10.diary.1.text
+    text: The master threw Annie's doll into the water tank. Ollie dived after it.
+      He shut the lid. I stood there. I just stood there.
+    en: The master threw Annie's doll into the water tank. Ollie dived after it.
+      He shut the lid. I stood there. I just stood there.
+  - key: v10.diary.2.title
+    text: 19/12
+    en: 19/12
+  - key: v10.diary.2.text
+    text: Annie ran into the woods to find someone to save her brother. They tied
+      the little one to the old oak. This morning I laid her doll back at the roots.
+    en: Annie ran into the woods to find someone to save her brother. They tied the
+      little one to the old oak. This morning I laid her doll back at the roots.
+  - key: v10.diary.3.title
+    text: 20/12
+    en: 20/12
+  - key: v10.diary.3.text
+    text: Rosie took a lamp and a blanket to the woods for Annie. That night they
+      built a fire behind the builder's house. I heard the girl begging for water,
+      and then nothing.
+    en: Rosie took a lamp and a blanket to the woods for Annie. That night they built
+      a fire behind the builder's house. I heard the girl begging for water, and
+      then nothing.
+  - key: v10.diary.4.title
+    text: 21/12
+    en: 21/12
+  - key: v10.diary.4.text
+    text: Toby dug a way out under the ground for himself and Henry. Last night the
+      tunnel caved in. I heard a music box under the earth all night.
+    en: Toby dug a way out under the ground for himself and Henry. Last night the
+      tunnel caved in. I heard a music box under the earth all night.
+  - key: v10.diary.5.title
+    text: 22/12
+    en: 22/12
+  - key: v10.diary.5.text
+    text: Henry climbed inside the great clock. He said if the clock didn't strike
+      twelve, the ritual would fail. The clock still struck.
+    en: Henry climbed inside the great clock. He said if the clock didn't strike
+      twelve, the ritual would fail. The clock still struck.
+  - key: v10.diary.6.title
+    text: 23/12
+    en: 23/12
+  - key: v10.diary.6.text
+    text: 'I am going to burn his book. If anyone reads these lines: they are not
+      evil. They are only waiting for someone to call them by their right names.'
+    en: 'I am going to burn his book. If anyone reads these lines: they are not evil.
+      They are only waiting for someone to call them by their right names.'
+  - key: v10.pickup.0.evelyn
+    text: Batteries. Have to keep the light on.
+    en: Batteries. Have to keep the light on.
+  - key: v10.pickup.0.alex
+    text: Batteries. The light lives a bit longer.
+    en: Batteries. The light lives a bit longer.
+  - key: v10.pickup.1.evelyn
+    text: Julian's lamp. Out of oil.
+    en: Julian's lamp. Out of oil.
+  - key: v10.pickup.1.alex
+    text: His lamp. Need to find oil.
+    en: His lamp. Need to find oil.
+  - key: v10.pickup.2.evelyn
+    text: Kerosene. Enough for the storm lantern.
+    en: Kerosene. Enough for the storm lantern.
+  - key: v10.pickup.2.alex
+    text: Oil can. Okay, we have fire.
+    en: Oil can. Okay, we have fire.
+  - key: v10.pickup.3.evelyn
+    text: This could pry boards loose.
+    en: This could pry boards loose.
+  - key: v10.pickup.3.alex
+    text: Crowbar. Chat says take it, just in case.
+    en: Crowbar. Chat says take it, just in case.
+  - key: v10.pickup.4.evelyn
+    text: "Earth\u2026 the boy carried soil from his mother's grave."
+    en: "Earth\u2026 the boy carried soil from his mother's grave."
+  - key: v10.pickup.4.alex
+    text: "Who keeps dirt in a suitcase\u2026"
+    en: "Who keeps dirt in a suitcase\u2026"
+  - key: v10.pickup.5.evelyn
+    text: The orphanage supper bell.
+    en: The orphanage supper bell.
+  - key: v10.pickup.5.alex
+    text: Tiny bell. The sound gives me chills.
+    en: Tiny bell. The sound gives me chills.
+  - key: v10.pickup.6.evelyn
+    text: An empty bottle. It could hold water.
+    en: An empty bottle. It could hold water.
+  - key: v10.pickup.6.alex
+    text: Empty bottle. For well water.
+    en: Empty bottle. For well water.
+  - key: v10.pickup.7.evelyn
+    text: A child's music box.
+    en: A child's music box.
+  - key: v10.pickup.7.alex
+    text: Music box. Don't you start playing by yourself.
+    en: Music box. Don't you start playing by yourself.
+  - key: v10.pickup.8.evelyn
+    text: Even a little light helps.
+    en: Even a little light helps.
+  - key: v10.pickup.8.alex
+    text: Candle. For when the flashlight dies.
+    en: Candle. For when the flashlight dies.
+  - key: v10.pickup.9.evelyn
+    text: "A wooden boat\u2026 carved with an O."
+    en: "A wooden boat\u2026 carved with an O."
+  - key: v10.pickup.9.alex
+    text: Toy boat. Still wet.
+    en: Toy boat. Still wet.
+  - key: v10.pickup.10.evelyn
+    text: "Ice cold\u2026 as if it's been out in the snow."
+    en: "Ice cold\u2026 as if it's been out in the snow."
+  - key: v10.pickup.10.alex
+    text: A doll. Chat is genuinely freaking out.
+    en: A doll. Chat is genuinely freaking out.
+  - key: v10.pickup.11.evelyn
+    text: "A hair ribbon\u2026 half burned."
+    en: "A hair ribbon\u2026 half burned."
+  - key: v10.pickup.11.alex
+    text: Red ribbon. Still smells of smoke.
+    en: Red ribbon. Still smells of smoke.
+  - key: v10.pickup.12.evelyn
+    text: "A marble\u2026 he held it to the very end."
+    en: "A marble\u2026 he held it to the very end."
+  - key: v10.pickup.12.alex
+    text: A marble. That tiny hand is still gripping it.
+    en: A marble. That tiny hand is still gripping it.
+  - key: v10.pickup.13.evelyn
+    text: Stopped at twelve o'clock.
+    en: Stopped at twelve o'clock.
+  - key: v10.pickup.13.alex
+    text: Silver watch. The hands are frozen at 12.
+    en: Silver watch. The hands are frozen at 12.
+  - key: v10n.ollie.counter_fx
+    text: "V\u1EC7t \u0111\u1EA5t l\xE0m \u0111\u1ED1m s\xE1ng xanh lam r\xF5 h\u1EB3n.
+      C\xF3 ti\u1EBFng m\u1ED9t c\u1EADu b\xE9 kh\xF3c g\u1ECDi m\u1EB9. \u0110\u1ED1m
+      s\xE1ng \u0111\u1EE9ng y\xEAn \u2014 g\u1ECDi t\xEAn em \u0111i."
+    en: "The line of soil makes the blue light shine clear. A little boy sobs for
+      his mother. The light holds still \u2014 call his name."
+  - key: v10n.annie.counter_fx
+    text: "\"Gi\u1EDD c\u01A1m r\u1ED3i!\" Annie reo l\xEAn, \u0111\u1ED1m s\xE1ng
+      xanh l\xE1 bay v\u1EE5t v\u1EC1. S\u01B0\u01A1ng m\u1ECFng d\u1EA7n \u2014
+      con qu\u1EF7 m\u1EA5t d\u1EA5u b\u1EA1n."
+    en: "\"Suppertime!\" Annie squeals and her green light darts home. The fog thins
+      \u2014 the demon loses your trail."
+  - key: v10n.rosie.counter_fx
+    text: "L\u1EEDa quanh \u0111\u1ED1m s\xE1ng cam t\u1EAFt l\u1ECBm. C\xF3 ti\u1EBFng
+      em c\u01B0\u1EDDi kh\xFAc kh\xEDch nh\u01B0 \u0111\u1EE9ng d\u01B0\u1EDBi m\u01B0a.
+      \u0110\u1ED1m s\xE1ng \u0111\u1EE9ng y\xEAn ch\u1EDD."
+    en: The fire around the orange light dies out. A giggle, as if she's standing
+      in the rain. The light waits, still.
+  - key: v10n.toby.counter_fx
+    text: "Ti\u1EBFng h\u1ED9p nh\u1EA1c vang l\xEAn. Ti\u1EBFng kh\xF3c c\u1EE7a
+      Toby l\u1EB7ng d\u1EA7n; \u0111\u1ED1m s\xE1ng v\xE0ng \u0111\u1EA5t n\u1EB1m
+      y\xEAn nghe t\u1EDBi h\u1EBFt b\xE0i."
+    en: The music box plays. Toby's crying fades; the earthy little light lies still,
+      listening until the song ends.
+  - key: v10n.henry.counter_fx
+    text: "Tr\u01B0\u1EDBc ng\u1ECDn n\u1EBFn, \u0111\u1ED1m s\xE1ng b\u1EA1c th\xF4i
+      nh\u1EA5p nh\xE1y. Em s\xE1ng \u0111\u1EC1u v\xE0 \u0111\u1EE9ng y\xEAn."
+    en: Before the candle, the silver light stops flickering. It glows steady and
+      holds still.
+  - key: v10n.ollie.wish_deliver
+    text: "B\u1EA1n \u0111\u1EC3 b\u1EE9c v\u1EBD v\xE0o h\u1ED1c c\xE2y s\u1ED3i
+      cho Annie xem."
+    en: You leave the drawing in the oak hollow for Annie to see.
+  - key: v10n.annie.wish_deliver
+    text: "B\u1EA1n \u0111\u1EB7t v\xF2ng hoa d\u1EA1i l\xEAn chi\u1EBFc \u0111\xE8n
+      l\u1ED3ng c\u1EE7a Rosie."
+    en: You lay the wildflower wreath on Rosie's lantern.
+  - key: v10n.rosie.wish_deliver
+    text: "B\u1EA1n \u0111\u1EAFp t\u1EA5m ch\u0103n len cho Toby. \u0110\u01B0\u1EDDng
+      h\u1EA7m b\u1ED7ng b\u1EDBt l\u1EA1nh."
+    en: You tuck the wool blanket around Toby. The tunnel feels less cold.
+  - key: v10n.toby.wish_deliver
+    text: "B\u1EA1n d\u1EF1ng t\u1EA5m v\xE1n b\u1EA3n \u0111\u1ED3 c\u1EA1nh chi\u1EBFc
+      \u0111\u1ED3ng h\u1ED3 l\u1EDBn cho Henry."
+    en: You lean the chalk map against the great clock for Henry.
+  - key: v10n.henry.wish_deliver
+    text: "B\u1EA1n \u0111\u01B0a v\u1ECF \u1ED1c cho Ollie. Em \xE1p n\xF3 v\xE0o
+      tai, l\u1EAFng nghe ti\u1EBFng s\xF3ng."
+    en: You give Ollie the seashell. He holds it to his ear and listens to the waves.
+  - key: v11.free.julian
+    text: "R\u1ED3i m\u1ED9t d\u1EA5u tay ng\u01B0\u1EDDi l\u1EDBn hi\u1EC7n c\u1EA1nh
+      n\u0103m d\u1EA5u tay nh\u1ECF. Julian."
+    en: Then an adult's handprint appears beside the five small ones. Julian.
+  - key: v11.free.peake
+    text: "\u1EDE c\u1EEDa dinh th\u1EF1, B\xE0 Peake \u2014 m\u1EAFt \u0111\xE3
+      trong l\u1EA1i \u2014 c\xFAi \u0111\u1EA7u r\u1ED3i tan v\xE0o n\u1EAFng."
+    en: "At the manor door, Mrs. Peake \u2014 her eyes clear again \u2014 bows her
+      head and fades into the sunlight."
+  - key: v11n.warn.peake
+    text: "B\xE0 \u1EA5y t\u1EDBi! Tr\u1ED1n \u0111i!"
+    en: She's coming! Hide!
+  - key: v11n.warn.demon
+    text: "N\xF3 t\u1EDBi! T\u1EAFt \u0111\xE8n \u0111i!"
+    en: It's coming! Turn off your light!
+  - key: v11n.warn.ollie.peake
+    text: "(ti\u1EBFng g\xF5 ly lanh canh) Ollie: B\xE0 \u1EA5y t\u1EDBi \u0111\u1EA5y!
+      Tr\u1ED1n \u0111i!"
+    en: '(a glass taps, clink-clink) Ollie: She''s coming! Hide!'
+  - key: v11n.warn.henry.peake
+    text: "Henry: B\xE0 Peake s\u1EAFp l\xEAn \u0111\xE2y. Tr\u1ED1n \u0111i!"
+    en: 'Henry: Mrs. Peake is coming up. Hide!'
+  - key: v11n.warn.toby.peake
+    text: "Toby (th\xEC th\xE0o): Ti\u1EBFng ch\xECa kh\xF3a\u2026 tr\u1ED1n \u0111i\u2026
+      \u0111\u1EEBng b\u1ECF t\u1EDB\u2026"
+    en: "Toby (whispering): Keys\u2026 hide\u2026 don't leave me\u2026"
+  - key: v11n.warn.rosie.demon
+    text: "Rosie: \u0110\u1EEBng b\u1EADt \u0111\xE8n ngo\xE0i n\xE0y\u2026 n\xF3
+      th\u1EA5y \u0111\u1EA5y!"
+    en: "Rosie: Don't use a light out here\u2026 it can see it!"
+  - key: v11n.demon_lost
+    text: "Ti\u1EBFng c\xE0nh g\xE3y xa d\u1EA7n. N\xF3 \u0111\xE3 m\u1EA5t d\u1EA5u
+      b\u1EA1n."
+    en: The snapping branches fade away. It has lost you.
+  - key: v11n.peake_called
+    text: "N\u0103m \u0111\u1ED1m s\xE1ng c\xF9ng g\u1ECDi: \u201CB\xE0 Peake, kh\xF4ng
+      ai b\u1ECB b\u1ECF l\u1EA1i.\u201D"
+    en: "Five little lights call out together: \u201CMrs. Peake, no one gets left
+      behind.\u201D"
+  - key: v11n.peake_name
+    text: "B\xE0 Peake"
+    en: Mrs. Peake
+  - key: v11n.peake_blocks
+    text: "Sau l\u01B0ng b\u1EA1n, B\xE0 Peake \u0111\u1EE9ng ch\u1EAFn c\u1EEDa
+      S\u1EA3nh T\u1EBF. L\u1EA7n n\xE0y b\xE0 kh\xF4ng l\xF9i b\u01B0\u1EDBc."
+    en: Behind you, Mrs. Peake bars the Ritual Hall door. This time she does not
+      step aside.
+  - key: v11.peake.0
+    text: "Gi\u1EDD \u0111i ng\u1EE7 r\u1ED3i. Ai c\xF2n th\u1EE9c?"
+    en: It's bedtime. Who's still awake?
+  - key: v11.peake.1
+    text: "Ollie\u2026 Annie\u2026 Rosie\u2026 Toby\u2026 Henry\u2026 \u0111\u1EE7
+      c\u1EA3 ch\u01B0a?"
+    en: "Ollie\u2026 Annie\u2026 Rosie\u2026 Toby\u2026 Henry\u2026 are we all here?"
+  - key: v11.peake.2
+    text: "\u0110\u1EEBng ch\u1EA1y trong nh\xE0."
+    en: No running in the house.
+  - key: v11.peake.3
+    text: "\xD4ng ch\u1EE7 kh\xF4ng th\xEDch kh\xE1ch."
+    en: The master doesn't care for guests.
+  - key: v11.peake.4
+    text: "T\u1EAFt \u0111i\u2026 t\xF4i kh\xF4ng mu\u1ED1n nh\xECn\u2026"
+    en: "Put it out\u2026 I don't want to see\u2026"
+  - key: v11.peake.5
+    text: "M\u01B0\u1EDDi hai gi\u1EDD\u2026 l\u1EA1i m\u01B0\u1EDDi hai gi\u1EDD\u2026"
+    en: "Midnight\u2026 midnight again\u2026"
+  - key: v11.peake.6
+    text: "T\xF4i \u0111\xE3 \u0111\u1EE9ng \u0111\xF3. T\xF4i \u0111\xE3 \u0111\u1EE9ng
+      \u0111\xF3."
+    en: I stood there. I just stood there.
+  - key: v11.peake.7
+    text: "C\xE1c con\u2026 c\xE1c con v\u1EABn g\u1ECDi ta sao?"
+    en: "Children\u2026 you still call my name?"
+  - key: ach.v11_called_name.title
+    text: "G\u1ECDi \u0111\xFAng t\xEAn"
+    en: By Their Right Name
+  - key: ach.v11_called_name.desc
+    text: "\u0110\u01B0a m\u1ED9t em l\xEAn giai \u0111o\u1EA1n 2."
+    en: Bring a child to stage 2.
+  - key: ach.v11_free_ollie.title
+    text: Ollie
+    en: Ollie
+  - key: ach.v11_free_ollie.desc
+    text: "Gi\u1EA3i tr\xF3i Ollie."
+    en: Unbind Ollie.
+  - key: ach.v11_free_annie.title
+    text: Annie
+    en: Annie
+  - key: ach.v11_free_annie.desc
+    text: "Gi\u1EA3i tr\xF3i Annie."
+    en: Unbind Annie.
+  - key: ach.v11_free_rosie.title
+    text: Rosie
+    en: Rosie
+  - key: ach.v11_free_rosie.desc
+    text: "Gi\u1EA3i tr\xF3i Rosie."
+    en: Unbind Rosie.
+  - key: ach.v11_free_toby.title
+    text: Toby
+    en: Toby
+  - key: ach.v11_free_toby.desc
+    text: "Gi\u1EA3i tr\xF3i Toby."
+    en: Unbind Toby.
+  - key: ach.v11_free_henry.title
+    text: Henry
+    en: Henry
+  - key: ach.v11_free_henry.desc
+    text: "Gi\u1EA3i tr\xF3i Henry."
+    en: Unbind Henry.
+  - key: ach.v11_peake_free.title
+    text: "B\xE0 \u1EA5y c\u0169ng \u0111\u01B0\u1EE3c tha"
+    en: She Is Forgiven Too
+  - key: ach.v11_peake_free.desc
+    text: "K\u1EBFt Si\xEAu Tho\xE1t v\xE0 \u0111\u1ECDc \u0111\u1EE7 nh\u1EADt k\xFD
+      B\xE0 Peake."
+    en: Reach Set Free having read all of Mrs. Peake's diary.
+  - key: ach.v11_four_nights.title
+    text: "B\u1ED1n \u0111\xEAm"
+    en: Four Nights
+  - key: ach.v11_four_nights.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n tr\u01B0\u1EDBc h\u1EBFt \u0111\xEAm 4."
+    en: Break the curse by the end of night 4.
+  - key: v11.tape.prompt
+    text: '[E] Nghe: {0}'
+    en: '[E] Listen: {0}'
+  - key: v11.tape.count
+    text: "B\u0103ng c\u1EE7a Julian: \u0111\xE3 nghe {0}/{1}"
+    en: 'Julian''s tapes: {0}/{1} heard'
+  - key: v11.tape.0.title
+    text: "B\u0103ng 1 \u2014 tr\u1EA1i Nh\xE0 Hale"
+    en: "Tape 1 \u2014 Hale House camp"
+  - key: v11.tape.1.title
+    text: "B\u0103ng 2 \u2014 t\u1EE7 ch\xE9n Ph\xF2ng \u0102n"
+    en: "Tape 2 \u2014 dining room cupboard"
+  - key: v11.tape.2.title
+    text: "B\u0103ng 3 \u2014 x\xEDch \u0111u m\xE9p s\u01B0\u01A1ng"
+    en: "Tape 3 \u2014 swing at the fog's edge"
+  - key: v11.tape.3.title
+    text: "B\u0103ng 4 \u2014 kho d\u1EE5ng c\u1EE5"
+    en: "Tape 4 \u2014 tool shed"
+  - key: v11.tape.4.title
+    text: "B\u0103ng 5 \u2014 Th\u01B0 Vi\u1EC7n t\u1EA7ng 2"
+    en: "Tape 5 \u2014 second-floor library"
+  - key: v11.tape.5.title
+    text: "B\u0103ng 6 \u2014 h\u1EA7m Nh\xE0 Hale"
+    en: "Tape 6 \u2014 Hale House cellar"
+  - key: v11.tape.6.title
+    text: "B\u0103ng cu\u1ED1i \u2014 x\xE0 lim h\u1EA7m t\u1EBF"
+    en: "Last tape \u2014 ritual cellar cell"
+  - key: v11.tape.0.body
+    text: "(ti\u1EBFng r\xE8) Julian Vance, ng\xE0y \u0111\u1EA7u ti\xEAn. C\u1ED5ng
+      m\u1EDF s\u1EB5n, nh\u01B0 th\u1EC3 n\xF3 \u0111\u1EE3i m\xECnh. Ng\xF4i nh\xE0
+      b\xEAn kia \u0111\u01B0\u1EDDng c\xF2n nguy\xEAn gi\u01B0\u1EDDng c\u1EE7a
+      th\u1EE3 c\u1EA3. Tr\xEAn b\xE0n c\xF3 m\u1ED9t b\u1EE9c v\u1EBD b\xFAt ch\xEC:
+      n\u0103m \u0111\u1EE9a tr\u1EBB n\u1EAFm tay nhau tr\u01B0\u1EDBc dinh th\u1EF1,
+      g\xF3c gi\u1EA5y ghi \"Nh\xE0 m\u1EDBi 1924\". Ai \u0111\xF3 \u0111\xE3 t\xF4
+      \u0111i t\xF4 l\u1EA1i con s\u1ED1 \u1EA5y r\u1EA5t nhi\u1EC1u l\u1EA7n."
+    en: '(static) Julian Vance, day one. The gate was already open, as if it was
+      waiting for me. The house across the road still has the foreman''s bed. On
+      the table there''s a pencil drawing: five kids holding hands in front of the
+      manor, "New Home 1924" in the corner. Someone traced that number over and over.'
+  - key: v11.tape.1.body
+    text: "(n\xF3i r\u1EA5t kh\u1EBD) \u0110\xEAm th\u1EE9 hai. C\xF3 ti\u1EBFng
+      n\u01B0\u1EDBc nh\u1ECF gi\u1ECDt trong b\u1EBFp, nh\u01B0ng v\xF2i kh\xF4
+      cong. M\u1ED9t \u0111\u1ED1m s\xE1ng xanh \u0111\u1EADu tr\xEAn m\xE9p b\u1EC3
+      n\u01B0\u1EDBc. M\xECnh g\u1ECDi th\u1EED: \"Oliver?\"\u2026 N\xF3 s\xE1ng
+      b\u1EEBng l\xEAn. C\xF3 ti\u1EBFng m\u1ED9t c\u1EADu b\xE9: \"Anh bi\u1EBFt
+      t\xEAn em \xE0?\" R\u1ED3i ch\xECa kh\xF3a leng keng ngo\xE0i h\xE0nh lang
+      v\xE0 \u0111\u1ED1m s\xE1ng t\u1EAFt ng\u1EA5m."
+    en: "(whispering) Night two. Water dripping in the kitchen, but the taps are
+      dry. A small blue light sits on the edge of the water tank. I tried: \"Oliver?\"\u2026
+      It flared up. A boy's voice: \"You know my name?\" Then keys jingled in the
+      hallway and the light went dark."
+  - key: v11.tape.2.body
+    text: "M\xE9p s\u01B0\u01A1ng, ng\xE0y th\u1EE9 ba. M\xECnh \u0111\u1EB7t con
+      b\xFAp b\xEA l\u1EA1i v\xE0o h\u1ED1c c\xE2y s\u1ED3i. Ti\u1EBFng \u0111\u1EBFm
+      trong s\u01B0\u01A1ng \u2014 m\u1ED9t, hai, ba \u2014 ng\u1EEBng l\u1EA1i.
+      M\u1ED9t \u0111\u1ED1m s\xE1ng xanh l\xE1 b\xE9 x\xEDu \u0111\u1EADu l\xEAn
+      x\xEDch \u0111u, \u0111ung \u0111\u01B0a. M\xECnh ngh\u0129 con b\xE9 kh\xF4ng
+      d\u1ECDa m\xECnh. Con b\xE9 \u0111ang b\xE1o cho m\xECnh bi\u1EBFt th\u1EE9
+      kia \u0111ang t\u1EDBi."
+    en: "The fog's edge, day three. I put the doll back in the oak hollow. The counting
+      in the fog \u2014 one, two, three \u2014 stopped. A tiny green light settled
+      on the swing and rocked it. I don't think she's trying to scare me. She's warning
+      me something is coming."
+  - key: v11.tape.3.body
+    text: "(th\u1EDF g\u1EA5p) Kho d\u1EE5ng c\u1EE5. M\xECnh b\u1EADt \u0111\xE8n
+      pin ngo\xE0i s\xE2n v\xE0 n\xF3 quay l\u1EA1i ngay \u2014 cao l\u1EAFm, \u0111\u1EA7u
+      l\xE0 m\u1ED9t kho\u1EA3ng t\u1ED1i c\xF3 s\u1EEBng. M\xECnh t\u1EAFt \u0111\xE8n,
+      n\u1EB1m im sau \u0111\u1ED1ng chai. Gi\u1EDD m\xECnh hi\u1EC3u v\xEC sao Rosie
+      gh\xE9t \xE1nh s\xE1ng. Kh\xF4ng ph\u1EA3i v\xEC con b\xE9 s\u1EE3 l\u1EEDa.
+      M\xE0 v\xEC \xE1nh s\xE1ng g\u1ECDi n\xF3 t\u1EDBi."
+    en: "(breathing hard) The tool shed. I switched my flashlight on in the yard
+      and it turned straight toward me \u2014 so tall, its head a dark hollow with
+      horns. I killed the light and lay still behind the bottles. Now I get why Rosie
+      hates light. It's not that she fears fire. Light calls it."
+  - key: v11.tape.4.body
+    text: "Th\u01B0 vi\u1EC7n t\u1EA7ng hai. \u0110\u1ED3ng h\u1ED3 l\u1EDBn ngo\xE0i
+      h\xE0nh lang d\u1EEBng \u1EDF m\u01B0\u1EDDi hai gi\u1EDD \u2014 gi\u1EEFa
+      ban ng\xE0y. Trong cu\u1ED1n s\u1ED5 c\xF3 nh\u1EEFng h\xECnh b\xE1nh r\u0103ng
+      v\u1EBD r\u1EA5t k\u1EF9, v\xE0 m\u1ED9t d\xF2ng ch\u1EEF ch\u1EC9 hi\u1EC7n
+      khi t\u1ED1i: \"N\u1EBFu \u0111\u1ED3ng h\u1ED3 kh\xF4ng \u0111i\u1EC3m m\u01B0\u1EDDi
+      hai, nghi l\u1EC5 kh\xF4ng th\xE0nh.\" Henry. Th\u1EB1ng b\xE9 \u0111\xE3 bi\u1EBFt
+      t\u1EEB tr\u01B0\u1EDBc."
+    en: "The second-floor library. The great clock in the hall stopped at twelve
+      \u2014 in broad daylight. In a notebook: careful drawings of gears, and a line
+      that only shows in the dark: \"If the clock never strikes twelve, the ritual
+      fails.\" Henry. That boy knew all along."
+  - key: v11.tape.5.body
+    text: "Ng\xE0y th\u1EE9 t\u01B0. H\u1EA7m Nh\xE0 Hale. D\u01B0\u1EDBi \u0111\u1EA5t
+      c\xF3 ti\u1EBFng c\xE0o r\u1EA5t kh\u1EBD, \u0111\u1EC1u \u0111\u1EC1u, nh\u01B0
+      ai \u0111\xF3 \u0111ang \u0111\xE0o. M\xECnh g\xF5 v\xE0o v\xE1ch ba c\xE1i
+      \u2014 ti\u1EBFng c\xE0o ng\u1EEBng, r\u1ED3i g\xF5 l\u1EA1i ba c\xE1i. M\xECnh
+      mu\u1ED1n tin \u0111\xF3 l\xE0 Toby. Nh\u01B0ng b\xE0 Peake c\u0169ng \u0111i
+      d\u01B0\u1EDBi n\xE0y. M\xECnh nghe th\u1EA5y ch\xF9m ch\xECa kh\xF3a c\u1EE7a
+      b\xE0."
+    en: "Day four. The Hale House cellar. Faint scratching under the earth, steady,
+      like someone digging. I knocked three times on the wall \u2014 the scratching
+      stopped, then three knocks came back. I want to believe it's Toby. But Mrs.
+      Peake walks down here too. I can hear her keys."
+  - key: v11.tape.6.body
+    text: "(r\u1EA5t y\u1EBFu) Ng\xE0y th\u1EE9 n\u0103m\u2026 h\u1EBFt r\u1ED3i.
+      M\xECnh kh\xF4ng v\u1EC1 k\u1ECBp gi\u01B0\u1EDDng. N\u1EBFu ai nghe \u0111\u01B0\u1EE3c
+      cu\u1ED9n b\u0103ng n\xE0y\u2026 c\xE1c em \u1EDF \u0111\xE2y kh\xF4ng x\u1EA5u.
+      N\u0103m \u0111\u1EE9a, Ollie, Annie, Rosie, Toby, Henry. G\u1ECDi \u0111\xFAng
+      t\xEAn c\xE1c em. Tr\u1EA3 l\u1EA1i \u0111\u1ED3 cho c\xE1c em. C\u1EE9u ch\xFAng.
+      (im l\u1EB7ng) V\xE0 n\xF3i v\u1EDBi anh trai t\xF4i\u2026 t\xF4i xin l\u1ED7i."
+    en: "(very weak) Day five\u2026 that's it. I didn't make it back to the bed.
+      If anyone hears this\u2026 the children here aren't evil. Five of them: Ollie,
+      Annie, Rosie, Toby, Henry. Call them by their names. Give them back their things.
+      Save them. (silence) And tell my brother\u2026 I'm sorry."
+  - key: ach.v11_julian_free.title
+    text: "Anh \u1EA5y c\u0169ng \u0111\u01B0\u1EE3c v\u1EC1"
+    en: He Gets to Go Home Too
+  - key: ach.v11_julian_free.desc
+    text: "Gi\u1EA3i tr\xF3i \u0111\u1EE7 5 em v\xE0 nghe \u0111\u1EE7 7 cu\u1ED9n
+      b\u0103ng c\u1EE7a Julian."
+    en: Unbind all five children and hear all seven of Julian's tapes.
+  - key: ach.v11_all_tapes.title
+    text: "B\u1EA3y cu\u1ED9n b\u0103ng"
+    en: Seven Tapes
+  - key: ach.v11_all_tapes.desc
+    text: "Nghe h\u1EBFt 7 cu\u1ED9n b\u0103ng c\u1EE7a Julian."
+    en: Listen to all seven of Julian's tapes.
+  - key: v10.demon.7
+    text: "B\xE0 ta mu\u1ED1n c\u1EE9u ch\xFAng. Gi\u1EDD b\xE0 ta canh ch\xFAng
+      cho ta."
+    en: She wanted to save them. Now she guards them for me.
+  - key: ach.v11_own_note.title
+    text: "Ch\u1EEF c\u1EE7a ch\xEDnh m\xECnh"
+    en: In Your Own Hand
+  - key: ach.v11_own_note.desc
+    text: "\u0110\u1ECDc ghi ch\xFA b\u1EA1n \u0111\u1EC3 l\u1EA1i t\u1EEB v\xE1n
+      tr\u01B0\u1EDBc."
+    en: Read the note you left yourself last time.
+  - key: ach.v11_sane.title
+    text: "T\u1EC9nh t\xE1o"
+    en: Lucid
+  - key: ach.v11_sane.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n N\u0103m Ng\xE0y m\xE0 kh\xF4ng ch\u1EBFt
+      l\u1EA7n n\xE0o."
+    en: Break the Five Days curse without dying once.
+  - key: ach.v11_nightmare.title
+    text: "\xC1c M\u1ED9ng"
+    en: Nightmare
+  - key: ach.v11_nightmare.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n \u1EDF ch\u1EBF \u0111\u1ED9 \xC1c M\u1ED9ng."
+    en: Break the curse on Nightmare.
+  - key: mode.nightmare
+    text: "N\u0103m Ng\xE0y \u2014 \xC1c M\u1ED9ng"
+    en: "Five Days \u2014 Nightmare"
+  - key: v11.loop.rewind
+    text: "Gi\u1EA5c m\u01A1 tua l\u1EA1i. B\u1EA1n l\u1EA1i \u0111\u1EE9ng tr\u01B0\u1EDBc
+      c\xE1nh c\u1ED5ng\u2026 nh\u01B0ng l\u1EA7n n\xE0y, b\u1EA1n nh\u1EDB."
+    en: "The dream rewinds. You stand at the gate again\u2026 but this time, you
+      remember."
+  - key: v11.loopnote.title
+    text: "Ghi ch\xFA c\u1EE7a ch\xEDnh m\xECnh"
+    en: A Note in Your Own Hand
+  - key: v11.loopnote.body
+    text: "V\u1EA1ch kh\u1EAFc c\u1EA1nh t\xFAi ng\u1EE7: {0}.\n\nT\xEAn c\xE1c em
+      m\xECnh \u0111\xE3 g\u1ECDi \u0111\u01B0\u1EE3c:\n{1}\n\nCh\u1ED7 m\xECnh \u0111\xE3
+      th\u1EA5y k\u1EF7 v\u1EADt:\n{2}\n\n\u0110\u1EEBng qu\xEAn. L\u1EA7n n\xE0y
+      \u0111\u1EEBng qu\xEAn."
+    en: 'Tally marks by the sleeping bag: {0}.
+
+
+      The children whose names I
+      called:
+
+      {1}
+
+
+      Where I found their keepsakes:
+
+      {2}
+
+
+      Don''t
+      forget. Not this time.'
+  - key: v11.loopnote.none
+    text: "(ch\u01B0a c\xF3)"
+    en: (none yet)
+  - key: v11.loopnote.first
+    text: "\u0110\xE2y l\xE0\u2026 ch\u1EEF c\u1EE7a m\xECnh?"
+    en: "This is\u2026 my handwriting?"
+  - key: ach.v11_chronicler.title
+    text: "Ng\u01B0\u1EDDi ch\xE9p s\u1EED"
+    en: The Chronicler
+  - key: ach.v11_chronicler.desc
+    text: "\u0110\u1ECDc h\u1EBFt 7 trang nh\u1EADt k\xFD c\u1EE7a b\xE0 Peake."
+    en: Read all seven pages of Mrs. Peake's diary.
+  - key: ach.v11_silent.title
+    text: "Kh\xF4ng m\u1ED9t ti\u1EBFng \u0111\u1ED9ng"
+    en: Not a Sound
+  - key: ach.v11_silent.desc
+    text: "Qua m\u1ED9t \u0111\xEAm trong dinh th\u1EF1 m\xE0 B\xE0 Peake kh\xF4ng
+      ph\xE1t hi\u1EC7n l\u1EA7n n\xE0o."
+    en: Spend a night in the manor without Mrs. Peake noticing you once.
+  - key: v11.end.gate
+    text: "Ra t\u1EDBi c\u1ED5ng, xe n\u1ED5 m\xE1y. S\u01B0\u01A1ng \u0111\xE3 tan."
+    en: At the gate the car starts. The fog has lifted.
+  - key: v11.end.prints
+    text: "Tr\xEAn k\xEDnh sau m\u1EDD h\u01A1i s\u01B0\u01A1ng, n\u0103m d\u1EA5u
+      tay tr\u1EBB con l\u1EA7n l\u01B0\u1EE3t hi\u1EC7n l\xEAn. D\u1EA5u tay nh\u1ECF
+      nh\u1EA5t v\u1EABy v\u1EABy."
+    en: On the misted rear window, five small handprints appear one by one. The smallest
+      one waves.
+  - key: v11.end.lights
+    text: "N\u0103m \u0111\u1ED1m s\xE1ng bay l\xEAn t\u1EEB b\u1EADc th\u1EC1m Nh\xE0
+      Hale."
+    en: Five little lights rise from the steps of Hale House.
+  - key: v11.end.thanks
+    text: "Henry: C\u1EA3m \u01A1n anh ch\u1ECB."
+    en: 'Henry: Thank you.'
+  - key: coop.menu
+    text: "Co-op 2 ng\u01B0\u1EDDi"
+    en: Co-op (2 players)
+  - key: coop.title
+    text: "CO-OP 2 NG\u01AF\u1EDCI"
+    en: TWO-PLAYER CO-OP
+  - key: coop.hint
+    text: "Ch\u1EBF \u0111\u1ED9 N\u0103m Ng\xE0y cho hai ng\u01B0\u1EDDi, m\u1ED7i
+      ng\u01B0\u1EDDi m\u1ED9t nh\xE2n v\u1EADt. M\u1ED9t ng\u01B0\u1EDDi t\u1EA1o
+      ph\xF2ng; ng\u01B0\u1EDDi kia nh\u1EADp \u0111\u1ECBa ch\u1EC9 IP c\u1EE7a
+      m\xE1y \u0111\xF3 (c\xF9ng m\u1EA1ng LAN, ho\u1EB7c m\xE1y ch\u1EE7 \u0111\xE3
+      m\u1EDF c\u1ED5ng UDP 7777)."
+    en: Five Days for two players, one character each. One player hosts; the other
+      enters the host's IP address (same LAN, or the host has opened UDP port 7777).
+  - key: coop.host
+    text: "T\u1EA1o ph\xF2ng"
+    en: Host a game
+  - key: coop.join
+    text: "V\xE0o ph\xF2ng"
+    en: Join a game
+  - key: coop.ip_placeholder
+    text: "\u0110\u1ECBa ch\u1EC9 IP c\u1EE7a m\xE1y ch\u1EE7 ph\xF2ng"
+    en: Host IP address
+  - key: coop.pick_host
+    text: "B\u1EA1n l\xE0m ch\u1EE7 ph\xF2ng (c\u1ED5ng {0}). Ch\u1ECDn nh\xE2n v\u1EADt
+      \u2014 ng\u01B0\u1EDDi v\xE0o sau s\u1EBD ch\u01A1i nh\xE2n v\u1EADt c\xF2n
+      l\u1EA1i."
+    en: "You are hosting (port {0}). Pick a character \u2014 your partner plays the
+      other one."
+  - key: coop.pick_join
+    text: "V\xE0o ph\xF2ng t\u1EA1i {0}. Ch\u1ECDn nh\xE2n v\u1EADt kh\xE1c v\u1EDBi
+      ch\u1EE7 ph\xF2ng."
+    en: Joining {0}. Pick the character the host did not choose.
+  - key: coop.hosting
+    text: "\u0110\xE3 m\u1EDF ph\xF2ng \u1EDF c\u1ED5ng {0}. \u0110ang ch\u1EDD ng\u01B0\u1EDDi
+      ch\u01A1i th\u1EE9 hai\u2026"
+    en: "Hosting on port {0}. Waiting for the second player\u2026"
+  - key: coop.joining
+    text: "\u0110ang k\u1EBFt n\u1ED1i t\u1EDBi {0}\u2026"
+    en: "Connecting to {0}\u2026"
+  - key: coop.joined
+    text: "\u0110\xE3 v\xE0o ph\xF2ng."
+    en: Joined the game.
+  - key: coop.partner_here
+    text: "{0} \u0111\xE3 v\xE0o nh\xE0."
+    en: '{0} has arrived.'
+  - key: coop.partner_left
+    text: "Ng\u01B0\u1EDDi ch\u01A1i kia \u0111\xE3 r\u1EDDi ph\xF2ng."
+    en: Your partner left the game.
+  - key: coop.host_failed
+    text: "Kh\xF4ng m\u1EDF \u0111\u01B0\u1EE3c ph\xF2ng (c\u1ED5ng c\xF3 th\u1EC3
+      \u0111ang b\u1EADn)."
+    en: Could not host (the port may be in use).
+  - key: coop.join_failed
+    text: "Kh\xF4ng k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c."
+    en: Could not connect.
+  - key: coop.join_timeout
+    text: "H\u1EBFt th\u1EDDi gian ch\u1EDD k\u1EBFt n\u1ED1i. Ki\u1EC3m tra \u0111\u1ECBa
+      ch\u1EC9 IP v\xE0 t\u01B0\u1EDDng l\u1EEDa."
+    en: Connection timed out. Check the IP address and firewall.
+  - key: coop.lost_host
+    text: "M\u1EA5t k\u1EBFt n\u1ED1i v\u1EDBi ch\u1EE7 ph\xF2ng."
+    en: Lost connection to the host.
+  - key: coop.reject_full
+    text: "Ph\xF2ng \u0111\xE3 \u0111\u1EE7 hai ng\u01B0\u1EDDi."
+    en: The game is full.
+  - key: coop.reject_same
+    text: "Ch\u1EE7 ph\xF2ng \u0111\xE3 ch\u1ECDn nh\xE2n v\u1EADt n\xE0y. H\xE3y
+      ch\u1ECDn nh\xE2n v\u1EADt c\xF2n l\u1EA1i."
+    en: The host already plays that character. Pick the other one.
+  - key: coop.reject_version
+    text: "Kh\xE1c phi\xEAn b\u1EA3n tr\xF2 ch\u01A1i."
+    en: Different game version.
+  - key: coop.you_fell
+    text: "B\u1EA1n ng\xE3 xu\u1ED1ng\u2026 r\u1ED3i t\u1EC9nh d\u1EADy tr\xEAn gi\u01B0\u1EDDng.
+      N\u1EBFu c\u1EA3 hai c\xF9ng ng\xE3 trong m\u1ED9t \u0111\xEAm, \u0111\xEAm
+      nay s\u1EBD m\u1EA5t."
+    en: "You fell\u2026 and woke up in bed. If you both fall in the same night, the
+      night is lost."
+  - key: coop.partner_fell
+    text: "Ng\u01B0\u1EDDi ch\u01A1i kia v\u1EEBa ng\xE3 xu\u1ED1ng \u2014 h\u1ECD
+      \u0111\xE3 t\u1EC9nh l\u1EA1i tr\xEAn gi\u01B0\u1EDDng."
+    en: "Your partner fell \u2014 they woke up back in bed."
+  - key: coop.night_lost
+    text: "C\u1EA3 hai \u0111\xE3 ng\xE3 xu\u1ED1ng trong \u0111\xEAm nay. Th\u1EDDi
+      gian tr\xF4i \u0111i\u2026"
+    en: "You both fell tonight. Time slips away\u2026"
+  - key: coop.sleep_need_both
+    text: "C\u1EA3 hai ph\u1EA3i c\xF9ng \u1EDF c\u1EA1nh gi\u01B0\u1EDDng m\u1EDBi
+      ng\u1EE7 \u0111\u01B0\u1EE3c."
+    en: You both need to be by the bed to sleep.
+  - key: coop.ritual_wait
+    text: "Ch\u1EE7 ph\xF2ng \u0111ang ch\u1ECDn\u2026"
+    en: "The host is choosing\u2026"
+  - key: coop.continue
+    text: "Ti\u1EBFp t\u1EE5c ph\xF2ng c\u0169"
+    en: Continue hosted game
+  - key: ach.v11_together.title
+    text: "C\xF9ng nhau"
+    en: Together
+  - key: ach.v11_together.desc
+    text: "Ph\xE1 l\u1EDDi nguy\u1EC1n N\u0103m Ng\xE0y \u1EDF ch\u1EBF \u0111\u1ED9
+      co-op."
+    en: Break the Five Days curse in co-op.
+  - key: ui.h.mic
+    text: Micro
+    en: Microphone
+  - key: ui.mic_noise
+    text: "Micro ph\u1EA3n \u1EE9ng ti\u1EBFng \u0111\u1ED9ng"
+    en: Mic reacts to noise
+  - key: ui.voice_chat
+    text: Voice chat co-op
+    en: Co-op voice chat
+  - key: ui.allow_mimic
+    text: "Con qu\u1EF7 nh\u1EA1i gi\u1ECDng m\xECnh"
+    en: Demon may mimic me
+  - key: ui.mic_level
+    text: "M\u1EE9c micro"
+    en: Mic level
+  - key: ui.mic_none
+    text: "Kh\xF4ng t\xECm th\u1EA5y micro"
+    en: No microphone found
+  - key: ui.mic_privacy
+    text: "M\u1EB7c \u0111\u1ECBnh t\u1EAFt. Ti\u1EBFng micro ch\u1EC9 \u0111\u01B0\u1EE3c
+      \u0111o tr\xEAn m\xE1y n\xE0y \u0111\u1EC3 bi\u1EBFt b\u1EA1n n\xF3i to hay
+      th\xEC th\u1EA7m. Voice chat g\u1EEDi th\u1EB3ng sang m\xE1y \u0111\u1ED3ng
+      \u0111\u1ED9i v\xE0 kh\xF4ng \u0111\u01B0\u1EE3c l\u01B0u. N\u1EBFu b\u1EA1n
+      cho ph\xE9p, con qu\u1EF7 ch\u1EC9 nh\u1EA1i l\u1EA1i v\xE0i c\xE2u b\u1EA1n
+      v\u1EEBa n\xF3i trong v\xE1n \u2014 gi\u1EEF trong b\u1ED9 nh\u1EDB, x\xF3a
+      khi r\u1EDDi ph\xF2ng. N\xEAn \u0111eo tai nghe."
+    en: "Off by default. Your mic is only measured on this computer to tell talking
+      from whispering. Voice chat goes straight to your partner and is never stored.
+      If you allow it, the demon only replays a few things you just said this session
+      \u2014 kept in memory, wiped when you leave. Headphones recommended."
+  - key: v11.mimic.partner
+    text: "???: (gi\u1ECDng {0} v\u1ECDng ra t\u1EEB m\xE0n s\u01B0\u01A1ng\u2026)"
+    en: "???: ({0}'s voice, calling from the fog\u2026)"
