@@ -8,6 +8,7 @@ Tài liệu gốc: **kịch bản v11** `Docs/Blackwood/Kich_Ban_Game_v11.docx` 
 Yêu cầu trực tiếp trong chat → `GEMINI.md` + skill unity-mcp-workflow → PROMPT → GDD. Mâu thuẫn về cốt truyện thì theo GDD; về kỹ thuật/số liệu thì theo PROMPT.
 
 ## Quy trình
+- Mỗi lần thêm/sửa gì: ghi một dòng vào `ChangeLog.md` ở gốc repo (giờ · Thêm/Sửa/Cải tiến · nội dung · cách kiểm tra · commit) cho thành viên khác test.
 - Làm theo từng Phase trong PROMPT mục 9. Hết mỗi Phase: commit, cập nhật `Docs/Blackwood/CHANGELOG.md`, báo cáo theo mẫu mục 11, rồi **dừng chờ duyệt**.
 - Bước "`view_file` ảnh" trong GEMINI.md: trong Claude Code dùng tool **Read** để mở file PNG.
 - Ảnh kiểm tra lưu vào `Temp/Blackwood/` (không commit).
